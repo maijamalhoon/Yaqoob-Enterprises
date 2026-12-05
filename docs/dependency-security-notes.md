@@ -1,23 +1,49 @@
 # Dependency Security Notes
 
-## Temporary audit handling: GHSA-vfj7-8cjw-p6xm
+## Security maintenance — 5 December 2026
 
-**Reviewed:** 2026-10-23  
-**Status:** Open upstream advisory; monitor for a supported fix.
+The audit of the previous lockfile found one affected production package
+(`next@16.4.2`) and eleven affected packages across the full tree, including
+critical Windows command-injection advisories in development-only
+`cross-spawn@7.0.6`. A network-enabled production build also stopped at
+Next.js's security check.
 
-The current full dependency audit reports the GitHub-reviewed High-severity advisory [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) against `braces@3.0.3`. In the current lockfile, the dependency path is development-only:
+The maintenance update uses Next.js and `eslint-config-next` 16.4.6 and
+refreshes the affected lint dependencies, including `cross-spawn` 7.1.2
+and `typescript-eslint` 8.74.0. Framework changes stay within the existing
+16.4 minor release. The lockfile is the source of exact installed versions.
 
-`eslint-config-next → @next/eslint-plugin-next → fast-glob → micromatch → braces`
+The former exception for `braces` is retired. No dependency-advisory
+exceptions or forced transitive overrides are retained.
 
-The advisory currently lists no patched braces release. The suggested `npm audit fix --force` path would downgrade `eslint-config-next` to version 14.x, which is not an acceptable automatic change for this Next.js 16 application. Do not apply a force downgrade simply to make the audit green.
+## Policy
 
-## Current policy
+- `npm audit --audit-level=high` checks **all** dependencies and fails CI
+  on high or critical findings, including development tools. Registry or
+  network failures also fail the check rather than being downgraded to warnings.
+- Review lower-severity findings as part of maintenance. A clean audit is
+  a time-sensitive registry result, not a guarantee against undiscovered issues.
+- Dependabot checks npm and GitHub Actions weekly. Major version updates
+  require deliberate review; minor and patch updates remain grouped separately
+  for each ecosystem.
+- Use `npm ci` to reproduce the committed tree. Review package and lockfile
+  diffs together; run the repository checks before merging dependency changes.
+- Do not use `npm audit fix --force` to make the report pass. Select compatible
+  fixes and verify them instead.
 
-- The dependency-audit workflow **fails on High/Critical advisories in production dependencies** using `npm audit --omit=dev --audit-level=high`.
-- The full-tree audit remains visible in the workflow output as a warning while this upstream development-tool advisory has no supported patch.
-- Dependabot is enabled for npm and GitHub Actions updates. Review GitHub dependency/security alerts and the full audit output, including development dependencies.
-- This is not a statement that the advisory is harmless. Development and CI dependencies remain part of the supply-chain risk and must be re-evaluated.
+## ESLint compatibility
 
-## Exit criteria
+Keep ESLint on its supported 10.x line. ESLint 9 is deprecated upstream.
+The current Next.js configuration permits ESLint 10, but its React, import and
+accessibility plugins still declare peer ranges ending at ESLint 9. This
+pre-existing upstream mismatch produces npm peer warnings. Do not suppress
+those warnings with force or legacy-peer options, or add overrides to conceal
+those declarations. Verify lint with the committed versions and revisit the
+peer ranges when upstream plugin releases add ESLint 10 support.
 
-Revisit this note during dependency maintenance. Remove the exception and restore a blocking full-tree audit when a compatible, supported dependency path no longer includes the affected version, or when the upstream advisory is formally resolved. Validate the lockfile and run the full CI suite after any dependency change.
+## Future exceptions
+
+If an advisory has no compatible fix, record its advisory URL, dependency
+path, affected environment, exploit prerequisites, owner and review deadline.
+Use a narrowly scoped, reviewed exception if justified; do not restore a
+blanket warning-only audit for the full dependency tree.
