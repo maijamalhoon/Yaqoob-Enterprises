@@ -1,3 +1,5 @@
+import { PrintPreview } from "@/components/print-preview";
+import styles from "@/components/printing-landing.module.css";
 import { PrintingOrderDetails } from "@/components/printing-order-details";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -42,24 +44,16 @@ export const metadata: Metadata = {
 
 const PRINTING_FAQS = [
   {
-    q: "Can I send my documents on WhatsApp before visiting?",
-    a: "Send your file, print options, and quantity on WhatsApp. We will confirm the cost and pickup time.",
+    q: "Which paper sizes are available?",
+    a: "A4, A3 and Legal options are listed in our rates. Confirm the size and paper for your file on WhatsApp.",
   },
   {
-    q: "What paper sizes and weights do you support?",
-    a: "A4 and Legal document printing are available. The published rate list also includes A3 printing and colour/photo paper options from 70 to 200+ GSM. Confirm the size and paper for your job on WhatsApp.",
+    q: "Can I print in colour or double-sided?",
+    a: "Yes. Choose black-and-white or colour, and single- or double-sided printing.",
   },
   {
-    q: "Do you offer both black & white and color printing?",
-    a: "Yes. We offer black-and-white and color printing.",
-  },
-  {
-    q: "Do you print notes and assignments for schools, colleges, and universities?",
-    a: "Yes. We print school, college, and university notes and assignments in bulk, with quality printing at discounted rates compared with market prices. Send your file and quantity for a quote.",
-  },
-  {
-    q: "Is late-night printing available?",
-    a: "The shop is open 24 hours. Message us on WhatsApp to confirm availability and pickup time.",
+    q: "Can I collect late or request delivery?",
+    a: "The shop is open 24 hours. Confirm your ready time or local delivery location and charges on WhatsApp.",
   },
 ];
 
@@ -143,13 +137,13 @@ export default async function PrintingPage() {
       <main id="main-content">
         {/* Page Hero */}
         <section className="bg-slate-50 border-b border-slate-200 py-10 sm:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className={`${styles.hero} max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`}>
             <div className="max-w-3xl">
               {/* Breadcrumb text */}
 <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
                 Printing in Akhtar Colony, Karachi
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-700">Black-and-white and colour document printing for study, work and everyday paperwork in Akhtar Colony, Karachi. Open 24 hours, with WhatsApp file submission, shop collection and local delivery.</p>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-700">B&W and colour printing in Akhtar Colony. Open 24 hours. Send your file on WhatsApp.</p>
 
               {/* 3 Prominent CTAs */}
               <div className="mobile-hero-actions flex flex-wrap items-center gap-3 pt-6">
@@ -180,6 +174,7 @@ export default async function PrintingPage() {
               </div>
 
             </div>
+            <PrintPreview />
           </div>
         </section>
 
@@ -188,69 +183,69 @@ export default async function PrintingPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mb-10">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
-                Printing for Study, Work &amp; Everyday Needs
+                Print for study, work & everyday life
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+            <div className={styles.tiles}>
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>Black &amp; White Laser Printing</span>
+                  <span>Black &amp; white</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print forms, letters, reports and everyday paperwork. Specify the pages, number of copies and paper size.</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Forms, letters and everyday paperwork.</p>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Color Printing</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Colour prints for diagrams, certificates, presentations and reports. Choose the paper and finish for your document.</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Diagrams, certificates and presentations.</p>
                 <Link href="/color-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
                   <span>Color printing details</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>School, College &amp; University Notes</span>
+                  <span>Notes &amp; assignments</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print lecture notes, past papers and study handouts, with single- or double-sided options and complete sets.</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Handouts, past papers and study notes.</p>
                 <Link href="/notes-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
                   <span>Student notes guide</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>Assignment &amp; Project Printing</span>
+                  <span>Projects &amp; reports</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print assignments and project reports with colour pages where needed, then choose stapling or binding.</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Colour covers, neat stapling and binding.</p>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>Office &amp; Organizational Printing</span>
+                  <span>Office printing</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Prepare meeting handouts, office forms and document sets. Share the quantity and deadline for a quote.</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Meeting handouts and collated sets.</p>
                 <Link href="/office-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
                   <span>Office printing details</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>Bulk Document Orders</span>
+                  <span>Bulk orders</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Order multiple copies or collated sets for a class, office or organisation. Confirm paper stock, price and timing in advance.</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Class packs and larger document runs.</p>
                 <Link href="/bulk-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
                   <span>Bulk printing details</span>
                   <ArrowRight className="w-3 h-3" />
