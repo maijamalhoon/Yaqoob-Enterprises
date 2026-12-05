@@ -24,9 +24,11 @@ administer that project. It updates only the seven weekly opening-hour records
 and the business settings directions URL. It changes no schema, grants or RLS.
 The disposable admin CI stack applies and verifies this migration automatically.
 
-Coordinate the migration with the application release: code changes alone do
-not replace the CMS schedule. Capture the existing hours and map URL before
-applying the migration. Keep that private data snapshot outside Git.
+Apply the migration immediately before releasing the application: code changes
+alone do not replace the CMS schedule. The new contact/catalogue cache versions
+force the application release to load the updated records. Capture the existing
+hours and map URL before applying the migration. Keep that private data snapshot
+outside Git.
 
 After rollout, verify:
 
