@@ -1,9 +1,16 @@
-/**
- * Customer-confirmed Google links (20 November 2026).
- *
- * We deliberately use these published links on the public site instead of
- * potentially stale CMS values. Keep the two destinations distinct:
- * profile is business identity, directions is the customer navigation CTA.
- */
+/** Google Business Profile identity and storefront location verified 5 December 2026. */
 export const GOOGLE_BUSINESS_PROFILE_URL = "https://maps.app.goo.gl/fxKpDcfcnYVKojGv6";
-export const SHOP_DIRECTIONS_URL = "https://maps.app.goo.gl/9ymSnvsS2GdAvEEw5";
+
+export const SHOP_LOCATION = {
+  latitude: 24.8384912,
+  longitude: 67.0733328,
+  postalCode: "75300",
+  placeId: "ChIJwZuhuDI9sz4RbB_ZNpaIcgM",
+} as const;
+
+// Leave origin unspecified so Google Maps uses the customer's starting point.
+export const SHOP_DIRECTIONS_URL = `https://www.google.com/maps/dir/?${new URLSearchParams({
+  api: "1",
+  destination: `${SHOP_LOCATION.latitude},${SHOP_LOCATION.longitude}`,
+  destination_place_id: SHOP_LOCATION.placeId,
+})}`;

@@ -1,3 +1,4 @@
+import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import type { Metadata } from "next";
 import {
   Phone,
@@ -11,10 +12,10 @@ import { StitchFooter } from "@/components/stitch-footer";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
 import { TrackedLink } from "@/components/tracked-link";
 import { BrandIcon } from "@/components/brand-icon";
-import { formatGroupedHours, getCurrentBusinessStatus, getHourPeriods, getSiteData } from "@/lib/data";
+import { formatGroupedHours, getCurrentBusinessStatus, getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
-import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL } from "@/lib/business-links";
+import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
 
 export const metadata: Metadata = {
   title: "About the Shop | Printing & Biometrics",
@@ -49,16 +50,8 @@ export default async function AboutPage() {
   const directionsUrl = SHOP_DIRECTIONS_URL;
   const gbpUrl = GOOGLE_BUSINESS_PROFILE_URL;
   const pageUrl = `${SITE_URL}/about`;
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const groupedHours = hours.length > 0 ? formatGroupedHours(hours) : [];
-  const openingHoursSpecification = hours.flatMap((hour) =>
-    getHourPeriods(hour).map((period) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: `https://schema.org/${dayNames[hour.weekday]}`,
-      opens: period.opens_at,
-      closes: period.closes_at,
-    })),
-  );
+  const openingHoursSpecification = getOpeningHoursSpecification(hours);
 
   const breadcrumbsSchema = {
     "@context": "https://schema.org",
@@ -83,13 +76,13 @@ export default async function AboutPage() {
       streetAddress: settings.address,
       addressLocality: "Karachi",
       addressRegion: "Sindh",
-      postalCode: "75500",
+      postalCode: SHOP_LOCATION.postalCode,
       addressCountry: "PK",
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: 24.8427,
-      longitude: 67.0735,
+      latitude: SHOP_LOCATION.latitude,
+      longitude: SHOP_LOCATION.longitude,
     },
     openingHoursSpecification,
   };

@@ -18,7 +18,7 @@ import { TrackedLink } from "@/components/tracked-link";
 import { BrandIcon } from "@/components/brand-icon";
 import { getCurrentBusinessStatus, getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
+import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
@@ -99,7 +99,7 @@ export default async function BulkPrintingPage() {
         streetAddress: settings.address,
         addressLocality: "Karachi",
         addressRegion: "Sindh",
-        postalCode: "75500",
+        postalCode: SHOP_LOCATION.postalCode,
         addressCountry: "PK",
       },
     },
@@ -152,7 +152,7 @@ export default async function BulkPrintingPage() {
               <div className="mt-5 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3 text-amber-950">
                 <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
                 <div className="text-xs sm:text-sm">
-                  <strong className="block font-bold">Late-night printing is available until closing.</strong>
+                  <strong className="block font-bold">The shop is open 24 hours.</strong>
                   Message us with your file and quantity. We will confirm the rate and pickup time.
                 </div>
               </div>

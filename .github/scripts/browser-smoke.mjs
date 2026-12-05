@@ -1,3 +1,4 @@
+import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "../../lib/business-links.ts";
 import { chromium } from "playwright";
 
 const baseUrl = (process.env.BASE_URL || "https://yaqoob-enterprises.vercel.app").replace(/\/$/, "");
@@ -102,13 +103,15 @@ try {
   const businessData = structuredData.find((item) => Array.isArray(item?.["@type"]) && item["@type"].includes("LocalBusiness"));
   assert(Boolean(websiteData?.name), "Homepage is missing configured WebSite structured data.");
   assert(Boolean(businessData), "Homepage is missing LocalBusiness structured data.");
+  assert(businessData.geo?.latitude === SHOP_LOCATION.latitude && businessData.geo?.longitude === SHOP_LOCATION.longitude, "Business schema pin differs from the verified Google location.");
+  assert(businessData.address?.postalCode === SHOP_LOCATION.postalCode, "Business schema postcode differs from the verified Google location.");
   assert(Boolean(businessData?.address?.streetAddress), "Homepage is missing LocalBusiness address data.");
   assert(Array.isArray(businessData?.sameAs), "Business entity is missing sameAs identity links.");
   assert(businessData.sameAs.some((url) => String(url).includes("facebook.com/yaqoobenterprises1")), "Facebook profile is missing from business schema.");
   assert(businessData.sameAs.some((url) => String(url).includes("instagram.com/yaqoobenterprises1")), "Instagram profile is missing from business schema.");
   assert(businessData.sameAs.includes("https://maps.app.goo.gl/fxKpDcfcnYVKojGv6"), "Official Google Business Profile identity is missing.");
-  assert(businessData.hasMap === "https://maps.app.goo.gl/9ymSnvsS2GdAvEEw5", "LocalBusiness hasMap must point to shop directions.");
-  assert((await page.locator('#hero-directions-cta').getAttribute("href")) === "https://maps.app.goo.gl/9ymSnvsS2GdAvEEw5", "Homepage directions point to a stale map.");
+  assert(businessData.hasMap === SHOP_DIRECTIONS_URL, "LocalBusiness hasMap must point to shop directions.");
+  assert((await page.locator('#hero-directions-cta').getAttribute("href")) === SHOP_DIRECTIONS_URL, "Homepage directions point to a stale map.");
   assert((await page.locator('footer a[href="https://maps.app.goo.gl/fxKpDcfcnYVKojGv6"]').count()) === 1, "Footer business profile link is missing.");
 
   const catalogCategories = businessData?.hasOfferCatalog?.itemListElement || [];
@@ -169,7 +172,7 @@ try {
   assert(contactHeading.toLowerCase().includes("contact"), "Contact page heading is missing: " + contactHeading + " at " + page.url());
   assert((await page.locator('main a[href^="tel:"]').count()) > 0, "Contact page is missing its phone link.");
   assert((await page.locator('main a[href^="https://wa.me/"]').count()) > 0, "Contact page is missing its WhatsApp link.");
-  assert((await page.locator('main a[href="https://maps.app.goo.gl/9ymSnvsS2GdAvEEw5"]').count()) > 0, "Contact page points to a stale directions link.");
+  assert((await page.locator(`main a[href="${SHOP_DIRECTIONS_URL}"]`).count()) > 0, "Contact page points to a stale directions link.");
 
   // All service-specific landing pages must use the customer-confirmed destination,
   // even if CMS settings are stale or the data service is temporarily unavailable.
@@ -180,10 +183,10 @@ try {
     const response = await page.request.get(`${baseUrl}${path}`);
     assert(response.ok(), `Service landing page ${path} returned ${response.status()}.`);
     const html = await response.text();
-    assert(html.includes('href="https://maps.app.goo.gl/9ymSnvsS2GdAvEEw5"'), `${path} has stale customer directions.`);
+    assert(html.includes(`href="${SHOP_DIRECTIONS_URL.replaceAll("&", "&amp;")}"`), `${path} has stale customer directions.`);
   }
   const contactBusinessSchema = (await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) => nodes.flatMap((node) => { try { return [JSON.parse(node.textContent || "{}")]; } catch { return []; } }))).find((item) => item?.["@type"] === "LocalBusiness");
-  assert(contactBusinessSchema?.hasMap === "https://maps.app.goo.gl/9ymSnvsS2GdAvEEw5", "Contact schema points to wrong map.");
+  assert(contactBusinessSchema?.hasMap === SHOP_DIRECTIONS_URL, "Contact schema points to wrong map.");
 
   await openHealthy(page, "/");
   await page.locator("#quick-request").scrollIntoViewIfNeeded();

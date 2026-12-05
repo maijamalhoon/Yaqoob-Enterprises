@@ -14,7 +14,7 @@ import { TrackedLink } from "@/components/tracked-link";
 import { BrandIcon } from "@/components/brand-icon";
 import { getCurrentBusinessStatus, getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
+import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Printing Services in Akhtar Colony, Karachi | Yaqoob Enterprises",
     description:
-      "Print notes and assignments for schools, colleges, and universities. Ask about discounted bulk rates and late-night printing until closing.",
+      "School, college and university notes and assignment printing in Akhtar Colony, Karachi. Open 24 hours; ask about bulk rates.",
     url: `${SITE_URL}/printing`,
     type: "website",
   },
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Printing Services in Akhtar Colony, Karachi | Yaqoob Enterprises",
     description:
-      "Print notes and assignments for schools, colleges, and universities. Ask about discounted bulk rates and late-night printing until closing.",
+      "School, college and university notes and assignment printing in Akhtar Colony, Karachi. Open 24 hours; ask about bulk rates.",
   },
 };
 
@@ -58,7 +58,7 @@ const PRINTING_FAQS = [
   },
   {
     q: "Is late-night printing available?",
-    a: "Late-night printing is available until closing. Message us on WhatsApp to confirm availability and pickup time.",
+    a: "The shop is open 24 hours. Message us on WhatsApp to confirm availability and pickup time.",
   },
 ];
 
@@ -99,7 +99,7 @@ export default async function PrintingPage() {
         streetAddress: settings.address,
         addressLocality: "Karachi",
         addressRegion: "Sindh",
-        postalCode: "75500",
+        postalCode: SHOP_LOCATION.postalCode,
         addressCountry: "PK",
       },
     },

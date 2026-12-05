@@ -64,6 +64,11 @@ try {
 
   const owner = client();
   dataOrFail(await owner.auth.signInWithPassword({ email, password }), "Sign in admin with real local Auth");
+  const seededHours = dataOrFail(await owner.from("business_hours").select("weekday,is_closed,periods"), "Read migrated hours");
+  assert.equal(seededHours.length, 7, "Migration must preserve the complete weekly schedule");
+  assert(seededHours.every(hour => !hour.is_closed && hour.periods.length === 1
+    && hour.periods[0].opens_at === "00:00" && hour.periods[0].closes_at === "00:00"
+    && hour.periods[0].closes_next_day === true), "Owner-confirmed 24-hour migration was not applied");
   const outsider = client();
   dataOrFail(await outsider.auth.signInWithPassword({ email: outsiderEmail, password }), "Sign in outsider");
 
@@ -197,6 +202,33 @@ try {
   await notices.locator("summary").click();
   assert(await notices.locator('textarea[name="pricing_message"]').isVisible(), "Optional notice editor must be usable");
   console.log("PASS: condensed Overview and progressive Settings keep complete accessible actions");
+
+  // Prove that the 24-hour control writes real CMS data and invalidates public schema.
+  const monday = page.locator(".admin-hour-card").filter({ hasText: "Monday" });
+  await monday.locator("summary").click();
+  assert(await monday.locator('input[name="is_open_24_hours"]').isChecked(), "Migrated all-day option must be checked");
+  await monday.locator('input[name="is_open_24_hours"]').uncheck();
+  await monday.locator('input[name="first_opens_at"]').fill("09:00");
+  await monday.locator('input[name="first_closes_at"]').fill("18:00");
+  await monday.getByRole("button", { name: "Save Monday", exact: true }).click();
+  await monday.getByText("Opening hours saved.", { exact: true }).waitFor({ timeout: 20_000 });
+  const timedMonday = dataOrFail(await owner.from("business_hours").select("periods").eq("weekday", 1).single(), "Read timed Monday");
+  assert.equal(timedMonday.periods[0].opens_at, "09:00");
+  assert.equal(timedMonday.periods[0].closes_at, "18:00");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await monday.locator("summary").click();
+  await monday.locator('input[name="is_open_24_hours"]').check();
+  await monday.getByRole("button", { name: "Save Monday", exact: true }).click();
+  await monday.getByText("Opening hours saved.", { exact: true }).waitFor({ timeout: 20_000 });
+  const allDayMonday = dataOrFail(await owner.from("business_hours").select("periods").eq("weekday", 1).single(), "Read restored all-day Monday");
+  assert.deepEqual(allDayMonday.periods, [{ opens_at: "00:00", closes_at: "00:00", closes_next_day: true }]);
+  await page.goto(appUrl + "/contact", { waitUntil: "networkidle" });
+  const contactData = await page.locator('script[type="application/ld+json"]').evaluateAll(nodes => nodes.map(node => JSON.parse(node.textContent || "{}")));
+  const shop = contactData.find(item => item["@type"] === "LocalBusiness");
+  assert.equal(shop?.openingHoursSpecification?.length, 7);
+  assert(shop.openingHoursSpecification.every(item => item.opens === "00:00" && item.closes === "23:59"), "Public schema must describe all-day opening rather than closure");
+  assert((await page.locator("main").innerText()).includes("Open 24 hours"));
+  console.log("PASS: migrated 24-hour hours, admin editing and public schema after cache invalidation");
 
 
 

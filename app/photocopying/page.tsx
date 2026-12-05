@@ -12,7 +12,7 @@ import { TrackedLink } from "@/components/tracked-link";
 import { BrandIcon } from "@/components/brand-icon";
 import { getCurrentBusinessStatus, getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
+import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
@@ -97,7 +97,7 @@ export default async function PhotocopyingPage() {
         streetAddress: settings.address,
         addressLocality: "Karachi",
         addressRegion: "Sindh",
-        postalCode: "75500",
+        postalCode: SHOP_LOCATION.postalCode,
         addressCountry: "PK",
       },
     },
