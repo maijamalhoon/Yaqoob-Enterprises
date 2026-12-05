@@ -1,11 +1,32 @@
 import styles from "./printing-landing.module.css";
 
 /** Decorative document illustration; animation settles after one short print cycle. */
-export function PrintPreview({ student = false }: { student?: boolean }) {
+export function PrintPreview({
+  student = false,
+  label,
+  variant = "document",
+}: {
+  student?: boolean;
+  label?: string;
+  variant?: "document" | "bulk" | "photo";
+}) {
   return (
     <div className={styles.preview} aria-hidden="true">
       <svg viewBox="0 0 420 310" fill="none" focusable="false">
         <ellipse cx="211" cy="269" rx="153" ry="18" fill="#deebe7" />
+        {variant === "bulk" && (
+          <g stroke="#b8d0c9" strokeWidth="2">
+            <rect x="118" y="239" width="188" height="9" rx="4" fill="#fff" />
+            <rect
+              x="118"
+              y="250"
+              width="188"
+              height="9"
+              rx="4"
+              fill="#edf5f1"
+            />
+          </g>
+        )}
         <rect x="91" y="105" width="239" height="134" rx="24" fill="#153a3c" />
         <rect x="108" y="121" width="205" height="61" rx="12" fill="#295052" />
         <rect x="131" y="150" width="160" height="24" rx="6" fill="#09282a" />
@@ -23,12 +44,81 @@ export function PrintPreview({ student = false }: { student?: boolean }) {
             stroke="#b8d0c9"
             strokeWidth="2"
           />
-          <rect x="164" y="82" width="72" height="7" rx="3.5" fill="#0a7b70" />
-          <rect x="164" y="101" width="91" height="4" rx="2" fill="#a3bcb5" />
-          <rect x="164" y="114" width="77" height="4" rx="2" fill="#a3bcb5" />
-          <rect x="164" y="131" width="25" height="20" rx="4" fill="#d9ece6" />
-          <rect x="195" y="131" width="25" height="20" rx="4" fill="#fae6b9" />
-          <rect x="226" y="131" width="25" height="20" rx="4" fill="#cde7ef" />
+          {variant === "photo" ? (
+            <g>
+              <rect
+                x="161"
+                y="79"
+                width="44"
+                height="64"
+                rx="4"
+                fill="#d8e9ed"
+              />
+              <rect
+                x="215"
+                y="79"
+                width="44"
+                height="64"
+                rx="4"
+                fill="#e1ece7"
+              />
+              <circle cx="183" cy="99" r="9" fill="#7da6ae" />
+              <path d="M168 134v-8a15 15 0 0 1 30 0v8" fill="#7da6ae" />
+              <circle cx="237" cy="99" r="9" fill="#7d9e8e" />
+              <path d="M222 134v-8a15 15 0 0 1 30 0v8" fill="#7d9e8e" />
+            </g>
+          ) : (
+            <>
+              <rect
+                x="164"
+                y="82"
+                width="72"
+                height="7"
+                rx="3.5"
+                fill="#0a7b70"
+              />
+              <rect
+                x="164"
+                y="101"
+                width="91"
+                height="4"
+                rx="2"
+                fill="#a3bcb5"
+              />
+              <rect
+                x="164"
+                y="114"
+                width="77"
+                height="4"
+                rx="2"
+                fill="#a3bcb5"
+              />
+              <rect
+                x="164"
+                y="131"
+                width="25"
+                height="20"
+                rx="4"
+                fill="#d9ece6"
+              />
+              <rect
+                x="195"
+                y="131"
+                width="25"
+                height="20"
+                rx="4"
+                fill="#fae6b9"
+              />
+              <rect
+                x="226"
+                y="131"
+                width="25"
+                height="20"
+                rx="4"
+                fill="#cde7ef"
+              />
+            </>
+          )}
         </g>
         <rect
           x="120"
@@ -65,7 +155,7 @@ export function PrintPreview({ student = false }: { student?: boolean }) {
             fontFamily="sans-serif"
             fontWeight="700"
           >
-            PDF
+            {variant === "photo" ? "PHOTO" : "PDF"}
           </text>
         </g>
         <g transform="rotate(7 342 215)">
@@ -87,7 +177,7 @@ export function PrintPreview({ student = false }: { student?: boolean }) {
             fontFamily="sans-serif"
             fontWeight="600"
           >
-            {student ? "Notes & projects" : "Print · Copy"}
+            {label || (student ? "Notes & projects" : "Print · Copy")}
           </text>
         </g>
       </svg>

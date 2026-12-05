@@ -1,6 +1,10 @@
-import { Clock } from "lucide-react";
-import { formatBusinessHours } from "@/lib/data";
+import { Clock, Navigation, Truck } from "lucide-react";
+import Link from "next/link";
+import { formatGroupedHours } from "@/lib/business-hours";
+import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
+import { TrackedLink } from "./tracked-link";
 import type { BusinessHour, BusinessSettings } from "@/lib/types";
+import styles from "./customer-site.module.css";
 
 interface StitchVisitShopProps {
   settings: BusinessSettings;
@@ -8,30 +12,61 @@ interface StitchVisitShopProps {
   hours?: BusinessHour[];
 }
 
-export function StitchVisitShop({ settings, statusText, hours = [] }: StitchVisitShopProps) {
+export function StitchVisitShop({
+  settings,
+  statusText,
+  hours = [],
+}: StitchVisitShopProps) {
+  const groupedHours = formatGroupedHours(hours);
   return (
-    <section id="visit-shop" className="public-section" aria-labelledby="visit-shop-title">
-      <div className="public-container visit-shop-layout">
-        <div className="visit-shop-copy">
-          <h2 id="visit-shop-title">Visit the shop</h2>
-          <p>{settings.address || "Akhtar Colony, Karachi"}</p>
+    <section
+      id="visit-shop"
+      className={`public-section ${styles.visit}`}
+      aria-labelledby="visit-shop-title"
+    >
+      <div className={`public-container ${styles.visitGrid}`}>
+        <div>
+          <h2 id="visit-shop-title">Find us in Akhtar Colony</h2>
+          <p className={styles.address}>
+            {settings.address || "Akhtar Colony, Karachi"}
+          </p>
+          <div className={styles.visitActions}>
+            <TrackedLink
+              href={SHOP_DIRECTIONS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              eventName="directions_click"
+              className="text-link"
+            >
+              <Navigation size={16} aria-hidden="true" />
+              Get directions
+            </TrackedLink>
+            <Link href="/contact" className="text-link">
+              Contact the shop
+            </Link>
+          </div>
         </div>
-
-        <div className="visit-shop-hours">
-          <h3><Clock size={17} aria-hidden="true" /> Opening hours</h3>
-          {statusText && <p className="visit-shop-status">{statusText}</p>}
-          {hours.length > 0 ? (
+        <div className={styles.hoursCard}>
+          <h3 className={styles.hoursHeading}>
+            <Clock size={18} aria-hidden="true" />
+            Opening hours
+          </h3>
+          {groupedHours.length ? (
             <dl>
-              {hours.map((hour) => (
-                <div key={hour.id}>
-                  <dt>{hour.label}</dt>
-                  <dd>{formatBusinessHours(hour)}</dd>
+              {groupedHours.map((group) => (
+                <div key={group.label}>
+                  <dt>{group.label}</dt>
+                  <dd>{group.time}</dd>
                 </div>
               ))}
             </dl>
           ) : (
-            <p>Message us to check today&apos;s hours.</p>
+            <p>{statusText || "Check hours on WhatsApp."}</p>
           )}
+          <p className={styles.delivery}>
+            <Truck size={16} aria-hidden="true" />
+            Local delivery available. Confirm your area and charges.
+          </p>
         </div>
       </div>
     </section>

@@ -1,8 +1,9 @@
+import { PrintingOrderDetails } from "@/components/printing-order-details";
+import styles from "@/components/printing-landing.module.css";
+import { PrintingServiceHero } from "@/components/printing-service-hero";
 import type { Metadata } from "next";
 import {
   Palette,
-  Phone,
-  Navigation,
   CheckCircle2,
   FileText,
   Award,
@@ -13,11 +14,9 @@ import {
 import { StitchHeader } from "@/components/stitch-header";
 import { StitchFooter } from "@/components/stitch-footer";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
-import { TrackedLink } from "@/components/tracked-link";
-import { BrandIcon } from "@/components/brand-icon";
 import { getCurrentBusinessStatus, getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
+import { SHOP_LOCATION } from "@/lib/business-links";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
@@ -65,11 +64,9 @@ export default async function ColorPrintingPage() {
   const { settings, hours } = await getSiteData();
   const statusText = getCurrentBusinessStatus(hours);
   const phone = settings.phone_e164 || "+923492568864";
-  const callUrl = `tel:${phone}`;
   const whatsappUrl = `https://wa.me/${(settings.whatsapp_e164 || phone).replace(/\+/g, "")}?text=${encodeURIComponent(
-    "Hello Yaqoob Enterprises, I need color printing / color photocopy. My requirement is: "
+    "Hello Yaqoob Enterprises, I need color printing / color photocopy. My requirement is: ",
   )}`;
-  const directionsUrl = SHOP_DIRECTIONS_URL;
   const pageUrl = `${SITE_URL}/color-printing`;
 
   const breadcrumbsSchema = {
@@ -77,7 +74,12 @@ export default async function ColorPrintingPage() {
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Color Printing", item: pageUrl },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Color Printing",
+        item: pageUrl,
+      },
     ],
   };
 
@@ -140,105 +142,89 @@ export default async function ColorPrintingPage() {
 
       <main id="main-content">
         {/* Page Hero */}
-        <section className="bg-slate-50 border-b border-slate-200 py-10 sm:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl">
-<h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                Color Printing &amp; Copies
-              </h1>
-
-              {/* 3 Prominent CTAs */}
-              <div className="mobile-hero-actions flex flex-wrap items-center gap-3 pt-6">
-                <TrackedLink
-                  eventName="call_click"
-                  href={callUrl} className="inline-flex items-center gap-2 px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl shadow-sm transition active:scale-95">
-                  <Phone className="w-4 h-4 text-emerald-400" />
-                  <span>{settings.phone_display || phone}</span>
-                </TrackedLink>
-
-                <TrackedLink
-                  eventName="whatsapp_click"
-                  href={whatsappUrl}
-                  rel="noopener noreferrer"
-                  target="_blank" className="inline-flex items-center gap-2 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition active:scale-95">
-                  <BrandIcon name="whatsapp" size={16} badge={false} />
-                  <span>SEND ON WHATSAPP</span>
-                </TrackedLink>
-
-                <TrackedLink
-                  eventName="directions_click"
-                  href={directionsUrl}
-                  rel="noopener noreferrer"
-                  target="_blank" className="inline-flex items-center gap-2 px-5 py-3.5 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm rounded-xl border border-slate-300 shadow-sm transition active:scale-95">
-                  <Navigation className="w-4 h-4 text-[#0E7490]" />
-                  <span>GET DIRECTIONS</span>
-                </TrackedLink>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PrintingServiceHero
+          settings={settings}
+          title="Colour printing in Karachi"
+          description="Colour documents, diagrams and presentations. Send your file and choose paper options from our rate list."
+          whatsappUrl={whatsappUrl}
+          artworkLabel="Colour prints"
+        />
 
         {/* Real Use Cases */}
         <section className="py-12 sm:py-16 bg-white border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mb-10">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
-                Real Use Cases for Color Printing &amp; Copying
+                Colour for your documents
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+            <div className={styles.tiles}>
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <Award className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">Certificates &amp; Diplomas</h3>
+                <h3 className="font-bold text-base text-slate-900 mb-1">
+                  Certificates
+                </h3>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <Presentation className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">Presentations &amp; Pitch Decks</h3>
+                <h3 className="font-bold text-base text-slate-900 mb-1">
+                  Presentations
+                </h3>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <FileText className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">Assignments &amp; Thesis Projects</h3>
+                <h3 className="font-bold text-base text-slate-900 mb-1">
+                  Assignments &amp; projects
+                </h3>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <FileCheck className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">Official Color Forms</h3>
+                <h3 className="font-bold text-base text-slate-900 mb-1">
+                  Colour forms
+                </h3>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <Palette className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">Color Photocopying</h3>
+                <h3 className="font-bold text-base text-slate-900 mb-1">
+                  Colour photocopying
+                </h3>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">Office Materials &amp; Manuals</h3>
+                <h3 className="font-bold text-base text-slate-900 mb-1">
+                  Office manuals
+                </h3>
               </div>
             </div>
           </div>
         </section>
+
+        <PrintingOrderDetails currentPath="/color-printing" />
 
         {/* FAQs */}
         <section className="py-12 bg-slate-50 border-b border-slate-200">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-8">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-                Color Printing Questions &amp; Answers
+                Colour printing questions
               </h2>
             </div>
 

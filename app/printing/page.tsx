@@ -1,23 +1,15 @@
-import { PrintPreview } from "@/components/print-preview";
+import { PrintingServiceHero } from "@/components/printing-service-hero";
 import styles from "@/components/printing-landing.module.css";
 import { PrintingOrderDetails } from "@/components/printing-order-details";
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Phone,
-  Navigation,
-  CheckCircle2,
-  ArrowRight,
-  ChevronDown,
-} from "lucide-react";
+import { CheckCircle2, ArrowRight, ChevronDown } from "lucide-react";
 import { StitchHeader } from "@/components/stitch-header";
 import { StitchFooter } from "@/components/stitch-footer";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
-import { TrackedLink } from "@/components/tracked-link";
-import { BrandIcon } from "@/components/brand-icon";
 import { getCurrentBusinessStatus, getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
+import { SHOP_LOCATION } from "@/lib/business-links";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
@@ -61,11 +53,9 @@ export default async function PrintingPage() {
   const { settings, hours } = await getSiteData();
   const statusText = getCurrentBusinessStatus(hours);
   const phone = settings.phone_e164 || "+923492568864";
-  const callUrl = `tel:${phone}`;
   const whatsappUrl = `https://wa.me/${(settings.whatsapp_e164 || phone).replace(/\+/g, "")}?text=${encodeURIComponent(
-    "Hello Yaqoob Enterprises, I want to print a document. Here is my requirement: "
+    "Hello Yaqoob Enterprises, I want to print a document. Here is my requirement: ",
   )}`;
-  const directionsUrl = SHOP_DIRECTIONS_URL;
   const pageUrl = `${SITE_URL}/printing`;
 
   const breadcrumbsSchema = {
@@ -136,47 +126,12 @@ export default async function PrintingPage() {
 
       <main id="main-content">
         {/* Page Hero */}
-        <section className="bg-slate-50 border-b border-slate-200 py-10 sm:py-16">
-          <div className={`${styles.hero} max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`}>
-            <div className="max-w-3xl">
-              {/* Breadcrumb text */}
-<h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                Printing in Akhtar Colony, Karachi
-              </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-700">B&W and colour printing in Akhtar Colony. Open 24 hours. Send your file on WhatsApp.</p>
-
-              {/* 3 Prominent CTAs */}
-              <div className="mobile-hero-actions flex flex-wrap items-center gap-3 pt-6">
-                <TrackedLink
-                  eventName="call_click"
-                  href={callUrl} className="inline-flex items-center gap-2 px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl shadow-sm transition active:scale-95">
-                  <Phone className="w-4 h-4 text-emerald-400" />
-                  <span>{settings.phone_display || phone}</span>
-                </TrackedLink>
-
-                <TrackedLink
-                  eventName="whatsapp_click"
-                  href={whatsappUrl}
-                  rel="noopener noreferrer"
-                  target="_blank" className="inline-flex items-center gap-2 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition active:scale-95">
-                  <BrandIcon name="whatsapp" size={16} badge={false} />
-                  <span>SEND ON WHATSAPP</span>
-                </TrackedLink>
-
-                <TrackedLink
-                  eventName="directions_click"
-                  href={directionsUrl}
-                  rel="noopener noreferrer"
-                  target="_blank" className="inline-flex items-center gap-2 px-5 py-3.5 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm rounded-xl border border-slate-300 shadow-sm transition active:scale-95">
-                  <Navigation className="w-4 h-4 text-[#0E7490]" />
-                  <span>GET DIRECTIONS</span>
-                </TrackedLink>
-              </div>
-
-            </div>
-            <PrintPreview />
-          </div>
-        </section>
+        <PrintingServiceHero
+          settings={settings}
+          title="Printing in Akhtar Colony, Karachi"
+          description="B&W and colour printing in Akhtar Colony. Open 24 hours. Send your file on WhatsApp."
+          whatsappUrl={whatsappUrl}
+        />
 
         {/* Types of Printing Covered */}
         <section className="py-12 sm:py-16 bg-white border-b border-slate-200">
@@ -193,7 +148,9 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Black &amp; white</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Forms, letters and everyday paperwork.</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Forms, letters and everyday paperwork.
+                </p>
               </div>
 
               <div className={styles.tile}>
@@ -201,8 +158,13 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Color Printing</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Diagrams, certificates and presentations.</p>
-                <Link href="/color-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Diagrams, certificates and presentations.
+                </p>
+                <Link
+                  href="/color-printing"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline"
+                >
                   <span>Color printing details</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
@@ -213,8 +175,13 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Notes &amp; assignments</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Handouts, past papers and study notes.</p>
-                <Link href="/notes-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Handouts, past papers and study notes.
+                </p>
+                <Link
+                  href="/notes-printing"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline"
+                >
                   <span>Student notes guide</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
@@ -225,7 +192,9 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Projects &amp; reports</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Colour covers, neat stapling and binding.</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Colour covers, neat stapling and binding.
+                </p>
               </div>
 
               <div className={styles.tile}>
@@ -233,8 +202,13 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Office printing</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Meeting handouts and collated sets.</p>
-                <Link href="/office-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Meeting handouts and collated sets.
+                </p>
+                <Link
+                  href="/office-printing"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline"
+                >
                   <span>Office printing details</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
@@ -245,8 +219,13 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Bulk orders</span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Class packs and larger document runs.</p>
-                <Link href="/bulk-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Class packs and larger document runs.
+                </p>
+                <Link
+                  href="/bulk-printing"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline"
+                >
                   <span>Bulk printing details</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>

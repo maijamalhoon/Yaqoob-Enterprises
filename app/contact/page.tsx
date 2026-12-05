@@ -11,7 +11,7 @@ import { StitchFloatingActions } from "@/components/stitch-floating-actions";
 import { CopyableAddress } from "@/components/copyable-address";
 import { TrackedLink } from "@/components/tracked-link";
 import { BrandIcon } from "@/components/brand-icon";
-import { formatBusinessHours, getCurrentBusinessStatus, getContactSiteData } from "@/lib/data";
+import { formatGroupedHours, getCurrentBusinessStatus, getContactSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
@@ -177,10 +177,10 @@ export default async function ContactPage() {
 
                   <div className="divide-y divide-slate-200 text-xs sm:text-sm">
                     {hours && hours.length > 0 ? (
-                      hours.map((hour) => (
-                        <div key={hour.id} className="py-2.5 flex justify-between">
-                          <span className="font-semibold text-slate-800">{hour.label}</span>
-                          <span className="font-bold text-slate-900">{formatBusinessHours(hour)}</span>
+                      formatGroupedHours(hours).map((group) => (
+                        <div key={group.label} className="py-2.5 flex justify-between">
+                          <span className="font-semibold text-slate-800">{group.label}</span>
+                          <span className="font-bold text-slate-900">{group.time}</span>
                         </div>
                       ))
                     ) : (

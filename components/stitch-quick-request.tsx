@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
+import { TrackedLink } from "@/components/tracked-link";
+import { BrandIcon } from "@/components/brand-icon";
 import { CustomSelect } from "@/components/custom-select";
 import type { BusinessSettings, Service } from "@/lib/types";
 
@@ -21,11 +23,15 @@ const FALLBACK_SERVICE_OPTIONS = [
   "Other",
 ];
 
-export function StitchQuickRequest({ settings, services = [] }: StitchQuickRequestProps) {
+export function StitchQuickRequest({
+  settings,
+  services = [],
+}: StitchQuickRequestProps) {
   const serviceOptions = services
     .filter((service) => service.status !== "hidden")
     .map((service) => service.title);
-  const options = serviceOptions.length > 0 ? serviceOptions : FALLBACK_SERVICE_OPTIONS;
+  const options =
+    serviceOptions.length > 0 ? serviceOptions : FALLBACK_SERVICE_OPTIONS;
   const defaultService =
     serviceOptions.find((title) => title.toLowerCase().includes("printing")) ||
     options[0] ||
@@ -33,18 +39,26 @@ export function StitchQuickRequest({ settings, services = [] }: StitchQuickReque
   const [userName, setUserName] = useState("");
   const [userService, setUserService] = useState("");
   const [userRequirement, setUserRequirement] = useState("");
-  const selectedService = options.includes(userService) ? userService : defaultService;
+  const selectedService = options.includes(userService)
+    ? userService
+    : defaultService;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const phone = (settings.whatsapp_e164 || "+923492568864").replace(/[^0-9]/g, "");
+    const phone = (settings.whatsapp_e164 || "+923492568864").replace(
+      /[^0-9]/g,
+      "",
+    );
     const payload = JSON.stringify({
       eventName: "whatsapp_click",
       pagePath: window.location.pathname,
     });
 
     if (navigator.sendBeacon) {
-      navigator.sendBeacon("/api/analytics", new Blob([payload], { type: "application/json" }));
+      navigator.sendBeacon(
+        "/api/analytics",
+        new Blob([payload], { type: "application/json" }),
+      );
     } else {
       void fetch("/api/analytics", {
         method: "POST",
@@ -60,7 +74,8 @@ export function StitchQuickRequest({ settings, services = [] }: StitchQuickReque
       "Requirement: " + userRequirement.trim(),
     ].join("\n");
 
-    window.location.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+    window.location.href =
+      "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
   }
 
   return (
@@ -75,11 +90,28 @@ export function StitchQuickRequest({ settings, services = [] }: StitchQuickReque
             <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
               Request on WhatsApp
             </h2>
+            <p className="mt-3 max-w-sm text-slate-600">
+              Tell us what you need. We’ll confirm the price and ready time.
+            </p>
+            <TrackedLink
+              href={`https://wa.me/${(settings.whatsapp_e164 || settings.phone_e164 || "+923492568864").replace(/[^0-9]/g, "")}`}
+              eventName="whatsapp_click"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link mt-4"
+            >
+              <BrandIcon name="whatsapp" size={17} badge={false} />
+              Already have a file? Send it directly
+            </TrackedLink>
           </div>
 
           <div className="lg:col-span-7">
             <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7">
-              <form id="whatsappForm" className="space-y-4" onSubmit={handleSubmit}>
+              <form
+                id="whatsappForm"
+                className="space-y-4"
+                onSubmit={handleSubmit}
+              >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
@@ -116,7 +148,10 @@ export function StitchQuickRequest({ settings, services = [] }: StitchQuickReque
                       labelledBy="userService-label"
                       required
                       value={selectedService}
-                      options={options.map((option) => ({ value: option, label: option }))}
+                      options={options.map((option) => ({
+                        value: option,
+                        label: option,
+                      }))}
                       onChange={setUserService}
                     />
                   </div>
@@ -147,7 +182,10 @@ export function StitchQuickRequest({ settings, services = [] }: StitchQuickReque
                   type="submit"
                 >
                   <span>Continue on WhatsApp</span>
-                  <ArrowRight className="w-4 h-4 text-white" aria-hidden="true" />
+                  <ArrowRight
+                    className="w-4 h-4 text-white"
+                    aria-hidden="true"
+                  />
                 </button>
               </form>
             </div>
