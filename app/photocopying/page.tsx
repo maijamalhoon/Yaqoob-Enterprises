@@ -1,18 +1,14 @@
+import { PrintingOrderDetails } from "@/components/printing-order-details";
+import styles from "@/components/printing-landing.module.css";
+import { PrintingServiceHero } from "@/components/printing-service-hero";
 import type { Metadata } from "next";
-import {
-  Phone,
-  Navigation,
-  CheckCircle2,
-  ChevronDown,
-} from "lucide-react";
+import { CheckCircle2, ChevronDown } from "lucide-react";
 import { StitchHeader } from "@/components/stitch-header";
 import { StitchFooter } from "@/components/stitch-footer";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
-import { TrackedLink } from "@/components/tracked-link";
-import { BrandIcon } from "@/components/brand-icon";
 import { getCurrentBusinessStatus, getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
+import { SHOP_LOCATION } from "@/lib/business-links";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
@@ -64,11 +60,9 @@ export default async function PhotocopyingPage() {
   const { settings, hours } = await getSiteData();
   const statusText = getCurrentBusinessStatus(hours);
   const phone = settings.phone_e164 || "+923492568864";
-  const callUrl = `tel:${phone}`;
   const whatsappUrl = `https://wa.me/${(settings.whatsapp_e164 || phone).replace(/\+/g, "")}?text=${encodeURIComponent(
-    "Hello Yaqoob Enterprises, I need photocopying services. Details: "
+    "Hello Yaqoob Enterprises, I need photocopying services. Details: ",
   )}`;
-  const directionsUrl = SHOP_DIRECTIONS_URL;
   const pageUrl = `${SITE_URL}/photocopying`;
 
   const breadcrumbsSchema = {
@@ -84,7 +78,7 @@ export default async function PhotocopyingPage() {
     "@context": "https://schema.org",
     "@type": "Service",
     name: "Photocopying Services in Akhtar Colony, Karachi",
-    serviceType: "Document Photocopying",
+    serviceType: "Document copies",
     description:
       "Black-and-white and color photocopying for documents, notes, and assignments in Akhtar Colony, Karachi, including discounted bulk orders.",
     url: pageUrl,
@@ -139,99 +133,70 @@ export default async function PhotocopyingPage() {
 
       <main id="main-content">
         {/* Page Hero */}
-        <section className="bg-slate-50 border-b border-slate-200 py-10 sm:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl">
-<h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                Photocopying in Akhtar Colony
-              </h1>
-
-              {/* 3 Prominent CTAs */}
-              <div className="mobile-hero-actions flex flex-wrap items-center gap-3 pt-6">
-                <TrackedLink
-                  eventName="call_click"
-                  href={callUrl} className="inline-flex items-center gap-2 px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl shadow-sm transition active:scale-95">
-                  <Phone className="w-4 h-4 text-emerald-400" />
-                  <span>{settings.phone_display || phone}</span>
-                </TrackedLink>
-
-                <TrackedLink
-                  eventName="whatsapp_click"
-                  href={whatsappUrl}
-                  rel="noopener noreferrer"
-                  target="_blank" className="inline-flex items-center gap-2 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition active:scale-95">
-                  <BrandIcon name="whatsapp" size={16} badge={false} />
-                  <span>SEND ON WHATSAPP</span>
-                </TrackedLink>
-
-                <TrackedLink
-                  eventName="directions_click"
-                  href={directionsUrl}
-                  rel="noopener noreferrer"
-                  target="_blank" className="inline-flex items-center gap-2 px-5 py-3.5 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm rounded-xl border border-slate-300 shadow-sm transition active:scale-95">
-                  <Navigation className="w-4 h-4 text-[#0E7490]" />
-                  <span>GET DIRECTIONS</span>
-                </TrackedLink>
-              </div>
-
-            </div>
-          </div>
-        </section>
+        <PrintingServiceHero
+          settings={settings}
+          title="Photocopying in Akhtar Colony"
+          description="Bring your documents, notes or forms. Choose B&W or colour copies, with single- and double-sided options."
+          whatsappUrl={whatsappUrl}
+          artworkLabel="Photocopying"
+        />
 
         {/* Photocopying Types */}
         <section className="py-12 sm:py-16 bg-white border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mb-10">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
-                Quality Photocopying for Every Requirement
+                Copies for everyday needs
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+            <div className={styles.tiles}>
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>Black &amp; White Photocopying</span>
+                  <span>Black &amp; white</span>
                 </h3>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>Color Photocopying</span>
+                  <span>Colour copies</span>
                 </h3>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>Document Photocopying</span>
+                  <span>Document copies</span>
                 </h3>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>Notes Photocopying</span>
+                  <span>Notes &amp; handouts</span>
                 </h3>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>Bulk Photocopying</span>
+                  <span>Bulk copies</span>
                 </h3>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
+              <div className={styles.tile}>
                 <h3 className="font-bold text-base text-slate-900 mb-1.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
-                  <span>Office Photocopying</span>
+                  <span>Office copies</span>
                 </h3>
               </div>
             </div>
           </div>
         </section>
+
+        <PrintingOrderDetails />
 
         {/* FAQs */}
         <section className="py-12 bg-white border-b border-slate-200">

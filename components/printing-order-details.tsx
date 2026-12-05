@@ -3,8 +3,10 @@ import styles from "./printing-landing.module.css";
 
 export function PrintingOrderDetails({
   student = false,
+  currentPath,
 }: {
   student?: boolean;
+  currentPath?: string;
 }) {
   return (
     <section className={styles.options} aria-labelledby="print-options-title">
@@ -28,8 +30,12 @@ export function PrintingOrderDetails({
           <Link href={student ? "/printing" : "/notes-printing"}>
             {student ? "All printing" : "Notes & assignments"}
           </Link>
-          <Link href="/color-printing">Colour printing</Link>
-          <Link href="/bulk-printing">Bulk orders</Link>
+          {currentPath !== "/color-printing" && (
+            <Link href="/color-printing">Colour printing</Link>
+          )}
+          {currentPath !== "/bulk-printing" && (
+            <Link href="/bulk-printing">Bulk orders</Link>
+          )}
           <Link href="/contact">Shop &amp; delivery</Link>
         </nav>
       </div>
