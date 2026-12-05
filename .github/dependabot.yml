@@ -21,11 +21,6 @@ updates:
       - dependency-name: "*"
         update-types:
           - version-update:semver-major
-    ignore:
-      # Review GitHub Actions major upgrades deliberately; continue accepting security updates.
-      - dependency-name: "*"
-        update-types:
-          - version-update:semver-major
     labels:
       - dependencies
 
@@ -44,5 +39,10 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # Review GitHub Actions major upgrades deliberately; continue accepting security updates.
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
     labels:
       - dependencies
