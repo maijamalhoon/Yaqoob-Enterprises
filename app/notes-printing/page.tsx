@@ -1,3 +1,5 @@
+import { PrintPreview } from "@/components/print-preview";
+import styles from "@/components/printing-landing.module.css";
 import { PrintingOrderDetails } from "@/components/printing-order-details";
 import type { Metadata } from "next";
 import {
@@ -44,28 +46,16 @@ export const metadata: Metadata = {
 
 const NOTES_FAQS = [
   {
-    q: "How can students send their notes or assignment PDF?",
-    a: "Send your PDF on WhatsApp and tell us the quantity, color, and single- or double-sided options. We will confirm the cost and pickup time.",
+    q: "Can I print notes and assignments double-sided?",
+    a: "Yes. Send your PDF, page range and number of sets. Tell us which pages need colour.",
   },
   {
-    q: "Do you offer double-sided (duplex) printing to reduce cost and weight?",
-    a: "Yes. Double-sided printing uses fewer sheets and can reduce cost.",
+    q: "Do you offer binding and bulk printing?",
+    a: "Stapling, tape and spiral binding are available. Send your page count and sets for a bulk quote.",
   },
   {
-    q: "Can you staple or organize multi-page assignment sets?",
-    a: "Yes. Stapling and set collation are available for multi-page assignments.",
-  },
-  {
-    q: "Do you also photocopy physical handwritten notes or study booklets?",
-    a: "Yes. Bring your original notes, handouts, or booklet to the shop for photocopying.",
-  },
-  {
-    q: "Are there student discounts for large semester course packs?",
-    a: "Yes. Bulk orders are available at discounted rates compared with market prices. Send us the page count for a quote.",
-  },
-  {
-    q: "Is late-night printing available for notes and assignments?",
-    a: "The shop is open 24 hours. Message us on WhatsApp to confirm availability and pickup time.",
+    q: "Can I collect late or request delivery?",
+    a: "The shop is open 24 hours in Akhtar Colony. Confirm your pickup time or local delivery charges on WhatsApp.",
   },
 ];
 
@@ -149,12 +139,12 @@ export default async function NotesPrintingPage() {
       <main id="main-content">
         {/* Page Hero */}
         <section className="bg-slate-50 border-b border-slate-200 py-10 sm:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className={`${styles.hero} max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`}>
             <div className="max-w-3xl">
 <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
                 Notes &amp; assignment printing in Karachi
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-700">School, college and university notes, lecture handouts, past papers and assignments printed in Akhtar Colony, Karachi. Send your PDF on WhatsApp and confirm your print options, quotation and collection or local delivery.</p>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-700">Notes, assignments and handouts. Send your PDF; collect in Akhtar Colony or request local delivery.</p>
 
               {/* 3 Prominent CTAs */}
               <div className="mobile-hero-actions flex flex-wrap items-center gap-3 pt-6">
@@ -184,6 +174,7 @@ export default async function NotesPrintingPage() {
                 </TrackedLink>
               </div>
             </div>
+            <PrintPreview student />
           </div>
         </section>
 
@@ -192,57 +183,57 @@ export default async function NotesPrintingPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mb-10">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
-                Notes &amp; Assignments for Every Level
+                What are you printing?
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+            <div className={styles.tiles}>
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <BookOpen className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">School Notes &amp; Worksheets</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print worksheets, revision notes and practice papers. Request individual copies or complete sets for a class.</p>
+                <h3 className="font-bold text-base text-slate-900 mb-1">School notes</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Worksheets, revision and practice papers.</p>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <GraduationCap className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">College Notes &amp; Past Papers</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Keep course notes and past papers in the right order. Specify the subjects, page ranges and number of sets.</p>
+                <h3 className="font-bold text-base text-slate-900 mb-1">College notes</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Course notes and past-paper sets.</p>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <FileText className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">University Handouts &amp; Slides</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Send lecture slides or handouts as a PDF. If you want several slides on each sheet, prepare the layout or discuss it before printing.</p>
+                <h3 className="font-bold text-base text-slate-900 mb-1">University handouts</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Lecture PDFs and slide handouts.</p>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <Paperclip className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">Assignment Printing</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print the final PDF, with colour covers or diagrams where needed. Tell us your required page order and finishing.</p>
+                <h3 className="font-bold text-base text-slate-900 mb-1">Assignments</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Colour covers and tidy finishing.</p>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">Bulk Notes Photocopying</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Bring handwritten notes or printed handouts for copying, or send digital files for a study group or class order.</p>
+                <h3 className="font-bold text-base text-slate-900 mb-1">Class sets</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Copies for your class or study group.</p>
               </div>
 
-              <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0E7490] flex items-center justify-center mb-3">
+              <div className={styles.tile}>
+                <div className={styles.icon}>
                   <FileText className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-base text-slate-900 mb-1">Thesis &amp; Final Year Projects</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print thesis drafts, research reports and final-year project documents to your supplied format. Confirm paper and binding requirements first.</p>
+                <h3 className="font-bold text-base text-slate-900 mb-1">Thesis &amp; projects</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print to your supplied format.</p>
               </div>
             </div>
           </div>
