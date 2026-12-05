@@ -185,7 +185,7 @@ const serviceOverrides: Record<string, ServiceOverride> = {
       },
       {
         question: "Is late-night printing available?",
-        answer: "Late-night printing is available until closing. Message us on WhatsApp to confirm availability and pickup time.",
+        answer: "The shop is open 24 hours. Message us on WhatsApp to confirm availability and pickup time.",
       },
     ],
   },

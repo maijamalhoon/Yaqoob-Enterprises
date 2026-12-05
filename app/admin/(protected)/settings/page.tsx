@@ -4,7 +4,7 @@ import { AdminCancelButton, AdminSubmitButton } from "@/components/admin-form-bu
 import { AdminActionForm } from "@/components/admin-action-form";
 import { requireAdmin } from "@/lib/admin";
 import { businessLocationLabel } from "@/lib/business-display";
-import { formatBusinessHours, getHourPeriods } from "@/lib/data";
+import { formatBusinessHours, getHourPeriods, isOpen24Hours } from "@/lib/business-hours";
 import { saveContactWithFeedback, saveIdentityWithFeedback, saveNoticesWithFeedback, saveOpeningHoursWithFeedback } from "./actions";
 
 export default async function AdminSettingsPage() {
@@ -80,7 +80,7 @@ export default async function AdminSettingsPage() {
 
       <section id="admin-settings-hours" className="admin-panel admin-panel--control admin-hours-panel">
         <div className="admin-panel__heading">
-          <div><span className="admin-panel-kicker"><Clock3 size={15} /> Schedule</span><h2>Opening hours</h2><p>Set one or two opening periods for each day. Marking a day closed overrides its times.</p></div>
+          <div><span className="admin-panel-kicker"><Clock3 size={15} /> Schedule</span><h2>Opening hours</h2><p>Choose 24-hour opening or set one or two periods. Marking a day closed overrides both.</p></div>
           <Store size={20} aria-hidden="true" />
         </div>
         <div className="admin-hours-grid">
@@ -94,6 +94,7 @@ export default async function AdminSettingsPage() {
                 </summary>
                 <AdminActionForm className="admin-form-grid admin-form-grid--focused" action={saveOpeningHoursWithFeedback}>
                   <input type="hidden" name="id" value={hour.id} />
+                  <label className="checkbox-line admin-span-2"><input type="checkbox" name="is_open_24_hours" defaultChecked={isOpen24Hours(hour)} /> Open 24 hours</label>
                   <label>Opens<input type="time" name="first_opens_at" defaultValue={periods[0]?.opens_at} /></label>
                   <label>Closes<input type="time" name="first_closes_at" defaultValue={periods[0]?.closes_at} /></label>
                   <label>Reopens <small>optional</small><input type="time" name="second_opens_at" defaultValue={periods[1]?.opens_at} /></label>

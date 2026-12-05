@@ -13,6 +13,16 @@ test("normal opening hours create one period", () => {
   assert.deepEqual(result, { isClosed: false, periods: [{ opens_at: "09:00", closes_at: "18:30", closes_next_day: false }] });
 });
 
+test("24-hour opening overrides unfinished time fields", () => {
+  const result = parseAdminOpeningHours(form({ is_open_24_hours: "on", first_opens_at: "10:00" }));
+  assert.deepEqual(result, { isClosed: false, periods: [{ opens_at: "00:00", closes_at: "00:00", closes_next_day: true }] });
+});
+
+test("closed day overrides the 24-hour option", () => {
+  const result = parseAdminOpeningHours(form({ is_closed: "on", is_open_24_hours: "on" }));
+  assert.deepEqual(result, { isClosed: true, periods: [] });
+});
+
 test("overnight closing is preserved", () => {
   const result = parseAdminOpeningHours(form({ first_opens_at: "19:00", first_closes_at: "01:00" }));
   assert.equal(result.periods[0].closes_next_day, true);

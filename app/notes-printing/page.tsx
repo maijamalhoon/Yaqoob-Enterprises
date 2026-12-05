@@ -16,20 +16,20 @@ import { TrackedLink } from "@/components/tracked-link";
 import { BrandIcon } from "@/components/brand-icon";
 import { getCurrentBusinessStatus, getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
+import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Notes & Assignment Printing in Karachi",
   description:
-    "Bulk school, college, and university notes and assignment printing in Akhtar Colony, Karachi, at discounted rates. Late-night printing until closing.",
+    "Bulk school, college, and university notes and assignment printing in Akhtar Colony, Karachi, at discounted rates. Open 24 hours.",
   alternates: {
     canonical: `${SITE_URL}/notes-printing`,
   },
   openGraph: {
     title: "Notes & Assignment Printing in Karachi | Yaqoob Enterprises",
     description:
-      "Quality bulk notes and assignment printing for schools, colleges, and universities at discounted rates. Late-night printing until closing.",
+      "Quality bulk notes and assignment printing for schools, colleges, and universities at discounted rates. Open 24 hours.",
     url: `${SITE_URL}/notes-printing`,
     type: "website",
   },
@@ -64,7 +64,7 @@ const NOTES_FAQS = [
   },
   {
     q: "Is late-night printing available for notes and assignments?",
-    a: "Late-night printing is available until closing. Message us on WhatsApp to confirm availability and pickup time.",
+    a: "The shop is open 24 hours. Message us on WhatsApp to confirm availability and pickup time.",
   },
 ];
 
@@ -105,7 +105,7 @@ export default async function NotesPrintingPage() {
         streetAddress: settings.address,
         addressLocality: "Karachi",
         addressRegion: "Sindh",
-        postalCode: "75500",
+        postalCode: SHOP_LOCATION.postalCode,
         addressCountry: "PK",
       },
     },

@@ -34,6 +34,11 @@ export function parseAdminOpeningHours(formData: FormData): {
   // Closed-day changes should not fail because old/partially entered time inputs remain populated.
   if (isClosed) return { isClosed, periods: [] };
 
+  const isOpen24Hours = formData.get("is_open_24_hours") === "on" || formData.get("is_open_24_hours") === "true";
+  if (isOpen24Hours) {
+    return { isClosed: false, periods: [{ opens_at: "00:00", closes_at: "00:00", closes_next_day: true }] };
+  }
+
   const first = period(formData, "first");
   const second = period(formData, "second");
   if (!first && second) throw new Error("Enter the first period before adding a reopening period.");
