@@ -1,3 +1,4 @@
+import { PrintingOrderDetails } from "@/components/printing-order-details";
 import type { Metadata } from "next";
 import {
   BookOpen,
@@ -151,8 +152,9 @@ export default async function NotesPrintingPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
 <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                Notes &amp; Assignment Printing
+                Notes &amp; assignment printing in Karachi
               </h1>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-700">School, college and university notes, lecture handouts, past papers and assignments printed in Akhtar Colony, Karachi. Send your PDF on WhatsApp and confirm your print options, quotation and collection or local delivery.</p>
 
               {/* 3 Prominent CTAs */}
               <div className="mobile-hero-actions flex flex-wrap items-center gap-3 pt-6">
@@ -200,6 +202,7 @@ export default async function NotesPrintingPage() {
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <h3 className="font-bold text-base text-slate-900 mb-1">School Notes &amp; Worksheets</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print worksheets, revision notes and practice papers. Request individual copies or complete sets for a class.</p>
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
@@ -207,6 +210,7 @@ export default async function NotesPrintingPage() {
                   <GraduationCap className="w-5 h-5" />
                 </div>
                 <h3 className="font-bold text-base text-slate-900 mb-1">College Notes &amp; Past Papers</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Keep course notes and past papers in the right order. Specify the subjects, page ranges and number of sets.</p>
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
@@ -214,6 +218,7 @@ export default async function NotesPrintingPage() {
                   <FileText className="w-5 h-5" />
                 </div>
                 <h3 className="font-bold text-base text-slate-900 mb-1">University Handouts &amp; Slides</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Send lecture slides or handouts as a PDF. If you want several slides on each sheet, prepare the layout or discuss it before printing.</p>
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
@@ -221,6 +226,7 @@ export default async function NotesPrintingPage() {
                   <Paperclip className="w-5 h-5" />
                 </div>
                 <h3 className="font-bold text-base text-slate-900 mb-1">Assignment Printing</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print the final PDF, with colour covers or diagrams where needed. Tell us your required page order and finishing.</p>
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
@@ -228,6 +234,7 @@ export default async function NotesPrintingPage() {
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
                 <h3 className="font-bold text-base text-slate-900 mb-1">Bulk Notes Photocopying</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Bring handwritten notes or printed handouts for copying, or send digital files for a study group or class order.</p>
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
@@ -235,10 +242,13 @@ export default async function NotesPrintingPage() {
                   <FileText className="w-5 h-5" />
                 </div>
                 <h3 className="font-bold text-base text-slate-900 mb-1">Thesis &amp; Final Year Projects</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print thesis drafts, research reports and final-year project documents to your supplied format. Confirm paper and binding requirements first.</p>
               </div>
             </div>
           </div>
         </section>
+
+        <PrintingOrderDetails student />
 
         {/* FAQs */}
         <section className="py-12 bg-slate-50 border-b border-slate-200">
