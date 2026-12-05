@@ -1,3 +1,4 @@
+import { PrintingOrderDetails } from "@/components/printing-order-details";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -46,7 +47,7 @@ const PRINTING_FAQS = [
   },
   {
     q: "What paper sizes and weights do you support?",
-    a: "A4 and Legal paper in 75 GSM and 80 GSM is available.",
+    a: "A4 and Legal document printing are available. The published rate list also includes A3 printing and colour/photo paper options from 70 to 200+ GSM. Confirm the size and paper for your job on WhatsApp.",
   },
   {
     q: "Do you offer both black & white and color printing?",
@@ -146,8 +147,9 @@ export default async function PrintingPage() {
             <div className="max-w-3xl">
               {/* Breadcrumb text */}
 <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                Printing in Akhtar Colony
+                Printing in Akhtar Colony, Karachi
               </h1>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-700">Black-and-white and colour document printing for study, work and everyday paperwork in Akhtar Colony, Karachi. Open 24 hours, with WhatsApp file submission, shop collection and local delivery.</p>
 
               {/* 3 Prominent CTAs */}
               <div className="mobile-hero-actions flex flex-wrap items-center gap-3 pt-6">
@@ -196,6 +198,7 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Black &amp; White Laser Printing</span>
                 </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print forms, letters, reports and everyday paperwork. Specify the pages, number of copies and paper size.</p>
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
@@ -203,6 +206,7 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Color Printing</span>
                 </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Colour prints for diagrams, certificates, presentations and reports. Choose the paper and finish for your document.</p>
                 <Link href="/color-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
                   <span>Color printing details</span>
                   <ArrowRight className="w-3 h-3" />
@@ -214,6 +218,7 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>School, College &amp; University Notes</span>
                 </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print lecture notes, past papers and study handouts, with single- or double-sided options and complete sets.</p>
                 <Link href="/notes-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
                   <span>Student notes guide</span>
                   <ArrowRight className="w-3 h-3" />
@@ -225,6 +230,7 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Assignment &amp; Project Printing</span>
                 </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Print assignments and project reports with colour pages where needed, then choose stapling or binding.</p>
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-5 hover:border-slate-300 transition">
@@ -232,6 +238,7 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Office &amp; Organizational Printing</span>
                 </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Prepare meeting handouts, office forms and document sets. Share the quantity and deadline for a quote.</p>
                 <Link href="/office-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
                   <span>Office printing details</span>
                   <ArrowRight className="w-3 h-3" />
@@ -243,6 +250,7 @@ export default async function PrintingPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#0E7490]" />
                   <span>Bulk Document Orders</span>
                 </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Order multiple copies or collated sets for a class, office or organisation. Confirm paper stock, price and timing in advance.</p>
                 <Link href="/bulk-printing" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7490] mt-2 hover:underline">
                   <span>Bulk printing details</span>
                   <ArrowRight className="w-3 h-3" />
@@ -251,6 +259,8 @@ export default async function PrintingPage() {
             </div>
           </div>
         </section>
+
+        <PrintingOrderDetails />
 
         {/* FAQs */}
         <section className="py-12 bg-slate-50 border-b border-slate-200">
