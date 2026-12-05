@@ -222,7 +222,9 @@ try {
   await monday.getByText("Opening hours saved.", { exact: true }).waitFor({ timeout: 20_000 });
   const allDayMonday = dataOrFail(await owner.from("business_hours").select("periods").eq("weekday", 1).single(), "Read restored all-day Monday");
   assert.deepEqual(allDayMonday.periods, [{ opens_at: "00:00", closes_at: "00:00", closes_next_day: true }]);
-  await page.goto(appUrl + "/contact", { waitUntil: "networkidle" });
+  await page.goto(appUrl + "/contact", { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Contact and directions", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByText("Open 24 hours", { exact: true }).first().waitFor({ timeout: 15_000 });
   const contactData = await page.locator('script[type="application/ld+json"]').evaluateAll(nodes => nodes.map(node => JSON.parse(node.textContent || "{}")));
   const shop = contactData.find(item => item["@type"] === "LocalBusiness");
   assert.equal(shop?.openingHoursSpecification?.length, 7);
