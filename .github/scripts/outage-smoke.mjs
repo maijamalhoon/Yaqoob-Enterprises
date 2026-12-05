@@ -40,7 +40,13 @@ try {
   await open("/");
   assert((await page.locator('[role="status"]').allTextContents()).some((text) =>
     text.includes("Live service information is temporarily unavailable")), "Homepage did not show outage notice");
-  assert((await page.locator("#services .home-service-list li").count()) === 8, "Home services missing during outage");
+  const serviceCards = page.locator('#services [id^="service-card-"]');
+  assert((await serviceCards.count()) === 8, "Home services missing during outage");
+  for (const card of await serviceCards.all()) {
+    const link = card.getByRole("link");
+    assert(await link.isVisible(), "Home service link hidden during outage");
+    assert((await link.getAttribute("href"))?.startsWith("/"), "Home service link missing its destination during outage");
+  }
   assert((await page.locator("#quick-request form").count()) === 1, "WhatsApp form unavailable during outage");
   assert((await page.locator('#rates-preview a[href="/rates"]').count()) === 1, "Price navigation unavailable during outage");
   const homeText = await page.locator("main:not([aria-busy='true'])").last().innerText();
