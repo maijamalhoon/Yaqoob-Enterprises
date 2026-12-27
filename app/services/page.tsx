@@ -4,68 +4,81 @@ import { StitchHeader } from "@/components/stitch-header";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
 import { ServicesCatalogView } from "@/components/services-catalog-view";
 import { PublicDataNotice } from "@/components/public-data-notice";
-import { getCurrentBusinessStatus, getSiteData } from "@/lib/data";
+import { getSiteData, whatsappUrl } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
 
+const title = "Services in Akhtar Colony, Karachi";
+const description = "Find printing, passport photos, NADRA e-Sahulat, typing, tickets and more at Yaqoob Enterprises. Check requirements and ask for a quote.";
+const url = `${SITE_URL}/services`;
+
 export const metadata: Metadata = {
-  title: "Services Directory in Akhtar Colony",
-  description:
-    "Browse printing, documents, ticketing, e-Sahulat and other services in Akhtar Colony, Karachi.",
-  alternates: {
-    canonical: `${SITE_URL}/services`,
-  },
+  title,
+  description,
+  alternates: { canonical: url },
   openGraph: {
-    title: "Services in Akhtar Colony | Yaqoob Enterprises",
-    description:
-      "Browse printing, documents, ticketing, e-Sahulat and other services in Akhtar Colony, Karachi.",
-    url: `${SITE_URL}/services`,
+    title: `${title} | Yaqoob Enterprises`,
+    description,
+    url,
+    locale: "en_PK",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${title} | Yaqoob Enterprises`,
+    description,
   },
 };
 
 export default async function ServicesPage() {
-  const { settings, hours, categories, services, isFallback } = await getSiteData();
-  const statusText = getCurrentBusinessStatus(hours);
-
-  // Structured data: ItemList of services
+  const { settings, hours, categories, isFallback } = await getSiteData();
+  const directory = categories.map(({ slug, title, icon_key, services }) => ({
+    slug,
+    title,
+    iconKey: icon_key,
+    items: (services ?? []).filter((item) => item.status !== "hidden").map((item) => ({
+      slug: item.slug,
+      title: item.title,
+      summary: item.short_description,
+      status: item.status,
+      href: `/services/${slug}/${item.slug}`,
+      searchText: [item.detailed_description, ...(item.requirements ?? [])].join(" "),
+    })),
+  })).filter((category) => category.items.length > 0);
+  const items = directory.flatMap((category) => category.items);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Yaqoob Enterprises Services Directory",
-    description:
-      "Printing, documents, ticketing, e-Sahulat and other services in Akhtar Colony, Karachi.",
-    url: `${SITE_URL}/services`,
-    numberOfItems: services.filter((s) => s.status !== "hidden").length,
-    itemListElement: services
-      .filter((s) => s.status !== "hidden")
-      .map((service, index) => {
-        const cat = categories.find((c) => c.id === service.category_id);
-        return {
-          "@type": "ListItem",
-          position: index + 1,
-          name: service.title,
-          description: service.short_description || service.detailed_description,
-          url: `${SITE_URL}/services/${cat?.slug || "general"}/${service.slug}`,
-        };
-      }),
+    name: title,
+    description,
+    url,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.title,
+      description: item.summary,
+      url: `${SITE_URL}${item.href}`,
+    })),
   };
 
   return (
     <div className="press">
-      {!isFallback && <script
+      {!isFallback && items.length > 0 && <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />}
-      <StitchHeader settings={settings} statusText={statusText} />
+      <StitchHeader settings={settings} hours={hours} />
       {isFallback && <PublicDataNotice />}
       <ServicesCatalogView
-        categories={categories}
-        services={services}
-        settings={settings}
-        statusText={statusText}
+        categories={directory}
+        isFallback={isFallback}
+        whatsappLink={whatsappUrl(
+          settings.whatsapp_e164 || settings.phone_e164,
+          `Hello ${settings.business_name}, can you help me with a service enquiry?`,
+        )}
       />
-      <StitchFooter settings={settings} statusText={statusText} />
+      <StitchFooter settings={settings} hours={hours} />
       <StitchFloatingActions settings={settings} />
     </div>
   );

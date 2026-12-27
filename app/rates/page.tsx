@@ -3,7 +3,7 @@ import { StitchFloatingActions } from "@/components/stitch-floating-actions";
 import { StitchFooter } from "@/components/stitch-footer";
 import { StitchHeader } from "@/components/stitch-header";
 import { TrackedLink } from "@/components/tracked-link";
-import { getCurrentBusinessStatus, getContactSiteData, whatsappUrl } from "@/lib/data";
+import { getContactSiteData, whatsappUrl } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { rateGroups } from "@/lib/rate-list";
 import { serializeJsonLd } from "@/lib/structured-data";
@@ -44,7 +44,6 @@ export const metadata: Metadata = {
 
 export default async function RatesPage() {
   const { settings, hours } = await getContactSiteData();
-  const statusText = getCurrentBusinessStatus(hours);
   const quoteLink = whatsappUrl(
     settings.whatsapp_e164 || "+923492568864",
     "Hello " + settings.business_name + ", please confirm the price for: ",
@@ -53,7 +52,7 @@ export default async function RatesPage() {
   return (
     <div className="press">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }} />
-      <StitchHeader settings={settings} statusText={statusText} />
+      <StitchHeader settings={settings} hours={hours} />
       <main id="main-content">
         <section className="band band--yellow page-head page-head--rates">
           <div className="wrap">
@@ -100,7 +99,7 @@ export default async function RatesPage() {
           </div>
         </div>
       </main>
-      <StitchFooter settings={settings} statusText={statusText} />
+      <StitchFooter settings={settings} hours={hours} />
       <StitchFloatingActions settings={settings} />
     </div>
   );

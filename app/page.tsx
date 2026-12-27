@@ -7,16 +7,16 @@ import { StitchHeader } from "@/components/stitch-header";
 import { StitchHero } from "@/components/stitch-hero";
 import { StitchQuickRequest } from "@/components/stitch-quick-request";
 import { RatesPreview } from "@/components/rates-preview";
-import { StitchServices } from "@/components/stitch-services";
+import { CounterServices, StitchServices } from "@/components/stitch-services";
 import { StitchVisitShop } from "@/components/stitch-visit-shop";
 import { businessLocationLabel } from "@/lib/business-display";
-import { getCurrentBusinessStatus, getSiteData } from "@/lib/data";
+import { getSiteData } from "@/lib/data";
 import { SITE_URL, SUPABASE_URL } from "@/lib/env";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSiteData();
-  const title = `Yaqoob Enterprises | Printing & Photocopy, Karachi`;
-  const description = `Printing, photocopying, notes, passport photos and NADRA e-Sahulat at ${settings.business_name} in Akhtar Colony, Karachi.`;
+  const title = `Printing in Akhtar Colony, Karachi | Yaqoob Enterprises`;
+  const description = `Check printing and photocopy rates in Akhtar Colony, Karachi. Send files on WhatsApp for pickup or delivery. We also offer passport photos and NADRA e-Sahulat.`;
 
   return {
     title: {
@@ -47,9 +47,7 @@ export default async function HomePage() {
   const featuredImage = gallery.find((image) => image.is_featured && image.media_kind === "real");
   const imageUrl = featuredImage
     ? `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/shop-media/${featuredImage.storage_path}`
-    : "/brand/logo-horizontal.svg";
-  const schemaImageUrl = featuredImage ? imageUrl : "/brand/logo-horizontal.svg";
-  const hoursText = getCurrentBusinessStatus(hours);
+    : "/images/karachi-colour-print.webp";
   const locationLabel = businessLocationLabel(settings.address);
 
   return (
@@ -59,26 +57,36 @@ export default async function HomePage() {
         hours={hours}
         coverage={coverage}
         categories={categories}
-        imageUrl={schemaImageUrl}
+        imageUrl={imageUrl}
         isFallback={isFallback}
       />
 
-      <StitchHeader settings={settings} statusText={hoursText} />
+      <StitchHeader settings={settings} hours={hours} />
       {isFallback && <PublicDataNotice />}
 
       <main id="main-content">
         <StitchHero
           settings={settings}
-          statusText={hoursText}
+          hours={hours}
           locationLabel={locationLabel}
         />
-        <StitchServices categories={categories} />
-        <StitchQuickRequest settings={settings} services={services} />
+        <StitchServices />
         <RatesPreview settings={settings} />
-        <StitchVisitShop settings={settings} statusText={hoursText} hours={hours} gallery={gallery} locationLabel={locationLabel} />
+        <CounterServices categories={categories} />
+        <section className="band band--desk get-in-touch" aria-label="Contact Yaqoob Enterprises">
+          <div className="wrap">
+            <StitchVisitShop settings={settings} hours={hours} gallery={gallery} locationLabel={locationLabel} />
+            <StitchQuickRequest
+              settings={settings}
+              serviceOptions={services
+                .filter((s) => s.whatsapp_request && (s.status === "active" || s.status === "appointment_only" || isFallback))
+                .map((s) => s.title)}
+            />
+          </div>
+        </section>
       </main>
 
-      <StitchFooter settings={settings} statusText={hoursText} />
+      <StitchFooter settings={settings} hours={hours} />
       <StitchFloatingActions settings={settings} />
     </div>
   );

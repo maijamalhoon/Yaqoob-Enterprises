@@ -6,7 +6,8 @@ Production-oriented Next.js website and Supabase-backed admin centre for Yaqoob 
 
 - Responsive customer-facing website and service-category pages.
 - Service-aware WhatsApp request flow.
-- Business hours, pricing, coverage and contact content managed through Supabase.
+- Shop hours, service availability, coverage and contact details managed through Supabase. The live status uses Karachi time.
+- Published prices in `lib/rate-list.ts` shared by the service cards, calculator and full rate list.
 - Admin centre for managing services, categories, coverage, gallery, settings, announcements and analytics.
 - Supabase Storage gallery with image focal-point controls.
 - Privacy-conscious page-view and contact-action analytics.

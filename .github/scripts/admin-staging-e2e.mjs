@@ -64,11 +64,15 @@ try {
 
   const owner = client();
   dataOrFail(await owner.auth.signInWithPassword({ email, password }), "Sign in admin with real local Auth");
-  const seededHours = dataOrFail(await owner.from("business_hours").select("weekday,is_closed,periods"), "Read migrated hours");
+  const dailyPeriods = [{ opens_at: "10:00", closes_at: "23:00", closes_next_day: false }];
+  const seededHours = dataOrFail(await owner.from("business_hours").select("weekday,opens_at,closes_at,is_closed,periods"), "Read migrated hours");
   assert.equal(seededHours.length, 7, "Migration must preserve the complete weekly schedule");
-  assert(seededHours.every(hour => !hour.is_closed && hour.periods.length === 1
-    && hour.periods[0].opens_at === "00:00" && hour.periods[0].closes_at === "00:00"
-    && hour.periods[0].closes_next_day === true), "Owner-confirmed 24-hour migration was not applied");
+  for (const hour of seededHours) {
+    assert.equal(hour.is_closed, false);
+    assert.equal(hour.opens_at, "10:00:00");
+    assert.equal(hour.closes_at, "23:00:00");
+    assert.deepEqual(hour.periods, dailyPeriods, "Unexpected schedule for weekday " + hour.weekday);
+  }
   const outsider = client();
   dataOrFail(await outsider.auth.signInWithPassword({ email: outsiderEmail, password }), "Sign in outsider");
 
@@ -203,34 +207,43 @@ try {
   assert(await notices.locator('textarea[name="pricing_message"]').isVisible(), "Optional notice editor must be usable");
   console.log("PASS: condensed Overview and progressive Settings keep complete accessible actions");
 
-  // Prove that the 24-hour control writes real CMS data and invalidates public schema.
+  // Switch Monday to all-day opening, then restore the migrated hours through the admin UI.
   const monday = page.locator(".admin-hour-card").filter({ hasText: "Monday" });
+  const allDay = monday.locator('input[name="is_open_24_hours"]');
+  const opens = monday.locator('input[name="first_opens_at"]');
+  const closes = monday.locator('input[name="first_closes_at"]');
   await monday.locator("summary").click();
-  assert(await monday.locator('input[name="is_open_24_hours"]').isChecked(), "Migrated all-day option must be checked");
-  await monday.locator('input[name="is_open_24_hours"]').uncheck();
-  await monday.locator('input[name="first_opens_at"]').fill("09:00");
-  await monday.locator('input[name="first_closes_at"]').fill("18:00");
+  assert.equal(await allDay.isChecked(), false);
+  assert.equal(await opens.inputValue(), "10:00");
+  assert.equal(await closes.inputValue(), "23:00");
+  await allDay.check();
   await monday.getByRole("button", { name: "Save Monday", exact: true }).click();
   await monday.getByText("Opening hours saved.", { exact: true }).waitFor({ timeout: 20_000 });
-  const timedMonday = dataOrFail(await owner.from("business_hours").select("periods").eq("weekday", 1).single(), "Read timed Monday");
-  assert.equal(timedMonday.periods[0].opens_at, "09:00");
-  assert.equal(timedMonday.periods[0].closes_at, "18:00");
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await monday.locator("summary").click();
-  await monday.locator('input[name="is_open_24_hours"]').check();
-  await monday.getByRole("button", { name: "Save Monday", exact: true }).click();
-  await monday.getByText("Opening hours saved.", { exact: true }).waitFor({ timeout: 20_000 });
-  const allDayMonday = dataOrFail(await owner.from("business_hours").select("periods").eq("weekday", 1).single(), "Read restored all-day Monday");
+  const allDayMonday = dataOrFail(await owner.from("business_hours").select("periods").eq("weekday", 1).single(), "Read all-day Monday");
   assert.deepEqual(allDayMonday.periods, [{ opens_at: "00:00", closes_at: "00:00", closes_next_day: true }]);
   await page.goto(appUrl + "/contact", { waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Contact and directions", exact: true }).waitFor({ timeout: 15_000 });
-  await page.getByText("Open 24 hours", { exact: true }).first().waitFor({ timeout: 15_000 });
+  await page.locator("main").getByText("Open 24 hours", { exact: true }).first().waitFor({ timeout: 15_000 });
+
+  await page.goto(appUrl + "/admin/settings", { waitUntil: "domcontentloaded" });
+  await monday.locator("summary").click();
+  await allDay.uncheck();
+  await opens.fill("10:00");
+  await closes.fill("23:00");
+  await monday.getByRole("button", { name: "Save Monday", exact: true }).click();
+  await monday.getByText("Opening hours saved.", { exact: true }).waitFor({ timeout: 20_000 });
+  const timedMonday = dataOrFail(await owner.from("business_hours").select("periods").eq("weekday", 1).single(), "Read restored Monday");
+  assert.deepEqual(timedMonday.periods, dailyPeriods);
+  await page.goto(appUrl + "/contact", { waitUntil: "domcontentloaded" });
+  const contact = page.locator("main");
+  await contact.getByRole("heading", { name: "Contact & directions", exact: true }).waitFor({ timeout: 15_000 });
+  await contact.getByText("Every day", { exact: true }).first().waitFor({ timeout: 15_000 });
+  await contact.getByText("10:00 AM–11:00 PM", { exact: true }).first().waitFor({ timeout: 15_000 });
   const contactData = await page.locator('script[type="application/ld+json"]').evaluateAll(nodes => nodes.map(node => JSON.parse(node.textContent || "{}")));
   const shop = contactData.find(item => item["@type"] === "LocalBusiness");
   assert.equal(shop?.openingHoursSpecification?.length, 7);
-  assert(shop.openingHoursSpecification.every(item => item.opens === "00:00" && item.closes === "23:59"), "Public schema must describe all-day opening rather than closure");
-  assert((await page.locator("main").innerText()).includes("Open 24 hours"));
-  console.log("PASS: migrated 24-hour hours, admin editing and public schema after cache invalidation");
+  assert(shop.openingHoursSpecification.every(item => item.opens === "10:00" && item.closes === "23:00"), "Public schema must match the shop schedule");
+  assert(!(await contact.innerText()).includes("Open 24 hours"));
+  console.log("PASS: daily 10 AM–11 PM opening hours, admin editing and public schema after cache invalidation");
 
 
 

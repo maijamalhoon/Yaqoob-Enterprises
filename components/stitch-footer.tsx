@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { TrackedLink } from "@/components/tracked-link";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL } from "@/lib/business-links";
-import type { BusinessSettings } from "@/lib/types";
+import { ShopStatus } from "./shop-status";
+import type { BusinessHour, BusinessSettings } from "@/lib/types";
 
 interface StitchFooterProps {
   settings: BusinessSettings;
-  statusText: string;
+  hours: BusinessHour[];
 }
 
-export function StitchFooter({ settings, statusText }: StitchFooterProps) {
+export function StitchFooter({ settings, hours }: StitchFooterProps) {
   const phone = settings.phone_e164 || "+923492568864";
   return (
     <footer id="site-footer" className="press-footer" data-purpose="footer">
@@ -18,7 +19,7 @@ export function StitchFooter({ settings, statusText }: StitchFooterProps) {
           <img src="/brand/logo-icon-white.svg" width={234} height={145} alt="" loading="lazy" />
           <strong>{settings.business_name}</strong>
           <p>{settings.address || "Akhtar Colony, Karachi"}</p>
-          {statusText && <p>{statusText.replace(" · ", ", ")}</p>}
+          <p><ShopStatus hours={hours} /></p>
         </div>
         <nav aria-label="Footer">
           <Link href="/services">All services</Link>
@@ -37,7 +38,6 @@ export function StitchFooter({ settings, statusText }: StitchFooterProps) {
         <span>© {new Date().getFullYear()} {settings.business_name}</span>
         <Link href="#page-top">Back to top</Link>
       </div>
-      <div className="colour-bar" aria-hidden="true"><i /><i /><i /><i /></div>
     </footer>
   );
 }

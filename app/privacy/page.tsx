@@ -3,7 +3,7 @@ import { StitchFooter } from "@/components/stitch-footer";
 import { PageHead } from "@/components/press/page-head";
 import { StitchHeader } from "@/components/stitch-header";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
-import { getCurrentBusinessStatus, getSiteData } from "@/lib/data";
+import { getSiteData } from "@/lib/data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSiteData();
@@ -36,7 +36,7 @@ export default async function PrivacyPage() {
   const { settings, hours } = await getSiteData();
   return (
     <div className="press">
-      <StitchHeader settings={settings} statusText={getCurrentBusinessStatus(hours)} />
+      <StitchHeader settings={settings} hours={hours} />
       <main id="main-content">
         <PageHead title="Privacy and data use" ink="desk" />
         <section className="band"><article className="wrap prose-press">
@@ -49,7 +49,7 @@ export default async function PrivacyPage() {
           <h2>Admin access</h2><p>Supabase authentication limits admin access to authorised email addresses.</p>
         </article></section>
       </main>
-      <StitchFooter settings={settings} statusText={getCurrentBusinessStatus(hours)} />
+      <StitchFooter settings={settings} hours={hours} />
       <StitchFloatingActions settings={settings} />
     </div>
   );
