@@ -1,7 +1,6 @@
 import { SITE_URL } from "@/lib/env";
 import { businessCity, businessLocationLabel } from "@/lib/business-display";
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
-import { FAQ_ITEMS } from "@/lib/faq-data";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
 import type { BusinessHour, BusinessSettings, CoverageArea, ServiceCategory } from "@/lib/types";
@@ -36,7 +35,7 @@ export function LocalBusinessSchema({
     .filter((category) => category.is_active)
     .map((category) => ({
       ...category,
-      services: (category.services || []).filter((service) => service.status !== "hidden"),
+      services: (category.services || []).filter((service) => service.status === "active" || service.status === "appointment_only"),
     }))
     .filter((category) => category.services.length > 0);
 
@@ -72,8 +71,7 @@ export function LocalBusinessSchema({
     logo: `${SITE_URL}/brand/logo-horizontal.svg`,
     image: imageUrl.startsWith("http") ? imageUrl : `${SITE_URL}${imageUrl}`,
     telephone: settings.phone_e164,
-    description: `Printing, Photocopying & NADRA e-Sahulat Services in Akhtar Colony, Karachi. Color & B&W Printing, Notes Printing, Photo Printing, Bulk Printing, and Biometric Services in ${locationLabel}.`,
-    priceRange: "PKR",
+    description: `Printing, photocopying, passport photos and NADRA e-Sahulat biometric verification in ${locationLabel}.`,
     currenciesAccepted: "PKR",
     hasMap: SHOP_DIRECTIONS_URL,
     hasOfferCatalog: serviceCatalog,
@@ -82,8 +80,6 @@ export function LocalBusinessSchema({
       latitude: SHOP_LOCATION.latitude,
       longitude: SHOP_LOCATION.longitude,
     },
-    keywords:
-      "Printing in Akhtar Colony, Photocopy shop Akhtar Colony, Color printing Akhtar Colony, Notes printing Akhtar Colony, Bulk printing Akhtar Colony, Photo printing Akhtar Colony, Passport size photos Karachi, NADRA e-Sahulat Akhtar Colony, Biometric verification Akhtar Colony, Yaqoob Enterprises Karachi",
     address: {
       "@type": "PostalAddress",
       streetAddress: settings.address,
@@ -111,24 +107,10 @@ export function LocalBusinessSchema({
     publisher: { "@id": businessId },
   };
 
-  const faqData = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQ_ITEMS.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.a,
-      },
-    })),
-  };
-
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(businessData) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteData) }} />
-      {!isFallback && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqData) }} />}
     </>
   );
 }

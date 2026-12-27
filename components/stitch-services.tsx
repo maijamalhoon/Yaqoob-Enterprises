@@ -1,50 +1,78 @@
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, FileStack, Fingerprint } from "lucide-react";
+import { featuredRates } from "@/lib/rate-list";
 import type { ServiceCategory } from "@/lib/types";
 import { SheetFigure, type FigureId } from "./press/sheet-figures";
 
-const PRIMARY_SERVICES: { id: FigureId; title: string; note: string }[] = [
-  { id: "printing", title: "Printing", note: "Documents and everyday jobs" },
-  { id: "photocopying", title: "Photocopying", note: "Single pages or full sets" },
-  { id: "color-printing", title: "Colour printing", note: "Reports, diagrams, A4 and A3" },
-  { id: "notes-printing", title: "Notes and assignments", note: "School, college, university" },
-  { id: "bulk-printing", title: "Bulk printing", note: "Class packs and large orders" },
-  { id: "photo-printing", title: "Passport photos", note: "Sets of 8 and photo prints" },
-  { id: "office-printing", title: "Office printing", note: "Forms, reports, handouts" },
-  { id: "nadra-esahulat", title: "NADRA e-Sahulat", note: "Biometric verification" },
+const featured: { id: FigureId; title: string; rate: string; unit: string }[] = [
+  { id: "printing", title: "Document printing", rate: "A4 Print", unit: "A4 B&W page" },
+  { id: "photocopying", title: "Photocopying", rate: "A4 Photocopy", unit: "A4 copy" },
+  { id: "color-printing", title: "Colour printing", rate: "A4 · 70 GSM · Text", unit: "A4 text page" },
+  { id: "photo-printing", title: "Passport photos", rate: "Passport Size Photos (Set of 8)", unit: "set of 8" },
 ];
 
-export function StitchServices({ categories }: { categories: ServiceCategory[] }) {
-  const moreCategories = categories.filter(
-    (category) => category.slug !== "printing-photos" && category.slug !== "biometric",
-  );
+const related = [
+  { id: "notes-printing", title: "Notes & assignments", icon: BookOpen },
+  { id: "bulk-printing", title: "Bulk printing", icon: FileStack },
+  { id: "office-printing", title: "Office printing", icon: BriefcaseBusiness },
+  { id: "nadra-esahulat", title: "NADRA e-Sahulat", icon: Fingerprint },
+];
+
+export function StitchServices() {
   return (
-    <section id="services" className="band band--desk" aria-labelledby="home-services-title">
+    <section id="services" className="popular-services" aria-labelledby="home-services-title">
       <div className="wrap">
         <div className="band__head">
-          <h2 id="home-services-title">What’s going on paper today?</h2>
-          <Link href="/services" className="link">See all services</Link>
+          <h2 id="home-services-title">Popular services</h2>
+          <Link href="/services" className="link">View all services <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
-        <ul className="flatlay">
-          {PRIMARY_SERVICES.map(({ id, title, note }) => (
-            <li key={id} id={`service-card-${id}`} data-figure={id}>
-              <Link href={`/${id}`}>
-                <span className="flatlay__sheet"><SheetFigure id={id} /></span>
-                <h3>{title}</h3>
-                <p>{note}</p>
-              </Link>
+        <ul className="service-prints">
+          {featured.map(({ id, title, rate, unit }) => {
+            const item = featuredRates.find((entry) => entry.label === rate);
+            return (
+              <li key={id} id={`service-card-${id}`}>
+                <Link href={`/${id}`}>
+                  <div className="service-prints__picture" data-figure={id}>
+                    <SheetFigure id={id} />
+                  </div>
+                  <h3>{title}<ArrowUpRight size={19} aria-hidden="true" /></h3>
+                  {item && <p>Rs. {item.price} per {unit}</p>}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <ul className="service-links">
+          {related.map(({ id, title, icon: Icon }) => (
+            <li key={id} id={`service-card-${id}`}>
+              <Link href={`/${id}`}><Icon size={22} aria-hidden="true" /> {title}</Link>
             </li>
           ))}
-          {moreCategories.length > 0 && (
-            <li className="flatlay__more">
-              <h3>Also at the counter</h3>
-              <nav aria-label="More service categories">
-                {moreCategories.map((category) => (
-                  <Link key={category.id} href={`/services/${category.slug}`}>{category.title}</Link>
-                ))}
-              </nav>
-            </li>
-          )}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+export function CounterServices({ categories }: { categories: ServiceCategory[] }) {
+  const others = categories.filter(({ slug }) => slug !== "printing-photos" && slug !== "biometric");
+  return (
+    <section className="band counter">
+      <div className="wrap counter__grid">
+        <div className="counter__biometric">
+          <Fingerprint size={38} aria-hidden="true" />
+          <h2>NADRA e-Sahulat</h2>
+          <p>Biometric verification for vehicle transfers, FBR Sales Tax and Pakistan Single Window.</p>
+          <Link href="/nadra-esahulat" className="link">Check requirements <ArrowRight size={18} aria-hidden="true" /></Link>
+        </div>
+        {others.length > 0 && <div>
+          <h2>Other services</h2>
+          <nav aria-label="Other services">
+            {others.map(({ id, slug, title }) => (
+              <Link key={id} href={`/services/${slug}`}>{title}<ArrowUpRight size={17} aria-hidden="true" /></Link>
+            ))}
+          </nav>
+        </div>}
       </div>
     </section>
   );

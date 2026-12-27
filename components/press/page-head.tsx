@@ -1,5 +1,4 @@
 import { Fragment, type ReactNode } from "react";
-import { TiltSheet } from "./tilt-sheet";
 import { SheetFigure, type FigureId } from "./sheet-figures";
 
 export type Ink = "cyan" | "magenta" | "yellow" | "key" | "desk";
@@ -12,7 +11,7 @@ export function PageHead({ title, ink, figure, aside, children }: { title: strin
           <h1>{title.split("e-Sahulat").map((part, index) => <Fragment key={index}>{index > 0 && <span className="nowrap">e-Sahulat</span>}{part}</Fragment>)}</h1>
           {children}
         </div>
-        {figure && <TiltSheet className="page-head__sheet" figure={figure}><SheetFigure id={figure} /></TiltSheet>}
+        {figure && <div className="page-head__sheet" data-figure={figure}><SheetFigure id={figure} /></div>}
         {aside}
       </div>
     </section>

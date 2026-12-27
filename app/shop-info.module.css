@@ -1,0 +1,62 @@
+.schedule {
+  width: 100%;
+  max-width: 32rem;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--edge);
+  background: #fff;
+  color: var(--key);
+}
+
+.schedule h2 {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+}
+
+.schedule h2 svg {
+  color: var(--teal);
+}
+
+.schedule dl > div,
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.schedule dd,
+.facts dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule dt,
+.facts dt {
+  color: var(--soft);
+}
+
+.schedule > p:last-child,
+.visit > p:first-of-type {
+  max-width: 42ch;
+  margin-top: 1rem;
+  color: var(--soft);
+}
+
+.visit h2 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+}
+
+.visit .actions {
+  margin-top: 0.6rem;
+}

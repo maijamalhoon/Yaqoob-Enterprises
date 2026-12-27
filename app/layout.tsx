@@ -11,6 +11,7 @@ import "./skeleton.css";
 import "./stitch.css";
 import "./typography.css";
 import "./press.css";
+import "./storefront.css";
 import { PageTracker } from "@/components/page-tracker";
 import { SITE_URL } from "@/lib/env";
 
@@ -48,33 +49,6 @@ export const metadata: Metadata = {
       template: "%s | Yaqoob Enterprises",
     },
     description,
-    keywords: [
-      "Printing in Akhtar Colony",
-      "Photocopy shop Akhtar Colony",
-      "Photocopy near me",
-      "Printing near me",
-      "Color printing Akhtar Colony",
-      "Color photocopy Akhtar Colony",
-      "Black and white printing Akhtar Colony",
-      "Notes printing Akhtar Colony",
-      "School notes printing",
-      "College notes printing",
-      "University notes printing",
-      "Bulk printing Akhtar Colony",
-      "Bulk photocopying Akhtar Colony",
-      "Office printing Akhtar Colony",
-      "Photo printing Akhtar Colony",
-      "Passport size photos Karachi",
-      "NADRA e-Sahulat Akhtar Colony",
-      "NADRA biometric Akhtar Colony",
-      "Biometric verification Akhtar Colony",
-      "Vehicle biometric transfer Karachi",
-      "FBR sales tax biometric Karachi",
-      "PSW biometric Karachi",
-      "Yaqoob Enterprises Karachi",
-      "Sector B Akhtar Colony Karachi",
-      "Near Jamia Masjid Muhammadi",
-    ],
     alternates: { canonical: "/" },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
     verification: {

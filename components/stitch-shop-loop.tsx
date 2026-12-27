@@ -32,7 +32,6 @@ export function StitchShopLoop({ galleryImages, locationLabel }: StitchShopLoopP
           src={imageUrl}
           alt={currentImage.alt_text || "Yaqoob Enterprises shop"}
           fill
-          priority={currentIndex === 0}
           sizes="(max-width: 768px) 100vw, 42vw"
           style={{ objectPosition: focalX + "% " + focalY + "%" }}
         />

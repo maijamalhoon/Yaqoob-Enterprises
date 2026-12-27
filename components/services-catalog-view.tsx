@@ -1,149 +1,152 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { Search, X } from "lucide-react";
-import type { BusinessSettings, Service, ServiceCategory } from "@/lib/types";
-import { whatsappUrl } from "@/lib/data";
+import { ArrowRight, ChevronRight, Search, X } from "lucide-react";
+import type { ServiceStatus } from "@/lib/types";
+import { serviceStatusLabel } from "@/app/services/status-label";
+import { ServiceIcon } from "@/components/service-icon";
+import { TrackedLink } from "@/components/tracked-link";
+import styles from "./services-catalog.module.css";
 
-const STATUS_LABELS: Record<string, string | undefined> = {
-  active: undefined,
-  appointment_only: "Book first",
-  coming_soon: "Coming soon",
-  temporarily_unavailable: "Check first",
-};
-
-interface ServicesCatalogViewProps {
-  categories: ServiceCategory[];
-  services: Service[];
-  settings: BusinessSettings;
-  statusText: string;
+interface CatalogItem {
+  slug: string;
+  title: string;
+  summary: string;
+  status: ServiceStatus;
+  href: string;
+  searchText: string;
 }
 
-export function ServicesCatalogView({
-  categories,
-  services,
-  settings,
-  statusText,
-}: ServicesCatalogViewProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+interface ServicesCatalogViewProps {
+  categories: { slug: string; title: string; iconKey: string; items: CatalogItem[] }[];
+  isFallback: boolean;
+  whatsappLink: string;
+}
 
-  // Map each service to its category for URL generation
-  const categoryMap = useMemo(() => {
-    const map = new Map<string, ServiceCategory>();
-    for (const cat of categories) {
-      map.set(cat.id, cat);
-    }
-    return map;
-  }, [categories]);
+const searchTerms: Record<string, string> = {
+  "colour-black-white-printing": "copies photocopies bulk notes assignments office black white b&w a4 pdf lamination binding",
+  "passport-size-photos": "passport pictures photo prints id photos",
+  "urdu-english-typing": "resume curriculum vitae",
+  "railway-airline-bus-tickets": "train flight",
+  "agreements-document-preparation": "kirayanama affidavit",
+  "cash-deposit-withdrawal-transfer": "payments utility bills",
+  "general-biometric-esahulat": "e sahulat esahulat car bike transfer excise",
+};
 
-  // Filtered services
-  const filteredServices = useMemo(() => {
-    return services.filter((service) => {
-      // 1. Status check: ignore hidden
-      if (service.status === "hidden") return false;
+function normalize(text: string) {
+  return text.toLowerCase().replaceAll("colour", "color").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
 
-      // Search query
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
-        const cat = categoryMap.get(service.category_id);
-        const matchTitle = service.title.toLowerCase().includes(query);
-        const matchShortDesc = (service.short_description || "").toLowerCase().includes(query);
-        const matchDetailDesc = (service.detailed_description || "").toLowerCase().includes(query);
-        const matchReqs = (service.requirements || []).some((r) => r.toLowerCase().includes(query));
-        const matchCat = (cat?.title || "").toLowerCase().includes(query);
-
-        // Aliases / common search terms
-        const aliases = [
-          "nadra", "fbr", "psw", "eto", "police", "biometric", "passport", "photo",
-          "ticket", "train", "flight", "airline", "bus", "railway", "print", "photocopy",
-          "scan", "typing", "cv", "resume", "stamp", "affidavit", "rent", "agreement",
-          "bill", "money", "cash", "admission", "job", "challan"
-        ];
-        const matchesAlias = aliases.some(
-          (alias) => alias.includes(query) && (service.title.toLowerCase().includes(alias) || (service.short_description || "").toLowerCase().includes(alias))
-        );
-
-        return matchTitle || matchShortDesc || matchDetailDesc || matchReqs || matchCat || matchesAlias;
-      }
-
-      return true;
+export function ServicesCatalogView({ categories, isFallback, whatsappLink }: ServicesCatalogViewProps) {
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const terms = normalize(query).split(" ").filter(Boolean);
+  const results = categories.flatMap((category) => {
+    const matches = category.items.filter((item) => {
+      if (!terms.length) return true;
+      const text = normalize([item.title, item.summary, item.searchText, searchTerms[item.slug]].join(" "));
+      return terms.every((term) => text.includes(term));
     });
-  }, [services, searchQuery, categoryMap]);
+    const categoryName = normalize(category.title);
+    const showCategory = !matches.length && terms.every((term) => categoryName.includes(term));
+    return (showCategory ? category.items : matches).map((item) => ({ ...item, iconKey: category.iconKey }));
+  });
 
-  function getServiceUrl(service: Service) {
-    const cat = categoryMap.get(service.category_id);
-    const catSlug = cat?.slug || "general";
-    return `/services/${catSlug}/${service.slug}`;
+  function resetSearch() {
+    setQuery("");
+    input.current?.focus();
   }
-
-  const shown = categories
-    .map((category) => ({ category, items: filteredServices.filter((service) => service.category_id === category.id) }))
-    .filter((group) => group.items.length > 0);
 
   return (
     <main id="main-content">
-      <section className="band band--cyan page-head">
+      <section className="band band--desk page-head">
         <div className="wrap">
           <div className="page-head__copy">
-            <h1>Services</h1>
-            <p>Printing, copying, forms, tickets, payments and e-Sahulat biometrics, all at one counter.</p>
+            <h1>Our services</h1>
+            <p>Check what you need before visiting our shop in Akhtar Colony, Karachi.</p>
             <div className="finder" role="search">
               <Search size={20} aria-hidden="true" />
               <input
+                ref={input}
                 id="services-search-input"
                 type="text"
-                value={searchQuery}
+                inputMode="search"
+                maxLength={120}
+                value={query}
                 aria-label="Search services"
-                placeholder="Search services"
-                onChange={(event) => setSearchQuery(event.target.value)}
+                aria-controls="service-results"
+                placeholder="Search printing, CV, NADRA…"
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => { if (event.key === "Escape") resetSearch(); }}
               />
-              {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search"><X size={18} aria-hidden="true" /></button>
+              {query && (
+                <button type="button" onClick={resetSearch} aria-label="Clear search"><X size={18} aria-hidden="true" /></button>
               )}
             </div>
-            <p className="page-head__meta">Authorized e-Sahulat franchise. {statusText.replace(" · ", ", ")}</p>
           </div>
         </div>
       </section>
 
-      <section className="band directory">
-        <div className="wrap">
-          {shown.length === 0 && (
-            <div className="directory__none" role="status">
-              <h2>{searchQuery ? <>No services match “{searchQuery}”</> : "No services are available right now"}</h2>
-              <p>Try another word, or ask us about it on WhatsApp.</p>
-              <div>
-                <button type="button" className="btn btn--line" onClick={() => setSearchQuery("")}>Show all services</button>
-                <a className="btn btn--key" href={whatsappUrl(settings.whatsapp_e164, `Hello ${settings.business_name}, I am looking for assistance with: ${searchQuery}`)} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
-              </div>
+      <div className={`band ${styles.catalog}`}>
+        <div className={`wrap ${styles.layout}`}>
+          <section id="service-results" aria-labelledby="results-title">
+            <div className={styles.heading}>
+              <h2 id="results-title" aria-live="polite">
+                {terms.length ? `${results.length} ${results.length === 1 ? "result" : "results"}` : "All services"}
+              </h2>
+              <Link href="/rates" className="link">View rates <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
-          )}
-          {shown.map(({ category, items }) => (
-            <div className="directory__group" key={category.id}>
-              <h2><Link href={`/services/${category.slug}`}>{category.title}</Link></h2>
+            {results.length ? (
               <ul>
-                {items.map((service) => (
-                  <li key={service.id} id={`service-card-${service.slug}`} className="service-directory-item">
-                    <Link href={getServiceUrl(service)}>
-                      <h3>{service.title}</h3>
-                      {STATUS_LABELS[service.status] && <span className="tag">{STATUS_LABELS[service.status]}</span>}
-                      {service.short_description && <p>{service.short_description}</p>}
+                {results.map((item) => (
+                  <li key={item.href} id={`service-card-${item.slug}`} className="service-directory-item">
+                    <Link href={item.href} className={styles.item}>
+                      <ServiceIcon iconKey={item.iconKey} size={23} />
+                      <div>
+                        <h3>{item.title}</h3>
+                        {item.summary && <p>{item.summary}</p>}
+                        {(isFallback || item.status !== "active") && (
+                          <span className="tag">{serviceStatusLabel(item.status, isFallback)}</span>
+                        )}
+                      </div>
+                      <ChevronRight size={20} aria-hidden="true" />
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
-          ))}
+            ) : (
+              <div className="directory__none">
+                <p>{terms.length ? "Try a shorter search or ask us on WhatsApp." : "Message us to check what’s available."}</p>
+                <div>
+                  {terms.length > 0 && <button type="button" className="btn btn--line" onClick={resetSearch}>Show all services</button>}
+                  <TrackedLink eventName="whatsapp_click" className="btn btn--key" href={whatsappLink + encodeURIComponent(query.trim() ? ` I need help with ${query.trim()}.` : "")} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</TrackedLink>
+                </div>
+              </div>
+            )}
+          </section>
+          {categories.length > 0 && (
+            <nav className={styles.categories} aria-label="Service categories">
+              <h2>Categories</h2>
+              {categories.map((category) => (
+                <Link key={category.slug} href={`/services/${category.slug}`}>
+                  {category.title}
+                  <ChevronRight size={16} aria-hidden="true" />
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
-      </section>
+      </div>
 
-      <section className="band band--desk ask">
-        <div className="wrap">
-          <h2>Need something that isn’t listed?</h2>
-          <a className="btn btn--key btn--big" href={whatsappUrl(settings.whatsapp_e164, `Hello ${settings.business_name}, I need help with a custom service or portal inquiry.`)} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
-        </div>
-      </section>
+      {results.length > 0 && (
+        <section className="band band--desk ask">
+          <div className="wrap">
+            <h2>Need help with a specific job?</h2>
+            <TrackedLink eventName="whatsapp_click" className="btn btn--key btn--big" href={whatsappLink} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</TrackedLink>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

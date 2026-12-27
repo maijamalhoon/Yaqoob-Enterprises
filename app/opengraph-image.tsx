@@ -12,24 +12,19 @@ export default async function OpenGraphImage() {
   const [{ settings }, font, printer] = await Promise.all([
     getSiteData(),
     readFile(join(process.cwd(), "assets/inter-extrabold.ttf")),
-    readFile(join(process.cwd(), "assets/share-printer.png"), "base64"),
+    readFile(join(process.cwd(), "assets/share-printer.jpg"), "base64"),
   ]);
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#dff2fc", color: "#0a1440", fontFamily: "Inter" }}>
-        <img src={`data:image/png;base64,${printer}`} alt="" height={630} style={{ position: "absolute", right: -40, top: 0 }} />
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#f6f7fa", color: "#0a203a", fontFamily: "Inter" }}>
+        <img src={`data:image/jpeg;base64,${printer}`} alt="" height={630} style={{ position: "absolute", right: -290, top: 0 }} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: 620, paddingLeft: 64 }}>
-          <div style={{ display: "flex", fontSize: 72, lineHeight: 0.98, letterSpacing: -3 }}>Printing and photocopying</div>
+          <div style={{ display: "flex", fontSize: 66, lineHeight: 1.05, letterSpacing: -3 }}>Printing &amp; photocopying</div>
           <div style={{ display: "flex", marginTop: 34, fontSize: 36, lineHeight: 1.15 }}>{settings.business_name}</div>
           <div style={{ display: "flex", marginTop: 6, fontSize: 28 }}>{businessLocationLabel(settings.address)}</div>
         </div>
-        <div style={{ position: "absolute", bottom: 0, left: 0, display: "flex", width: "100%", height: 18 }}>
-          <div style={{ flex: 1, background: "#3fb9e8" }} />
-          <div style={{ flex: 1, background: "#e9588f" }} />
-          <div style={{ flex: 1, background: "#ffd54f" }} />
-          <div style={{ flex: 1, background: "#0a1440" }} />
-        </div>
+        <div style={{ position: "absolute", bottom: 0, left: 0, width: "100%", height: 12, background: "#00786b" }} />
       </div>
     ),
     { ...size, fonts: [{ name: "Inter", data: font, weight: 800, style: "normal" }] },

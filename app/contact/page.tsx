@@ -1,7 +1,8 @@
-import { getOpeningHoursSpecification, getTodayPeriods } from "@/lib/business-hours";
+import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import type { Metadata } from "next";
-import { Phone, Navigation } from "lucide-react";
-import { OpenDial } from "@/components/press/open-dial";
+import { Clock3, Phone, Navigation } from "lucide-react";
+import Link from "next/link";
+import styles from "../shop-info.module.css";
 import { PageHead } from "@/components/press/page-head";
 import { StitchHeader } from "@/components/stitch-header";
 import { StitchFooter } from "@/components/stitch-footer";
@@ -9,20 +10,20 @@ import { StitchFloatingActions } from "@/components/stitch-floating-actions";
 import { CopyableAddress } from "@/components/copyable-address";
 import { TrackedLink } from "@/components/tracked-link";
 import { BrandIcon } from "@/components/brand-icon";
-import { formatGroupedHours, getCurrentBusinessStatus, getContactSiteData } from "@/lib/data";
+import { formatGroupedHours, getContactSiteData, whatsappUrl } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
 
 export const metadata: Metadata = {
-  title: "Contact & Location in Karachi",
+  title: "Contact & Hours in Akhtar Colony",
   description:
-    "Find Yaqoob Enterprises near Jamia Masjid Muhammadi, Sector B, Akhtar Colony, Karachi. Call, WhatsApp or get shop directions.",
+    "Find Yaqoob Enterprises near Jamia Masjid Muhammadi, Sector B, Akhtar Colony, Karachi. Check opening hours, call or get directions.",
   alternates: {
     canonical: `${SITE_URL}/contact`,
   },
   openGraph: {
-    title: "Contact & Location | Yaqoob Enterprises Karachi",
+    title: "Contact & Hours | Yaqoob Enterprises, Akhtar Colony",
     description:
       "Visit Yaqoob Enterprises in Sector B, Akhtar Colony, Karachi. Call, WhatsApp, or get directions.",
     url: `${SITE_URL}/contact`,
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact & Location | Yaqoob Enterprises Karachi",
+    title: "Contact & Hours | Yaqoob Enterprises, Akhtar Colony",
     description:
       "Visit Yaqoob Enterprises in Sector B, Akhtar Colony, Karachi. Call, WhatsApp, or get directions.",
   },
@@ -38,12 +39,10 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const { settings, hours } = await getContactSiteData();
-  const statusText = getCurrentBusinessStatus(hours);
   const phone = settings.phone_e164 || "+923492568864";
   const callUrl = `tel:${phone}`;
-  const whatsappUrl = `https://wa.me/${(settings.whatsapp_e164 || phone).replace(/\+/g, "")}?text=${encodeURIComponent(
-    "Hello Yaqoob Enterprises, I need help with: "
-  )}`;
+  const whatsappLink = whatsappUrl(settings.whatsapp_e164 || phone, `Hello ${settings.business_name}, could you help me plan a visit to your shop?`);
+  const groupedHours = formatGroupedHours(hours);
   const directionsUrl = SHOP_DIRECTIONS_URL;
 
   const exactAddress = settings.address || "Plot No. 7, Street No. 1, Sector B, Akhtar Colony, Karachi, Pakistan";
@@ -65,9 +64,9 @@ export default async function ContactPage() {
     sameAs: [GOOGLE_BUSINESS_PROFILE_URL],
     name: settings.business_name,
     telephone: phone,
-    url: `${SITE_URL}/contact`,
+    url: SITE_URL,
     hasMap: directionsUrl,
-    openingHoursSpecification,
+    openingHoursSpecification: hours.length ? openingHoursSpecification : undefined,
     address: {
       "@type": "PostalAddress",
       streetAddress: exactAddress,
@@ -94,11 +93,35 @@ export default async function ContactPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactSchema) }}
       />
 
-      <StitchHeader settings={settings} statusText={statusText} />
+      <StitchHeader settings={settings} hours={hours} />
 
       <main id="main-content">
-        <PageHead title="Contact and directions" ink="key" aside={<OpenDial periods={getTodayPeriods(hours)} summary={statusText || "Opening hours"} />}>
-          <p>{exactAddress}</p>
+        <PageHead
+          title="Contact & directions"
+          ink="desk"
+          aside={
+            <section className={styles.schedule}>
+              <h2><Clock3 size={22} aria-hidden="true" /> Opening hours</h2>
+              {groupedHours.length ? (
+                <dl>
+                  {groupedHours.map((group) => (
+                    <div key={group.label}>
+                      <dt>{group.label}</dt>
+                      <dd>{group.time}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p>Message us to confirm today’s hours.</p>
+              )}
+              <p>For local delivery, ask us to confirm your area and charges on WhatsApp.</p>
+            </section>
+          }
+        >
+          <p>
+            {exactAddress}
+            {!/masjid muhammadi/i.test(exactAddress) && <><br />Near Jamia Masjid Muhammadi.</>}
+          </p>
           <CopyableAddress address={exactAddress} />
           <div className="page-head__actions">
             <TrackedLink eventName="directions_click" href={directionsUrl} rel="noopener noreferrer" target="_blank" className="btn btn--key btn--big">
@@ -107,35 +130,27 @@ export default async function ContactPage() {
             <TrackedLink eventName="call_click" href={callUrl} className="btn btn--line btn--big">
               <Phone size={18} aria-hidden="true" /> {settings.phone_display || phone}
             </TrackedLink>
-            <TrackedLink eventName="whatsapp_click" href={whatsappUrl} rel="noopener noreferrer" target="_blank" className="btn btn--line btn--big">
+            <TrackedLink eventName="whatsapp_click" href={whatsappLink} rel="noopener noreferrer" target="_blank" className="btn btn--line btn--big">
               <BrandIcon name="whatsapp" size={18} badge={false} /> WhatsApp
             </TrackedLink>
           </div>
         </PageHead>
 
-        <section className="band hours">
-          <div className="wrap directory__group">
-            <h2>Opening hours</h2>
+        <section className="band ask">
+          <div className="wrap">
             <div>
-              {hours.length > 0 ? (
-                <dl>
-                  {formatGroupedHours(hours).map((group) => (
-                    <div key={group.label}>
-                      <dt>{group.label}</dt>
-                      <dd>{group.time}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : (
-                <p>Please message us to confirm today’s hours.</p>
-              )}
-              <p>Local delivery is available. Confirm your area and charges on WhatsApp before ordering.</p>
+              <h2>Before you visit</h2>
+              <p>Check printing prices or find out what to bring for biometric verification.</p>
+            </div>
+            <div className={styles.actions}>
+              <Link className="link" href="/rates">Printing rates</Link>
+              <Link className="link" href="/nadra-esahulat">NADRA e-Sahulat</Link>
             </div>
           </div>
         </section>
       </main>
 
-      <StitchFooter settings={settings} statusText={statusText} />
+      <StitchFooter settings={settings} hours={hours} />
       <StitchFloatingActions settings={settings} />
     </div>
   );

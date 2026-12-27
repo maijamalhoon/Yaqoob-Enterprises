@@ -9,6 +9,25 @@ const week = Array.from({ length: 7 }, (_, weekday) => ({
   opens_at: "00:00", closes_at: "00:00", periods: allDay, is_closed: false,
 }));
 
+test("daily shop hours use Karachi time, including Friday and weekend boundaries", () => {
+  const period = { opens_at: "10:00", closes_at: "23:00", closes_next_day: false };
+  const daily = week.map(day => ({ ...day, opens_at: "10:00:00", closes_at: "23:00:00", periods: [period] }));
+  for (const { weekday } of daily) {
+    const date = `2026-12-${String(6 + weekday).padStart(2, "0")}`;
+    const statusAt = time => getCurrentBusinessStatus(daily, new Date(`${date}T${time}:00+05:00`));
+    assert.equal(statusAt("00:00"), "Opens today at 10:00 AM");
+    assert.equal(statusAt("09:59"), "Opens today at 10:00 AM");
+    assert.equal(statusAt("10:00"), "Open now · until 11:00 PM");
+    assert.equal(statusAt("13:30"), "Open now · until 11:00 PM");
+    assert.equal(statusAt("22:59"), "Open now · until 11:00 PM");
+    assert.equal(statusAt("23:00"), "Opens tomorrow at 10:00 AM");
+  }
+  assert.deepEqual(formatGroupedHours(daily), [{ label: "Every day", time: "10:00 AM–11:00 PM" }]);
+  const schema = getOpeningHoursSpecification(daily);
+  assert.equal(schema.length, 7);
+  assert.ok(schema.every(item => item.opens === "10:00" && item.closes === "23:00"));
+});
+
 test("24-hour week stays open at midnight, Friday breaks and Sunday boundaries", () => {
   for (let day = 0; day < 7; day++) {
     for (const time of ["00:00", "08:59", "13:30", "23:59"]) {

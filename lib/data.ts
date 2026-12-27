@@ -197,13 +197,12 @@ async function loadContactSiteData(): Promise<{ settings: BusinessSettings; hour
   }
 }
 
-// Refresh published business details when the 24-hour content migration is released.
-export const getContactSiteData = unstable_cache(loadContactSiteData, ["public-contact-data-v2"], {
+export const getContactSiteData = unstable_cache(loadContactSiteData, ["public-contact-data-v3"], {
   revalidate: 300,
   tags: ["site-data"],
 });
 
-const getCachedSiteData = unstable_cache(loadSiteData, ["public-site-data-v8"], {
+const getCachedSiteData = unstable_cache(loadSiteData, ["public-site-data-v9"], {
   revalidate: 300,
   tags: ["site-data"],
 });

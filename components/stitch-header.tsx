@@ -6,22 +6,23 @@ import { usePathname } from "next/navigation";
 import { Phone, Menu, X } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { TrackedLink } from "@/components/tracked-link";
-import type { BusinessSettings } from "@/lib/types";
+import { ShopStatus } from "./shop-status";
+import type { BusinessHour, BusinessSettings } from "@/lib/types";
 
 interface StitchHeaderProps {
   settings: BusinessSettings;
-  statusText: string;
+  hours: BusinessHour[];
 }
 
 const MENU = [
+  { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
   { href: "/rates", label: "Rates" },
   { href: "/nadra-esahulat", label: "NADRA e-Sahulat" },
-  { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
 
-export function StitchHeader({ settings, statusText }: StitchHeaderProps) {
+export function StitchHeader({ settings, hours }: StitchHeaderProps) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -52,7 +53,7 @@ export function StitchHeader({ settings, statusText }: StitchHeaderProps) {
           <Link id="brand-logo-link" className="press-brand" href="/" onClick={() => setOpen(false)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo-icon.svg" width={1076} height={668} alt="" />
-            <span><b>{brandLead}</b> {brandRest.join(" ")}</span>
+            <span><b>{brandLead}</b> <span>{brandRest.join(" ")}</span></span>
           </Link>
 
           <nav aria-label="Primary navigation" className="press-nav">
@@ -62,8 +63,8 @@ export function StitchHeader({ settings, statusText }: StitchHeaderProps) {
           </nav>
 
           <div className="press-header__actions">
-            <TrackedLink id="header-call-btn" className="btn btn--line" eventName="call_click" href={`tel:${phone}`}>
-              <Phone size={17} aria-hidden="true" /> Call
+            <TrackedLink id="header-call-btn" className="btn header-call" eventName="call_click" href={`tel:${phone}`}>
+              <Phone size={17} aria-hidden="true" /> {settings.phone_display || phone}
             </TrackedLink>
             <TrackedLink id="header-whatsapp-btn" className="btn btn--key" eventName="whatsapp_click" href={whatsappLink} rel="noopener noreferrer" target="_blank">
               <BrandIcon name="whatsapp" size={17} badge={false} /> WhatsApp
@@ -81,15 +82,14 @@ export function StitchHeader({ settings, statusText }: StitchHeaderProps) {
             </button>
           </div>
         </div>
-        <div className="ink-progress" aria-hidden="true"><i /><i /><i /><i /></div>
 
         {open && (
           <nav id="mobileDrawer" aria-label="Mobile navigation" className="press-drawer">
             <div className="wrap">
-              {[{ href: "/", label: "Home" }, ...MENU, { href: "/printing", label: "Printing" }, { href: "/photocopying", label: "Photocopying" }].map(({ href, label }) => (
+              {[...MENU, { href: "/about", label: "About" }, { href: "/printing", label: "Printing" }, { href: "/photocopying", label: "Photocopying" }].map(({ href, label }) => (
                 <Link key={href} href={href} aria-current={href === "/" ? (pathname === "/" ? "page" : undefined) : current(href)} onClick={() => setOpen(false)}>{label}</Link>
               ))}
-              <p>{statusText.replace(" · ", ", ")}</p>
+              <p><ShopStatus hours={hours} /></p>
             </div>
           </nav>
         )}
