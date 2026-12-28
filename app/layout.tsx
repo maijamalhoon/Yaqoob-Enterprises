@@ -48,7 +48,7 @@ const headingFont = Manrope({
 });
 
 const homeTitle = "Yaqoob Enterprises | Printing & Photocopy, Karachi";
-const description = "Printing, photocopying, notes, passport photos and NADRA e-Sahulat at Yaqoob Enterprises in Akhtar Colony, Karachi.";
+const description = "Printing, photocopying, passport photos and document services in Akhtar Colony, Karachi. Check rates and request a quote from Yaqoob Enterprises.";
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),

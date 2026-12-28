@@ -236,7 +236,7 @@ html:has(.press) {
 }
 .slip h3 { font-size: 1.5rem; font-weight: 800; }
 .slip label { display: block; margin-bottom: 0.35rem; font-weight: 650; }
-.slip :is(input:not([type="hidden"]), textarea, .custom-select__trigger) {
+.slip :is(input:not([type="hidden"]), textarea, select) {
   width: 100%;
   min-height: 3.125rem;
   padding: 0.65rem 0.85rem;
@@ -251,42 +251,7 @@ html:has(.press) {
 }
 .slip textarea { display: block; min-height: 7.5rem; resize: vertical; }
 .slip small { display: block; margin-top: 0.4rem; color: var(--soft); font-size: 0.9375rem; line-height: 1.4; }
-.press .custom-select { position: relative; }
-.press .custom-select__trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  cursor: pointer;
-}
-.press .custom-select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.press .custom-select__chevron { transition: transform 160ms ease; }
-.press .custom-select__chevron.is-open { transform: rotate(180deg); }
-.press .custom-select__menu {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
-  max-height: 19rem;
-  overflow-y: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--edge);
-  background: #fff;
-  box-shadow: var(--lift);
-}
-.press .custom-select__option {
-  display: flex;
-  min-height: 2.9rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 0.85rem;
-  line-height: 1.25;
-  cursor: pointer;
-}
-.press .custom-select__option[data-active] { background: var(--desk); }
-.press .custom-select__option[aria-selected="true"] { font-weight: 700; }
+
 .shop-gallery__image { position: relative; overflow: hidden; aspect-ratio: 16 / 9; }
 .shop-gallery__image img { object-fit: cover; }
 .shop-gallery__controls {

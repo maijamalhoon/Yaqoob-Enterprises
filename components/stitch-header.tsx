@@ -19,7 +19,6 @@ const MENU = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
   { href: "/rates", label: "Rates" },
-  { href: "/nadra-esahulat", label: "NADRA e-Sahulat" },
   { href: "/contact", label: "Contact" },
 ];
 

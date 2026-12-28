@@ -1,6 +1,6 @@
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import type { Metadata } from "next";
-import { ArrowUpRight, Clock3, Fingerprint, MessageSquareText, Navigation, Phone, ReceiptText } from "lucide-react";
+import { ArrowUpRight, Clock3, List, MessageSquareText, Navigation, Phone, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import styles from "../shop-info.module.css";
 import { PageHead } from "@/components/press/page-head";
@@ -141,7 +141,7 @@ export default async function ContactPage() {
             <h2>Before you visit</h2>
             <nav className={styles.resources} aria-label="Plan your visit">
               <Link href="/rates"><ReceiptText aria-hidden="true" /><span>Printing rates</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
-              <Link href="/nadra-esahulat"><Fingerprint aria-hidden="true" /><span>NADRA requirements</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
+              <Link href="/services"><List aria-hidden="true" /><span>Service directory</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
               <Link href="/#quick-request"><MessageSquareText aria-hidden="true" /><span>Request a quote</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
             </nav>
           </div>

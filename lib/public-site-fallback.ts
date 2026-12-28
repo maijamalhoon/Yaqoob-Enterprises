@@ -46,15 +46,6 @@ const publicBaseline = [
     ],
   },
   {
-    slug: "biometric",
-    title: "Biometric & NADRA e-Sahulat",
-    description: "Supported biometric and e-Sahulat enquiries.",
-    icon: "fingerprint",
-    services: [
-      { slug: "general-biometric-esahulat", title: "NADRA e-Sahulat Biometric Verifications", summary: "General, FBR Sales Tax, PSW and vehicle biometric enquiries. Official system availability must be confirmed." },
-    ],
-  },
-  {
     slug: "payments",
     title: "Payments & Money Transfer",
     description: "Payment and transfer enquiries.",

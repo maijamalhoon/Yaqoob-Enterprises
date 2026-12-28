@@ -59,19 +59,19 @@ try {
 
   await open("/services");
   assert((await page.locator("#services-search-input").count()) === 1, "Service search unavailable during outage");
-  assert((await page.locator(".service-directory-item").count()) === 10, "Conservative catalogue is incomplete");
+  assert((await page.locator(".service-directory-item").count()) === 9, "Conservative catalogue is incomplete");
   assert((await page.locator('[role="status"]').count()) === 1, "Service catalogue outage notice missing");
   assert(!(await readJsonLd(page)).some((item) => item["@type"] === "ItemList"),
     "Unverified service ItemList emitted during outage");
 
-  await open("/services/biometric");
+  await open("/services/printing-photos");
   assert((await page.locator('[role="status"]').count()) === 1, "Category outage notice missing");
   await page.getByText("Confirm availability", { exact: true }).first().waitFor({ state: "visible", timeout: 15_000 });
   const categoryText = await page.locator("main:not([aria-busy='true'])").last().innerText();
   assert(/confirm availability/i.test(categoryText),
     "Category lacks availability confirmation: " + categoryText.slice(0, 600));
 
-  await open("/services/biometric/general-biometric-esahulat");
+  await open("/services/printing-photos/colour-black-white-printing");
   await page.getByText("Live availability could not be checked", { exact: false }).first().waitFor({ state: "visible", timeout: 15_000 });
   await page.getByText("Confirm availability", { exact: true }).first().waitFor({ state: "visible", timeout: 15_000 });
   const serviceText = await page.locator("main:not([aria-busy='true'])").last().innerText();
@@ -98,7 +98,8 @@ try {
   const sitemap = await page.request.get(baseUrl + "/sitemap.xml");
   assert(sitemap.status() === 200, "Sitemap failed with Supabase offline");
   const xml = await sitemap.text();
-  assert(xml.includes("/services/biometric/general-biometric-esahulat"), "Sitemap lost conservative service detail URL");
+  assert(xml.includes("/services/printing-photos/colour-black-white-printing"), "Sitemap lost conservative service detail URL");
+  assert(!/nadra-esahulat|services\/biometric/.test(xml), "Sitemap exposed unavailable NADRA services");
   assert(!xml.includes("/services/typing-online/cv-preparation"), "Sitemap exposed intentionally hidden service");
 
   assert(errors.length === 0, "Browser runtime errors during outage: " + errors.join(" | "));

@@ -16,7 +16,7 @@ import { SITE_URL, SUPABASE_URL } from "@/lib/env";
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSiteData();
   const title = `Printing in Akhtar Colony, Karachi | Yaqoob Enterprises`;
-  const description = `Check printing and photocopy rates in Akhtar Colony, Karachi. Send files on WhatsApp for pickup or delivery. We also offer passport photos and NADRA e-Sahulat.`;
+  const description = `Check A4 printing, photocopy and passport photo prices at Yaqoob Enterprises in Akhtar Colony, Karachi. Send files on WhatsApp for pickup or local delivery.`;
 
   return {
     title: {

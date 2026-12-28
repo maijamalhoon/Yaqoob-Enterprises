@@ -28,6 +28,32 @@ const breadcrumbSchema = {
   ],
 };
 
+const priceCatalog = {
+  "@context": "https://schema.org",
+  "@type": "OfferCatalog",
+  "@id": `${SITE_URL}/rates#catalog`,
+  name: "Printing and document service prices in Karachi",
+  url: `${SITE_URL}/rates`,
+  itemListElement: rateGroups.map((group) => ({
+    "@type": "OfferCatalog",
+    name: group.title,
+    url: `${SITE_URL}/rates#${group.id}`,
+    itemListElement: group.items.map((item) => {
+      const [low, high] = item.price.replace("*", "").split("–").map(Number);
+      return {
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: item.label },
+        seller: { "@id": `${SITE_URL}/#business` },
+        priceSpecification: {
+          "@type": "PriceSpecification",
+          priceCurrency: "PKR",
+          ...(high === undefined ? { price: low } : { minPrice: low, maxPrice: high }),
+        },
+      };
+    }),
+  })),
+};
+
 export const metadata: Metadata = {
   title: "Printing & Photocopy Rates 2026 Karachi",
   description: "View 2026 prices for photocopy, printing, photos, lamination, binding and scanning at Yaqoob Enterprises, Akhtar Colony.",
@@ -55,6 +81,7 @@ export default async function RatesPage() {
   return (
     <div className="press">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(priceCatalog) }} />
       <StitchHeader settings={settings} hours={hours} />
       <main id="main-content">
         <section className="band band--yellow page-head page-head--rates">

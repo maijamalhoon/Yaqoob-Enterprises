@@ -23,6 +23,7 @@ export function PriceDesk({ whatsappNumber, businessName }: { whatsappNumber: st
   const total = valid ? rupees.format(count * Number(item.price)) : "";
   const name = item.previewLabel || item.label;
   const unit = units[item.label] || "Pages";
+  const presets = unit === "Sets of 8" ? [1, 2, 5, 10] : [1, 10, 50, 100];
   const message = `Hello ${businessName}, please confirm my quote for ${name}. ${unit}: ${count}. Estimated total: Rs. ${total}.`;
 
   return (
@@ -57,8 +58,16 @@ export function PriceDesk({ whatsappNumber, businessName }: { whatsappNumber: st
               <button type="button" aria-label="Increase quantity" disabled={!valid || count === 500} onClick={() => setQuantity(String(count + 1))}><Plus size={17} /></button>
             </div>
           </div>
+          <div className="estimate__presets" role="group" aria-label="Quick quantities">
+            <span>Quick select</span>
+            {presets.map((preset) => (
+              <button key={preset} type="button" aria-label={`Set quantity to ${preset}`} aria-pressed={valid && count === preset} onClick={() => setQuantity(String(preset))}>
+                {preset}
+              </button>
+            ))}
+          </div>
           {!valid && <p id="price-error" role="alert">Enter a whole number from 1 to 500. Contact us for larger orders.</p>}
-          <div className="estimate__row estimate__total">Estimated total <output htmlFor="price-count">{valid ? `Rs. ${total}` : "—"}</output></div>
+          <div className="estimate__row estimate__total">Estimated total <output htmlFor="price-count"><span key={total}>{valid ? `Rs. ${total}` : "—"}</span></output></div>
           <p>We’ll confirm the final price and any bulk discount on WhatsApp.</p>
           <TrackedLink className="btn btn--key" eventName="whatsapp_click" href={whatsappUrl(whatsappNumber, valid ? message : "Hello, I’d like a quote for " + name + ".")} target="_blank" rel="noopener noreferrer">
             <BrandIcon name="whatsapp" size={18} badge={false} />

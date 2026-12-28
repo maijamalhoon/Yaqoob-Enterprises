@@ -1,14 +1,19 @@
 import Image from "next/image";
 import { Fingerprint } from "lucide-react";
 
+import documentPrint from "@/public/images/document-print.webp";
+import copies from "@/public/images/photocopies.webp";
+import colourProof from "@/public/images/colour-proof.webp";
+import passportPrints from "@/public/images/passport-prints.webp";
+
 const samples = {
-  printing: "document-print",
-  photocopying: "photocopies",
-  "color-printing": "colour-proof",
-  "notes-printing": "document-print",
-  "bulk-printing": "document-print",
-  "photo-printing": "passport-prints",
-  "office-printing": "document-print",
+  printing: documentPrint,
+  photocopying: copies,
+  "color-printing": colourProof,
+  "notes-printing": documentPrint,
+  "bulk-printing": documentPrint,
+  "photo-printing": passportPrints,
+  "office-printing": documentPrint,
 } as const;
 
 export type FigureId = keyof typeof samples | "nadra-esahulat";
@@ -22,5 +27,5 @@ export function SheetFigure({ id, sizes }: { id: FigureId; sizes: string }) {
     );
   }
 
-  return <Image src={`/images/${samples[id]}.webp`} alt="" width={768} height={512} sizes={sizes} />;
+  return <Image src={samples[id]} alt="" sizes={sizes} />;
 }

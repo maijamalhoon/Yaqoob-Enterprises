@@ -58,6 +58,10 @@ async function assertHomepage(page, label, { mobileNav }) {
     assert((await calculator.locator("output").innerText()) === "Rs. 400", `${label}: estimate for two photo sets is incorrect.`);
     const estimateUrl = new URL(await calculator.locator('a[href^="https://wa.me/"]').getAttribute("href"));
     assert(estimateUrl.searchParams.get("text")?.includes("Sets of 8: 2"), `${label}: quote link lost the selected quantity.`);
+    await calculator.getByRole("button", { name: "Set quantity to 5", exact: true }).click();
+    assert(await calculator.locator("output").innerText() === "Rs. 1,000", `${label}: preset did not update the price.`);
+    const presetUrl = new URL(await calculator.locator('a[href^="https://wa.me/"]').getAttribute("href"));
+    assert(presetUrl.searchParams.get("text")?.includes("Sets of 8: 5"), `${label}: preset did not update the quote.`);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   }
 
@@ -127,8 +131,8 @@ try {
 
   const catalogCategories = businessData?.hasOfferCatalog?.itemListElement || [];
   const catalogServices = catalogCategories.flatMap((category) => category?.itemListElement || []);
-  assert(catalogCategories.length >= 8, `Expected at least 8 service categories in OfferCatalog; found ${catalogCategories.length}.`);
-  assert(catalogServices.length >= 10, `Expected at least 10 public services in OfferCatalog; found ${catalogServices.length}.`);
+  assert(catalogCategories.length >= 7, `Expected at least 7 service categories in OfferCatalog; found ${catalogCategories.length}.`);
+  assert(catalogServices.length >= 9, `Expected at least 9 public services in OfferCatalog; found ${catalogServices.length}.`);
   assert((await page.locator("#services article, #services [id^='service-card-'], #services .minimal-service-item, #services .home-service-list > li").count()) >= 8, "Homepage must show main services.");
   assert((await page.title()).includes(websiteData.name), "Homepage title should follow the configured business identity.");
   const visibleBusinessName = normalizeText(businessData.name).replace(/\s+/g, "");
@@ -141,18 +145,19 @@ try {
   const sitemapText = await sitemapResponse.text();
   const categoryEntries = sitemapText.match(/<loc>[^<]*\/services\/[^/<]+<\/loc>/g) || [];
   const detailEntries = sitemapText.match(/<loc>[^<]*\/services\/[^/<]+\/[^/<]+<\/loc>/g) || [];
-  assert(categoryEntries.length >= 8, `Expected at least 8 active service categories in sitemap; found ${categoryEntries.length}.`);
-  assert(detailEntries.length >= 10, `Expected at least 10 public service detail URLs in sitemap; found ${detailEntries.length}.`);
+  assert(categoryEntries.length >= 7, `Expected at least 7 active service categories in sitemap; found ${categoryEntries.length}.`);
+  assert(detailEntries.length >= 9, `Expected at least 9 public service detail URLs in sitemap; found ${detailEntries.length}.`);
 
+  assert(!/nadra-esahulat|services\/biometric/.test(sitemapText), "Unavailable NADRA pages appear in the sitemap.");
   for (const [source, destination] of [
     ["/services/printing-photos/photocopy-scanning", "/services/printing-photos/colour-black-white-printing"],
     ["/services/typing-online/cv-preparation", "/services/typing-online/urdu-english-typing"],
-    ["/services/biometric/fbr-sales-tax-biometric", "/services/biometric/general-biometric-esahulat"],
-    ["/services/biometric/fbr-psw-biometric", "/services/biometric/general-biometric-esahulat"],
-    ["/services/biometric/eto-vehicle-biometric", "/services/biometric/general-biometric-esahulat"],
+    ["/services/biometric/fbr-sales-tax-biometric", "/nadra-esahulat"],
+    ["/services/biometric/fbr-psw-biometric", "/nadra-esahulat"],
+    ["/services/biometric/eto-vehicle-biometric", "/nadra-esahulat"],
   ]) {
     const response = await page.request.get(`${baseUrl}${source}`, { maxRedirects: 0 });
-    assert([301, 307, 308].includes(response.status()), `${source} should permanently redirect; received ${response.status()}.`);
+    assert([301, 307, 308].includes(response.status()), `${source} should redirect; received ${response.status()}.`);
     const location = response.headers().location || "";
     assert(location.endsWith(destination), `${source} redirects to the wrong destination: ${location}`);
   }
@@ -167,6 +172,12 @@ try {
   }).filter(Boolean));
   const rateBreadcrumbs = rateStructuredData.find((item) => item?.["@type"] === "BreadcrumbList");
   assert(rateBreadcrumbs?.itemListElement?.length === 2, "Rate list breadcrumb structured data is missing.");
+  const rateCatalog = rateStructuredData.find((item) => item["@type"] === "OfferCatalog");
+  const offers = rateCatalog?.itemListElement.flatMap((group) => group.itemListElement) || [];
+  assert(offers.length === 20 && offers.every((offer) => offer.priceSpecification.priceCurrency === "PKR"), "Rate schema must include all published PKR prices.");
+  assert(offers.find((offer) => offer.itemOffered.name === "A4 Photocopy")?.priceSpecification.price === 10, "A4 photocopy schema price is incorrect.");
+  const range = offers.find((offer) => offer.itemOffered.name === "A3 Colour Print")?.priceSpecification;
+  assert(range?.minPrice === 150 && range.maxPrice === 300, "A3 colour schema range is incorrect.");
   assert((await page.locator("main dl > div").count()) === 20, "2026 rate list must include all 20 published prices.");
   assert((await page.locator("#black-and-white dt").first().innerText()) === "A4 Photocopy", "Rate list photocopy label is incorrect.");
   assert((await page.locator("#black-and-white dd").first().innerText()) === "Rs. 10", "2026 A4 photocopy rate is incorrect.");
@@ -203,15 +214,14 @@ try {
   await page.locator("#quick-request").scrollIntoViewIfNeeded();
   assert((await page.locator("#userName").getAttribute("maxlength")) === "100", "Name input boundary is missing.");
   assert((await page.locator("#userRequirement").getAttribute("maxlength")) === "1600", "Request details boundary is missing.");
-  await page.locator("#userService").click();
-  const serviceOptions = await page.locator('[role="option"]').allTextContents();
+  const serviceOptions = await page.locator("#userService option").allTextContents();
   assert(serviceOptions.some((label) => label.toLowerCase().includes("printing")), "Quick request lost its printing option.");
   assert(serviceOptions.some((label) => label.toLowerCase().includes("photocopy")), "Quick request lost its photocopying option.");
-  assert(serviceOptions.some((label) => label.toLowerCase().includes("nadra")), "Quick request lost its NADRA e-Sahulat option.");
+  assert(!serviceOptions.some((label) => /nadra|biometric/i.test(label)), "Unavailable NADRA service appears in the quote form.");
   const photocopyOption = serviceOptions.find((label) => label.toLowerCase().includes("photocopy"));
   assert(photocopyOption, "Quick request photocopy option is missing.");
-  await page.getByRole("option", { name: photocopyOption.trim(), exact: true }).click();
-  assert(normalizeText(await page.locator("#userService").innerText()).includes("photocopy"), "Quick request service selection is not working.");
+  await page.locator("#userService").selectOption({ label: photocopyOption });
+  assert(normalizeText(await page.locator("#userService").inputValue()).includes("photocopy"), "Quick request service selection is not working.");
 
   const whatsappRequests = [];
   await page.route("https://wa.me/**", async (route) => {
@@ -250,18 +260,6 @@ try {
     "Printing detail page is missing search-intent content.",
   );
 
-  await openHealthy(page, "/services/biometric/general-biometric-esahulat");
-  await assertNoHorizontalOverflow(page, "Desktop biometric SEO page");
-  const biometricText = await page.locator("main").innerText();
-  assert((await page.locator("h1").first().innerText()).includes("NADRA e-Sahulat"), "Biometric detail page lost its priority search heading.");
-  assert((await page.title()).includes("Biometric Verification"), "Biometric detail page title is not search-focused.");
-  assert(biometricText.includes("FBR Sales Tax"), "Grouped biometric page must cover FBR Sales Tax biometric intent.");
-  assert(biometricText.includes("PSW"), "Grouped biometric page must cover PSW biometric intent.");
-  assert(biometricText.includes("Vehicle / ETO"), "Grouped biometric page must cover Vehicle / ETO biometric intent.");
-  assert((await page.locator(".seo-official-reference").count()) === 1, "Priority biometric page is missing official-source context.");
-  const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-  assert(Boolean(canonical?.endsWith("/services/biometric/general-biometric-esahulat")), "Biometric canonical URL is incorrect.");
-
   const serviceStructuredData = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
     nodes.flatMap((node) => {
       try {
@@ -275,6 +273,12 @@ try {
   assert(Boolean(serviceData), "Service detail page is missing Service structured data.");
   assert(Array.isArray(serviceData?.areaServed) && serviceData.areaServed.length > 1, "Service schema should expose city and configured service areas.");
   assert(serviceStructuredData.some((item) => item?.["@type"] === "BreadcrumbList"), "Service detail page is missing Breadcrumb structured data.");
+
+  await openHealthy(page, "/services/biometric/general-biometric-esahulat");
+  assert(new URL(page.url()).pathname === "/nadra-esahulat", "Legacy NADRA service did not redirect to the notice.");
+  assert((await page.locator("main").innerText()).includes("currently unavailable"), "Old NADRA links need a clear availability notice.");
+  assert((await page.locator('meta[name="robots"]').getAttribute("content")).includes("noindex"), "Unavailable service is indexable.");
+  assert((await page.locator('main a[href^="https://wa.me/"]').count()) === 0, "Unavailable service has a WhatsApp order link.");
 
   const missingResponse = await page.goto(baseUrl + "/unlisted-service-check-404", { waitUntil: "domcontentloaded" });
   assert(missingResponse?.status() === 404, "Missing public routes should return 404.");
@@ -371,8 +375,8 @@ try {
       await openHealthy(viewportPage, "/rates");
       await assertNoHorizontalOverflow(viewportPage, `${viewport.label} rate list`);
       await openHealthy(viewportPage, "/services/biometric/general-biometric-esahulat");
-      await assertNoHorizontalOverflow(viewportPage, `${viewport.label} biometric SEO page`);
-      assert((await viewportPage.locator("h1").first().innerText()).includes("Biometric"), `${viewport.label}: biometric SEO heading is missing.`);
+      await assertNoHorizontalOverflow(viewportPage, `${viewport.label} NADRA availability notice`);
+      assert((await viewportPage.locator("main").innerText()).includes("currently unavailable"), `${viewport.label}: availability notice is missing.`);
     }
     await context.close();
   }

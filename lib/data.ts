@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { withPublicSiteFallback } from "@/lib/public-site-fallback";
@@ -126,7 +127,7 @@ async function loadSiteData() {
     await Promise.all([
       supabase.from("business_settings").select(businessSettingsColumns).eq("id", true).maybeSingle(),
       supabase.from("business_hours").select(businessHoursColumns).order("display_order"),
-      supabase.from("service_categories").select(serviceCategoryColumns).eq("is_active", true).order("display_order"),
+      supabase.from("service_categories").select(serviceCategoryColumns).eq("is_active", true).neq("slug", "biometric").order("display_order"),
       supabase.from("services").select(serviceColumns).neq("status", "hidden").order("display_order"),
       supabase.from("coverage_areas").select(coverageColumns).eq("is_active", true).order("display_order"),
       supabase.from("gallery_images").select(galleryColumns).eq("is_active", true).order("display_order"),
@@ -202,7 +203,7 @@ export const getContactSiteData = unstable_cache(loadContactSiteData, ["public-c
   tags: ["site-data"],
 });
 
-const getCachedSiteData = unstable_cache(loadSiteData, ["public-site-data-v9"], {
+const getCachedSiteData = unstable_cache(loadSiteData, ["public-site-data-v10"], {
   revalidate: 300,
   tags: ["site-data"],
 });
@@ -212,14 +213,14 @@ const getCachedSiteData = unstable_cache(loadSiteData, ["public-site-data-v9"], 
  * cache the fallback as live CMS data, so recovery is picked up immediately
  * on a subsequent request.
  */
-export function getSiteData() {
+export const getSiteData = cache(function getSiteData() {
   return withPublicSiteFallback(getCachedSiteData, fallbackSettings, (error) => {
     console.error(
       "[site-data] Live catalogue unavailable; serving published reference information",
       error instanceof Error ? error.message : "Unknown error",
     );
   });
-}
+});
 
 export async function getCategoryBySlug(slug: string) {
   const { categories } = await getSiteData();

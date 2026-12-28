@@ -237,6 +237,28 @@
 .estimate__stepper input { width: 3rem; min-height: 2.75rem; padding: .25rem; font-size: 1rem; appearance: textfield; }
 .estimate__stepper :focus-visible { outline-offset: -3px; }
 .estimate__stepper input::-webkit-inner-spin-button { appearance: none; }
+.estimate__presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  margin-bottom: 1rem;
+}
+.estimate__presets span { margin-right: auto; color: var(--soft); font-size: .85rem; }
+.estimate__presets button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: .25rem .45rem;
+  background: transparent;
+  color: var(--key);
+  border: 1px solid #b7c2b6;
+  border-radius: var(--edge);
+  font: 550 .88rem var(--font-press), sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.estimate__presets button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: white; }
+.estimate output span { display: inline-block; font-variant-numeric: tabular-nums; }
 .estimate__total { padding-block: 1rem .6rem; border-top: 1px dashed #b8bfb2; }
 .estimate output {
   font-size: clamp(1.9rem, 2.8vw, 2.75rem);
@@ -249,7 +271,7 @@
 .estimate .btn { width: 100%; margin-top: 1rem; min-height: 2.85rem; }
 
 .counter__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: stretch; }
-.counter__biometric {
+.counter__feature {
   position: relative;
   overflow: hidden;
   display: flex;
@@ -271,9 +293,9 @@
   color: var(--teal);
   margin-bottom: 1.4rem;
 }
-.counter__biometric h2 { font-size: clamp(1.8rem, 2.8vw, 2.5rem); }
-.counter__biometric p { margin-top: .75rem; max-width: 36ch; color: #405549; }
-.counter__biometric .btn { margin-top: 1.35rem; }
+.counter__feature h2 { font-size: clamp(1.8rem, 2.8vw, 2.5rem); }
+.counter__feature p { margin-top: .75rem; max-width: 36ch; color: #405549; }
+.counter__feature .btn { margin-top: 1.35rem; }
 .counter nav { margin-top: 1.1rem; border-top: 1px solid var(--line); }
 .counter nav a {
   display: flex;
@@ -318,7 +340,7 @@
 .slip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.3rem; }
 .slip label { margin-bottom: .35rem; font-size: var(--text-small); font-weight: 600; }
 .field-hint { font-weight: 440; color: var(--soft); }
-.slip :is(input:not([type="hidden"]), textarea, .custom-select__trigger) {
+.slip :is(input:not([type="hidden"]), textarea, select) {
   min-height: var(--control-height);
   border: 1px solid #b5c0b4;
   font-size: 1rem;
@@ -326,7 +348,24 @@
   background: #fff;
 }
 .slip :is(input, textarea)::placeholder { color: #677268; }
+.slip select { appearance: auto; text-overflow: ellipsis; }
 .slip textarea { min-height: 5.5rem; }
+@media (max-width: 767px) {
+  .press:has(:is(input:not([type="radio"]), textarea, select):focus) .press-bar { display: none; }
+  .print-intro__pickup a { min-height: 2.75rem; }
+}
+@media (max-width: 420px) {
+  .estimate__presets span { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .press-drawer > .wrap { animation: print-settle 160ms ease-out; }
+  .estimate output span { animation: print-settle 180ms ease-out; }
+  .service-prints__caption > svg { transition: transform 180ms ease-out; }
+  @media (hover: hover) {
+    .service-prints a:hover .service-prints__caption > svg { transform: translate(2px, -2px); }
+  }
+  @keyframes print-settle { from { transform: translateY(.22rem); } to { transform: translateY(0); } }
+}
 .slip__tear .btn { width: 100%; }
 .slip__tear small { text-align: center; font-size: .8rem; margin-top: .65rem; }
 

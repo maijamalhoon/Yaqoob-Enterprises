@@ -32,7 +32,6 @@ const searchTerms: Record<string, string> = {
   "railway-airline-bus-tickets": "train flight",
   "agreements-document-preparation": "kirayanama affidavit",
   "cash-deposit-withdrawal-transfer": "payments utility bills",
-  "general-biometric-esahulat": "e sahulat esahulat car bike transfer excise",
 };
 
 function normalize(text: string) {
@@ -81,7 +80,7 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
                 value={query}
                 aria-label="Search services"
                 aria-controls="service-results"
-                placeholder="Search printing, CV, NADRA…"
+                placeholder="Search printing, CVs, tickets…"
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => { if (event.key === "Escape") resetSearch(); }}
               />

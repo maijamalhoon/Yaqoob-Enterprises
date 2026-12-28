@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 const title = "Services in Akhtar Colony, Karachi";
-const description = "Find printing, passport photos, NADRA e-Sahulat, typing, tickets and more at Yaqoob Enterprises. Check requirements and ask for a quote.";
+const description = "Browse printing, passport photos, CV typing, document preparation and ticket services at Yaqoob Enterprises in Akhtar Colony. Check requirements and get a quote.";
 const url = `${SITE_URL}/services`;
 
 export const metadata: Metadata = {

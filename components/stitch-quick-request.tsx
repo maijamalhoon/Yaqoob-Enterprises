@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import { BrandIcon } from "@/components/brand-icon";
-import { CustomSelect } from "@/components/custom-select";
 import { whatsappUrl } from "@/lib/business-links";
 import type { BusinessSettings } from "@/lib/types";
 
@@ -76,16 +75,10 @@ export function StitchQuickRequest({
             />
           </div>
           <div className="slip__field">
-            <label id="userService-label" htmlFor="userService">Service</label>
-            <CustomSelect
-              id="userService"
-              name="service"
-              labelledBy="userService-label"
-              required
-              value={selectedService}
-              options={options.map((option) => ({ value: option, label: option }))}
-              onChange={setUserService}
-            />
+            <label htmlFor="userService">Service</label>
+            <select id="userService" name="service" required value={selectedService} onChange={(event) => setUserService(event.target.value)}>
+              {options.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
           </div>
           <div className="slip__field">
             <label htmlFor="userRequirement">Request details</label>

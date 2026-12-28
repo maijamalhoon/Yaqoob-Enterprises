@@ -1,4 +1,5 @@
 import Image from "next/image";
+import printStudy from "@/public/images/karachi-print-study.webp";
 import Link from "next/link";
 import { ArrowDown, MapPin, Store, Truck } from "lucide-react";
 import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
@@ -39,7 +40,7 @@ export function StitchHero({ settings, locationLabel }: StitchHeroProps) {
           </div>
         </div>
         <figure className="print-cover">
-          <Image src="/images/karachi-print-study.webp" alt="A Karachi poster featuring Mohatta Palace, laid out with paper colour swatches" width={1448} height={1086} sizes="(max-width: 760px) 94vw, (max-width: 1440px) 48vw, 650px" preload />
+          <Image src={printStudy} alt="A Karachi poster featuring Mohatta Palace, laid out with paper colour swatches" sizes="(max-width: 760px) 94vw, (max-width: 1440px) 48vw, 650px" preload />
           <figcaption>
             <span><i className="ink-strip" aria-hidden="true" />Colour print</span>
             <span>Mohatta Palace, Karachi</span>
