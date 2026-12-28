@@ -71,7 +71,7 @@ export function LocalBusinessSchema({
     logo: `${SITE_URL}/brand/logo-horizontal.svg`,
     image: imageUrl.startsWith("http") ? imageUrl : `${SITE_URL}${imageUrl}`,
     telephone: settings.phone_e164,
-    description: `Printing, photocopying, passport photos and NADRA e-Sahulat biometric verification in ${locationLabel}.`,
+    description: `Printing, photocopying, passport photos and document preparation in ${locationLabel}.`,
     currenciesAccepted: "PKR",
     hasMap: SHOP_DIRECTIONS_URL,
     hasOfferCatalog: serviceCatalog,

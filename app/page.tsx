@@ -16,7 +16,7 @@ import { SITE_URL, SUPABASE_URL } from "@/lib/env";
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSiteData();
   const title = `Printing in Akhtar Colony, Karachi | Yaqoob Enterprises`;
-  const description = `Check printing and photocopy rates in Akhtar Colony, Karachi. Send files on WhatsApp for pickup or delivery. We also offer passport photos and NADRA e-Sahulat.`;
+  const description = `Check A4 printing, photocopy and passport photo prices at Yaqoob Enterprises in Akhtar Colony, Karachi. Send files on WhatsApp for pickup or local delivery.`;
 
   return {
     title: {
@@ -47,7 +47,7 @@ export default async function HomePage() {
   const featuredImage = gallery.find((image) => image.is_featured && image.media_kind === "real");
   const imageUrl = featuredImage
     ? `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/shop-media/${featuredImage.storage_path}`
-    : "/images/karachi-colour-print.webp";
+    : "/images/karachi-print-study.webp";
   const locationLabel = businessLocationLabel(settings.address);
 
   return (
@@ -67,7 +67,6 @@ export default async function HomePage() {
       <main id="main-content">
         <StitchHero
           settings={settings}
-          hours={hours}
           locationLabel={locationLabel}
         />
         <StitchServices />

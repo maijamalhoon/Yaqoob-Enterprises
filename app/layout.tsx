@@ -23,6 +23,15 @@ const pressFont = localFont({
   variable: "--font-press",
 });
 
+const editorialFont = localFont({
+  src: "./fonts/instrument-serif-italic.woff",
+  weight: "400",
+  style: "italic",
+  display: "swap",
+  preload: false,
+  variable: "--font-editorial",
+});
+
 // Admin only, so these are not preloaded on public pages.
 const bodyFont = Inter({
   preload: false,
@@ -39,7 +48,7 @@ const headingFont = Manrope({
 });
 
 const homeTitle = "Yaqoob Enterprises | Printing & Photocopy, Karachi";
-const description = "Printing, photocopying, notes, passport photos and NADRA e-Sahulat at Yaqoob Enterprises in Akhtar Colony, Karachi.";
+const description = "Printing, photocopying, passport photos and document services in Akhtar Colony, Karachi. Check rates and request a quote from Yaqoob Enterprises.";
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
@@ -74,7 +83,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body id="page-top" className={`${pressFont.variable} ${bodyFont.variable} ${headingFont.variable}`}>
+      <body id="page-top" className={`${pressFont.variable} ${editorialFont.variable} ${bodyFont.variable} ${headingFont.variable}`}>
         <PageTracker />
         {children}
       </body>

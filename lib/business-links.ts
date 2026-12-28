@@ -14,3 +14,8 @@ export const SHOP_DIRECTIONS_URL = `https://www.google.com/maps/dir/?${new URLSe
   destination: `${SHOP_LOCATION.latitude},${SHOP_LOCATION.longitude}`,
   destination_place_id: SHOP_LOCATION.placeId,
 })}`;
+
+export function whatsappUrl(number: string, message: string) {
+  const normalized = number.replace(/[^0-9]/g, "");
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+}

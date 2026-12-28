@@ -60,19 +60,9 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/services/biometric/fbr-sales-tax-biometric",
-        destination: "/services/biometric/general-biometric-esahulat",
-        permanent: true,
-      },
-      {
-        source: "/services/biometric/fbr-psw-biometric",
-        destination: "/services/biometric/general-biometric-esahulat",
-        permanent: true,
-      },
-      {
-        source: "/services/biometric/eto-vehicle-biometric",
-        destination: "/services/biometric/general-biometric-esahulat",
-        permanent: true,
+        source: "/services/biometric/:path*",
+        destination: "/nadra-esahulat",
+        permanent: false,
       },
     ];
   },

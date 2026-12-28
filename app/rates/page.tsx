@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { BackLink } from "@/components/press/page-head";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
 import { StitchFooter } from "@/components/stitch-footer";
 import { StitchHeader } from "@/components/stitch-header";
@@ -23,6 +26,32 @@ const breadcrumbSchema = {
     { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
     { "@type": "ListItem", position: 2, name: "2026 rate list", item: SITE_URL + "/rates" },
   ],
+};
+
+const priceCatalog = {
+  "@context": "https://schema.org",
+  "@type": "OfferCatalog",
+  "@id": `${SITE_URL}/rates#catalog`,
+  name: "Printing and document service prices in Karachi",
+  url: `${SITE_URL}/rates`,
+  itemListElement: rateGroups.map((group) => ({
+    "@type": "OfferCatalog",
+    name: group.title,
+    url: `${SITE_URL}/rates#${group.id}`,
+    itemListElement: group.items.map((item) => {
+      const [low, high] = item.price.replace("*", "").split("–").map(Number);
+      return {
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: item.label },
+        seller: { "@id": `${SITE_URL}/#business` },
+        priceSpecification: {
+          "@type": "PriceSpecification",
+          priceCurrency: "PKR",
+          ...(high === undefined ? { price: low } : { minPrice: low, maxPrice: high }),
+        },
+      };
+    }),
+  })),
 };
 
 export const metadata: Metadata = {
@@ -52,24 +81,27 @@ export default async function RatesPage() {
   return (
     <div className="press">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(priceCatalog) }} />
       <StitchHeader settings={settings} hours={hours} />
       <main id="main-content">
         <section className="band band--yellow page-head page-head--rates">
           <div className="wrap">
             <div className="page-head__copy">
+              <BackLink />
               <h1>Printing &amp; photocopy rates</h1>
               <p>Our published 2026 prices, in Pakistani rupees.</p>
-              <nav aria-label="Browse rate categories">
-                {rateNavigation.map(({ id, label }) => (
-                  <a key={id} href={"#" + id}>{label}</a>
-                ))}
-              </nav>
             </div>
+            <Link className="btn btn--key" href="/#rates-preview">Estimate an order <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </section>
 
         <div className="band rate-sheet">
           <div className="wrap">
+            <nav className="rate-index" aria-label="Browse rate categories">
+              {rateNavigation.map(({ id, label }) => (
+                <a key={id} href={"#" + id}>{label}</a>
+              ))}
+            </nav>
             {rateGroups.map((group) => (
               <section key={group.id} id={group.id} aria-labelledby={group.id + "-title"}>
                 <h2 id={group.id + "-title"}>{group.title}</h2>

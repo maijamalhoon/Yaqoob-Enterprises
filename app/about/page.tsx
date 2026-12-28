@@ -17,14 +17,14 @@ import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LOCATION } from 
 export const metadata: Metadata = {
   title: "About Our Shop in Akhtar Colony",
   description:
-    "About Yaqoob Enterprises, a printing, photocopy and NADRA e-Sahulat shop in Akhtar Colony, Karachi.",
+    "About Yaqoob Enterprises, a printing, photocopy and document services shop in Akhtar Colony, Karachi.",
   alternates: {
     canonical: `${SITE_URL}/about`,
   },
   openGraph: {
     title: "About Yaqoob Enterprises | Akhtar Colony, Karachi",
     description:
-      "Printing, photocopy and NADRA e-Sahulat services at Yaqoob Enterprises in Akhtar Colony, Karachi.",
+      "Printing, photocopying and document services at Yaqoob Enterprises in Akhtar Colony, Karachi.",
     url: `${SITE_URL}/about`,
     type: "website",
   },
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "About Yaqoob Enterprises | Akhtar Colony, Karachi",
     description:
-      "Printing, photocopy and NADRA e-Sahulat services at Yaqoob Enterprises in Akhtar Colony, Karachi.",
+      "Printing, photocopying and document services at Yaqoob Enterprises in Akhtar Colony, Karachi.",
   },
 };
 
@@ -93,7 +93,7 @@ export default async function AboutPage() {
 
       <main id="main-content">
         <PageHead title={`About ${settings.business_name}`} ink="desk" figure="photocopying">
-          <p>We’re a print and photocopy shop in Akhtar Colony, Karachi. Our team also prepares documents, takes passport photos and runs an authorised NADRA e-Sahulat counter.</p>
+          <p>We’re a print and photocopy shop in Akhtar Colony, Karachi. Our team also prepares documents and takes passport photos.</p>
           <div className="page-head__actions">
             <Link className="btn btn--key btn--big" href="/services">
               Browse services <ArrowRight size={18} aria-hidden="true" />

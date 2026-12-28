@@ -21,7 +21,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/bulk-printing`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/office-printing`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/photo-printing`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${SITE_URL}/nadra-esahulat`, changeFrequency: "weekly", priority: 0.95 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${SITE_URL}/services`, changeFrequency: "weekly", priority: 0.85 },
@@ -32,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}/services/${category.slug}`,
     lastModified: validDate(category.updated_at),
     changeFrequency: "monthly",
-    priority: category.slug === "biometric" ? 0.9 : 0.75,
+    priority: 0.75,
   }));
 
   const serviceEntries: MetadataRoute.Sitemap = site.categories.flatMap((category) =>
@@ -40,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE_URL}/services/${category.slug}/${service.slug}`,
       lastModified: validDate(service.updated_at),
       changeFrequency: "monthly" as const,
-      priority: category.slug === "biometric" ? 0.9 : 0.8,
+      priority: 0.8,
     })),
   );
 

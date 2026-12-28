@@ -36,12 +36,4 @@ export const FAQ_ITEMS: FaqItem[] = [
     q: "What are your opening hours?",
     a: "See the schedule in the Visit the shop section. Confirm today's hours before travelling.",
   },
-  {
-    q: "Do you provide NADRA e-Sahulat biometric services?",
-    a: "We handle supported general, vehicle/ETO, FBR Sales Tax and Pakistan Single Window (PSW) cases. Confirm your case and system availability before visiting.",
-  },
-  {
-    q: "What documents should I bring for biometric services?",
-    a: "Bring your original CNIC or Smart Card, the phone registered to your account, and relevant vehicle or tax reference details.",
-  },
 ];

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { BrandIcon } from "@/components/brand-icon";
-import { CustomSelect } from "@/components/custom-select";
+import { whatsappUrl } from "@/lib/business-links";
 import type { BusinessSettings } from "@/lib/types";
 
 interface StitchQuickRequestProps {
@@ -27,17 +27,14 @@ export function StitchQuickRequest({
     : defaultService;
 
   const message = [
-    "Hello Yaqoob Enterprises, I need help with " + selectedService + ".",
+    "Hello " + settings.business_name + ", I need help with " + selectedService + ".",
     ...(userName.trim() ? ["Name: " + userName.trim()] : []),
     "Requirement: " + userRequirement.trim(),
   ].join("\n");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const phone = (settings.whatsapp_e164 || settings.phone_e164 || "+923492568864").replace(
-      /[^0-9]/g,
-      "",
-    );
+    const phone = settings.whatsapp_e164 || settings.phone_e164 || "+923492568864";
     const payload = JSON.stringify({
       eventName: "whatsapp_click",
       pagePath: window.location.pathname,
@@ -57,37 +54,31 @@ export function StitchQuickRequest({
       });
     }
 
-    window.location.href =
-      "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+    window.location.href = whatsappUrl(phone, message);
   }
 
   return (
-    <div id="quick-request">
+    <div id="quick-request" className="quote-card">
       <h2>Request a quote</h2>
       <form id="whatsappForm" className="slip" onSubmit={handleSubmit}>
           <div className="slip__field">
-            <label htmlFor="userName">Name (optional)</label>
+            <label htmlFor="userName">Name <span className="field-hint">(optional)</span></label>
             <input
               id="userName"
               name="name"
               autoComplete="name"
               maxLength={100}
               type="text"
+              placeholder="Your name"
               value={userName}
               onChange={(event) => setUserName(event.target.value)}
             />
           </div>
           <div className="slip__field">
-            <label id="userService-label" htmlFor="userService">Service</label>
-            <CustomSelect
-              id="userService"
-              name="service"
-              labelledBy="userService-label"
-              required
-              value={selectedService}
-              options={options.map((option) => ({ value: option, label: option }))}
-              onChange={setUserService}
-            />
+            <label htmlFor="userService">Service</label>
+            <select id="userService" name="service" required value={selectedService} onChange={(event) => setUserService(event.target.value)}>
+              {options.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
           </div>
           <div className="slip__field">
             <label htmlFor="userRequirement">Request details</label>
@@ -97,9 +88,13 @@ export function StitchQuickRequest({
               maxLength={1600}
               required
               rows={3}
-              placeholder="Tell us what you need, the quantity and your preferred pickup time."
+              placeholder="What do you need, how many, and when?"
               value={userRequirement}
-              onChange={(event) => setUserRequirement(event.target.value)}
+              onChange={(event) => {
+                const field = event.currentTarget;
+                field.setCustomValidity(field.value && !field.value.trim() ? "Describe what you need for your quote." : "");
+                setUserRequirement(field.value);
+              }}
             />
           </div>
           <div className="slip__tear">
