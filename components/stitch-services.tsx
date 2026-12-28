@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, FileStack, Finge
 import { featuredRates } from "@/lib/rate-list";
 import type { ServiceCategory } from "@/lib/types";
 import { SheetFigure, type FigureId } from "./press/sheet-figures";
+import { ServiceIcon } from "./service-icon";
 
 const featured: { id: FigureId; title: string; rate: string; unit: string }[] = [
   { id: "printing", title: "Document printing", rate: "A4 Print", unit: "A4 B&W page" },
@@ -24,7 +25,7 @@ export function StitchServices() {
       <div className="wrap">
         <div className="band__head">
           <h2 id="home-services-title">Popular services</h2>
-          <Link href="/services" className="link">View all services <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/services" className="link">All services <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
         <ul className="service-prints">
           {featured.map(({ id, title, rate, unit }) => {
@@ -33,10 +34,15 @@ export function StitchServices() {
               <li key={id} id={`service-card-${id}`}>
                 <Link href={`/${id}`}>
                   <div className="service-prints__picture" data-figure={id}>
-                    <SheetFigure id={id} />
+                    <SheetFigure id={id} sizes="(max-width: 359px) 94vw, (max-width: 850px) 46vw, (max-width: 1440px) 23vw, 300px" />
                   </div>
-                  <h3>{title}<ArrowUpRight size={19} aria-hidden="true" /></h3>
-                  {item && <p>Rs. {item.price} per {unit}</p>}
+                  <div className="service-prints__caption">
+                    <div>
+                      <h3>{title}</h3>
+                      {item && <p><strong>Rs. {item.price}</strong> / {unit}</p>}
+                    </div>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </div>
                 </Link>
               </li>
             );
@@ -45,7 +51,7 @@ export function StitchServices() {
         <ul className="service-links">
           {related.map(({ id, title, icon: Icon }) => (
             <li key={id} id={`service-card-${id}`}>
-              <Link href={`/${id}`}><Icon size={22} aria-hidden="true" /> {title}</Link>
+              <Link href={`/${id}`}><Icon size={19} aria-hidden="true" /> {title}<ArrowRight size={15} aria-hidden="true" /></Link>
             </li>
           ))}
         </ul>
@@ -60,16 +66,16 @@ export function CounterServices({ categories }: { categories: ServiceCategory[] 
     <section className="band counter">
       <div className="wrap counter__grid">
         <div className="counter__biometric">
-          <Fingerprint size={38} aria-hidden="true" />
+          <div className="counter__symbol" aria-hidden="true"><Fingerprint size={50} strokeWidth={1.2} /></div>
           <h2>NADRA e-Sahulat</h2>
           <p>Biometric verification for vehicle transfers, FBR Sales Tax and Pakistan Single Window.</p>
-          <Link href="/nadra-esahulat" className="link">Check requirements <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/nadra-esahulat" className="btn btn--line">What to bring <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
         {others.length > 0 && <div>
           <h2>Other services</h2>
           <nav aria-label="Other services">
-            {others.map(({ id, slug, title }) => (
-              <Link key={id} href={`/services/${slug}`}>{title}<ArrowUpRight size={17} aria-hidden="true" /></Link>
+            {others.map(({ id, slug, title, icon_key }) => (
+              <Link key={id} href={`/services/${slug}`}><ServiceIcon iconKey={icon_key} size={19} /><span>{title}</span><ArrowUpRight size={16} aria-hidden="true" /></Link>
             ))}
           </nav>
         </div>}

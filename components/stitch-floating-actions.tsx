@@ -1,7 +1,7 @@
 import { Navigation, Phone } from "lucide-react";
 import { TrackedLink } from "@/components/tracked-link";
 import { BrandIcon } from "@/components/brand-icon";
-import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
+import { SHOP_DIRECTIONS_URL, whatsappUrl } from "@/lib/business-links";
 import type { BusinessSettings } from "@/lib/types";
 
 interface StitchFloatingActionsProps {
@@ -11,9 +11,9 @@ interface StitchFloatingActionsProps {
 
 export function StitchFloatingActions({ settings, whatsappMessage }: StitchFloatingActionsProps) {
   const phone = settings.phone_e164 || "+923492568864";
-  const whatsappUrl = `https://wa.me/${(settings.whatsapp_e164 || phone).replace(/\+/g, "")}?text=${encodeURIComponent(
+  const messageLink = whatsappUrl(settings.whatsapp_e164 || phone,
     whatsappMessage || `Hello ${settings.business_name}, I need assistance with a service.`,
-  )}`;
+  );
   const directionsUrl = SHOP_DIRECTIONS_URL;
 
   return (
@@ -24,7 +24,7 @@ export function StitchFloatingActions({ settings, whatsappMessage }: StitchFloat
       </TrackedLink>
       <TrackedLink
         className="press-bar__main"
-        href={whatsappUrl}
+        href={messageLink}
         target="_blank"
         rel="noopener noreferrer"
         eventName="whatsapp_click"

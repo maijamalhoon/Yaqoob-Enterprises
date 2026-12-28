@@ -1,6 +1,6 @@
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import type { Metadata } from "next";
-import { Clock3, Phone, Navigation } from "lucide-react";
+import { ArrowUpRight, Clock3, Fingerprint, MessageSquareText, Navigation, Phone, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import styles from "../shop-info.module.css";
 import { PageHead } from "@/components/press/page-head";
@@ -118,10 +118,10 @@ export default async function ContactPage() {
             </section>
           }
         >
-          <p>
+          <address className={styles.address}>
             {exactAddress}
-            {!/masjid muhammadi/i.test(exactAddress) && <><br />Near Jamia Masjid Muhammadi.</>}
-          </p>
+            {!/masjid muhammadi/i.test(exactAddress) && <small>Near Jamia Masjid Muhammadi.</small>}
+          </address>
           <CopyableAddress address={exactAddress} />
           <div className="page-head__actions">
             <TrackedLink eventName="directions_click" href={directionsUrl} rel="noopener noreferrer" target="_blank" className="btn btn--key btn--big">
@@ -136,16 +136,14 @@ export default async function ContactPage() {
           </div>
         </PageHead>
 
-        <section className="band ask">
+        <section className={`band ${styles.planning}`}>
           <div className="wrap">
-            <div>
-              <h2>Before you visit</h2>
-              <p>Check printing prices or find out what to bring for biometric verification.</p>
-            </div>
-            <div className={styles.actions}>
-              <Link className="link" href="/rates">Printing rates</Link>
-              <Link className="link" href="/nadra-esahulat">NADRA e-Sahulat</Link>
-            </div>
+            <h2>Before you visit</h2>
+            <nav className={styles.resources} aria-label="Plan your visit">
+              <Link href="/rates"><ReceiptText aria-hidden="true" /><span>Printing rates</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
+              <Link href="/nadra-esahulat"><Fingerprint aria-hidden="true" /><span>NADRA requirements</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
+              <Link href="/#quick-request"><MessageSquareText aria-hidden="true" /><span>Request a quote</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
+            </nav>
           </div>
         </section>
       </main>

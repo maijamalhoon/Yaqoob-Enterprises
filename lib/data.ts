@@ -244,9 +244,5 @@ export async function getPublicServicePaths() {
   );
 }
 
-export function whatsappUrl(number: string, message: string) {
-  const normalized = number.replace(/[^0-9]/g, "");
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
-}
-
+export { whatsappUrl } from "@/lib/business-links";
 export { formatTime, getHourPeriods, formatBusinessHours, formatGroupedHours, getCurrentBusinessStatus } from "@/lib/business-hours";

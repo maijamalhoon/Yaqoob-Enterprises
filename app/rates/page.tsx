@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { BackLink } from "@/components/press/page-head";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
 import { StitchFooter } from "@/components/stitch-footer";
 import { StitchHeader } from "@/components/stitch-header";
@@ -57,19 +60,21 @@ export default async function RatesPage() {
         <section className="band band--yellow page-head page-head--rates">
           <div className="wrap">
             <div className="page-head__copy">
+              <BackLink />
               <h1>Printing &amp; photocopy rates</h1>
               <p>Our published 2026 prices, in Pakistani rupees.</p>
-              <nav aria-label="Browse rate categories">
-                {rateNavigation.map(({ id, label }) => (
-                  <a key={id} href={"#" + id}>{label}</a>
-                ))}
-              </nav>
             </div>
+            <Link className="btn btn--key" href="/#rates-preview">Estimate an order <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </section>
 
         <div className="band rate-sheet">
           <div className="wrap">
+            <nav className="rate-index" aria-label="Browse rate categories">
+              {rateNavigation.map(({ id, label }) => (
+                <a key={id} href={"#" + id}>{label}</a>
+              ))}
+            </nav>
             {rateGroups.map((group) => (
               <section key={group.id} id={group.id} aria-labelledby={group.id + "-title"}>
                 <h2 id={group.id + "-title"}>{group.title}</h2>

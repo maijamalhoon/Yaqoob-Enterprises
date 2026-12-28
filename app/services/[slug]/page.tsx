@@ -100,7 +100,7 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
       <StitchHeader settings={site.settings} hours={site.hours} />
       {site.isFallback && <PublicDataNotice />}
       <main id="main-content">
-        <PageHead title={seo.heading} ink={category.slug === "biometric" ? "key" : "cyan"} figure={category.slug === "printing-photos" ? "printing" : category.slug === "biometric" ? "nadra-esahulat" : undefined}>
+        <PageHead title={seo.heading} ink={category.slug === "biometric" ? "key" : "cyan"} figure={category.slug === "printing-photos" ? "printing" : category.slug === "biometric" ? "nadra-esahulat" : undefined} back={{ href: "/services", label: "All services" }}>
           <p>{category.description || seo.description}</p>
           <div className="page-head__actions">
             <TrackedLink

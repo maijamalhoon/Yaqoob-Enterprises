@@ -93,7 +93,7 @@ export async function ServiceLanding({
       ))}
       <StitchHeader settings={settings} hours={hours} />
       <main id="main-content">
-        <PageHead title={heading} ink={ink} figure={service.slug}>
+        <PageHead title={heading} ink={ink} figure={service.slug} back={{ href: "/services", label: "All services" }}>
           <p>{service.description}</p>
           {rates && rate && (
             <p>

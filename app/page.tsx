@@ -47,7 +47,7 @@ export default async function HomePage() {
   const featuredImage = gallery.find((image) => image.is_featured && image.media_kind === "real");
   const imageUrl = featuredImage
     ? `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/shop-media/${featuredImage.storage_path}`
-    : "/images/karachi-colour-print.webp";
+    : "/images/karachi-print-study.webp";
   const locationLabel = businessLocationLabel(settings.address);
 
   return (
@@ -67,7 +67,6 @@ export default async function HomePage() {
       <main id="main-content">
         <StitchHero
           settings={settings}
-          hours={hours}
           locationLabel={locationLabel}
         />
         <StitchServices />

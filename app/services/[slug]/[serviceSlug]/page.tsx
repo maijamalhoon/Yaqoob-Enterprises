@@ -166,7 +166,7 @@ export default async function PublicServicePage({
       <StitchHeader settings={site.settings} hours={site.hours} />
       {site.isFallback && <PublicDataNotice />}
       <main id="main-content">
-        <PageHead title={seo.heading} ink={category.slug === "biometric" ? "key" : "cyan"} figure={category.slug === "biometric" ? "nadra-esahulat" : service.slug === "passport-size-photos" ? "photo-printing" : category.slug === "printing-photos" ? "color-printing" : undefined}>
+        <PageHead title={seo.heading} ink={category.slug === "biometric" ? "key" : "cyan"} figure={category.slug === "biometric" ? "nadra-esahulat" : service.slug === "passport-size-photos" ? "photo-printing" : category.slug === "printing-photos" ? "color-printing" : undefined} back={{ href: `/services/${category.slug}`, label: category.title }}>
           <p>{service.short_description || seo.description}</p>
           {(site.isFallback || service.status !== "active") && (
             <p><span className="tag">{serviceStatusLabel(service.status, site.isFallback)}</span></p>

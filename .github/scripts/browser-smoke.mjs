@@ -31,7 +31,8 @@ async function openHealthy(page, path) {
 
 async function assertNoHorizontalOverflow(page, label) {
   const dimensions = await page.evaluate(() => ({
-    width: window.innerWidth,
+    // Mobile browsers can expand innerWidth to include overflowing content.
+    width: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth,
   }));
   assert(dimensions.scrollWidth <= dimensions.width + 1, `${label} overflows horizontally: ${dimensions.scrollWidth}px > ${dimensions.width}px`);
@@ -49,6 +50,16 @@ async function assertHomepage(page, label, { mobileNav }) {
   assert((await page.locator("footer").count()) === 1, `${label}: homepage footer is missing.`);
   assert((await page.locator("#rates-preview dl > div").count()) === 6, `${label}: popular prices are missing.`);
   assert((await page.locator('#rates-preview a[href="/rates"]').count()) === 1, `${label}: full rate list link is missing.`);
+
+  if (page.viewportSize().width === 390 || page.viewportSize().width === 1440) {
+    const calculator = page.locator("#rates-preview");
+    await calculator.getByRole("radio", { name: "Passport Photos · 8" }).check();
+    await calculator.getByRole("button", { name: "Increase quantity" }).click();
+    assert((await calculator.locator("output").innerText()) === "Rs. 400", `${label}: estimate for two photo sets is incorrect.`);
+    const estimateUrl = new URL(await calculator.locator('a[href^="https://wa.me/"]').getAttribute("href"));
+    assert(estimateUrl.searchParams.get("text")?.includes("Sets of 8: 2"), `${label}: quote link lost the selected quantity.`);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  }
 
   if (mobileNav) {
     const mobileToggle = page.locator("#mobileMenuBtn");

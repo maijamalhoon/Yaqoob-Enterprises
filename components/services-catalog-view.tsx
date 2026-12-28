@@ -7,6 +7,7 @@ import type { ServiceStatus } from "@/lib/types";
 import { serviceStatusLabel } from "@/app/services/status-label";
 import { ServiceIcon } from "@/components/service-icon";
 import { TrackedLink } from "@/components/tracked-link";
+import { BackLink } from "./press/page-head";
 import styles from "./services-catalog.module.css";
 
 interface CatalogItem {
@@ -60,11 +61,15 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
 
   return (
     <main id="main-content">
-      <section className="band band--desk page-head">
+      <section className={`band band--desk page-head ${styles.hero}`}>
         <div className="wrap">
           <div className="page-head__copy">
-            <h1>Our services</h1>
-            <p>Check what you need before visiting our shop in Akhtar Colony, Karachi.</p>
+            <BackLink />
+            <h1>Service directory</h1>
+            <p>Find a service and check what to bring to the shop.</p>
+          </div>
+          <div className={styles.search}>
+            <label htmlFor="services-search-input">Find a service</label>
             <div className="finder" role="search">
               <Search size={20} aria-hidden="true" />
               <input
