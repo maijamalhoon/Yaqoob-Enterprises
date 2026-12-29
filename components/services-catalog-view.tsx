@@ -76,13 +76,22 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
                 id="services-search-input"
                 type="text"
                 inputMode="search"
+                enterKeyHint="search"
+                autoComplete="off"
                 maxLength={120}
                 value={query}
                 aria-label="Search services"
                 aria-controls="service-results"
                 placeholder="Search printing, CVs, tickets…"
                 onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(event) => { if (event.key === "Escape") resetSearch(); }}
+                onKeyDown={(event) => {
+                  if (event.nativeEvent.isComposing) return;
+                  if (event.key === "Escape") resetSearch();
+                  if (event.key === "Enter") {
+                    event.currentTarget.blur();
+                    document.getElementById("service-results")?.focus();
+                  }
+                }}
               />
               {query && (
                 <button type="button" onClick={resetSearch} aria-label="Clear search"><X size={18} aria-hidden="true" /></button>
@@ -94,7 +103,7 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
 
       <div className={`band ${styles.catalog}`}>
         <div className={`wrap ${styles.layout}`}>
-          <section id="service-results" aria-labelledby="results-title">
+          <section id="service-results" tabIndex={-1} aria-labelledby="results-title">
             <div className={styles.heading}>
               <h2 id="results-title" aria-live="polite">
                 {terms.length ? `${results.length} ${results.length === 1 ? "result" : "results"}` : "All services"}

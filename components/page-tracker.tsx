@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { sendAnalytics } from "@/lib/send-analytics";
 
 declare global {
   interface Window {
@@ -26,18 +27,13 @@ export function PageTracker() {
     if (isAdmin) return;
 
     const params = new URLSearchParams(window.location.search);
-    void fetch("/api/analytics", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        eventName: "page_view",
-        pagePath: pathname,
-        utmSource: params.get("utm_source"),
-        utmMedium: params.get("utm_medium"),
-        utmCampaign: params.get("utm_campaign"),
-      }),
-      keepalive: true,
-    });
+    sendAnalytics(JSON.stringify({
+      eventName: "page_view",
+      pagePath: pathname,
+      utmSource: params.get("utm_source"),
+      utmMedium: params.get("utm_medium"),
+      utmCampaign: params.get("utm_campaign"),
+    }));
 
     const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-KKW7GFWCYG";
     const deploymentEnv = process.env.NEXT_PUBLIC_DEPLOYMENT_ENV;

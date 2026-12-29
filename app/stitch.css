@@ -26,49 +26,6 @@ details[open] summary svg.chevron-icon {
   touch-action: manipulation;
 }
 
-/* Smooth Custom Scrollbar without up/down errors */
-html {
-  scrollbar-gutter: stable;
-}
-
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-html::-webkit-scrollbar-track,
-body::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-html::-webkit-scrollbar-thumb,
-body::-webkit-scrollbar-thumb {
-  background: #0e7490;
-  border-radius: 9999px;
-  border: 2px solid #f1f5f9;
-}
-
-html::-webkit-scrollbar-thumb:hover,
-body::-webkit-scrollbar-thumb:hover {
-  background: #0b192c;
-}
-
-/* Eliminate up and down arrow buttons that cause clicking errors */
-html::-webkit-scrollbar-button,
-body::-webkit-scrollbar-button,
-::-webkit-scrollbar-button {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-/* Firefox scrollbar only on root page */
-html, body {
-  scrollbar-width: thin;
-  scrollbar-color: #0e7490 #f1f5f9;
-}
-
 /* Specific Dark CTA Buttons Text Color Guarantee */
 #main-content a[class~="text-white"] {
   color: #ffffff;

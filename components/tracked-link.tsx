@@ -1,5 +1,6 @@
 "use client";
 
+import { sendAnalytics } from "@/lib/send-analytics";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 
 export function TrackedLink({
@@ -17,16 +18,7 @@ export function TrackedLink({
       utmCampaign: params.get("utm_campaign"),
     });
 
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon("/api/analytics", new Blob([payload], { type: "application/json" }));
-    } else {
-      void fetch("/api/analytics", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: payload,
-        keepalive: true,
-      });
-    }
+    sendAnalytics(payload);
   };
 
   return (

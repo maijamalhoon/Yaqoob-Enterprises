@@ -1,5 +1,6 @@
 "use client";
 
+import { sendAnalytics } from "@/lib/send-analytics";
 import { useState, type FormEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
@@ -10,6 +11,9 @@ interface StitchQuickRequestProps {
   settings: BusinessSettings;
   serviceOptions: string[];
 }
+
+const requestLimit = 1600;
+const requestHint = "Describe what you need so we can prepare a quote.";
 
 export function StitchQuickRequest({
   settings,
@@ -23,6 +27,8 @@ export function StitchQuickRequest({
   const [userName, setUserName] = useState("");
   const [userService, setUserService] = useState("");
   const [userRequirement, setUserRequirement] = useState("");
+  const [showError, setShowError] = useState(false);
+  const remaining = requestLimit - userRequirement.length;
   const selectedService = options.includes(userService)
     ? userService
     : defaultService;
@@ -41,19 +47,7 @@ export function StitchQuickRequest({
       pagePath: window.location.pathname,
     });
 
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(
-        "/api/analytics",
-        new Blob([payload], { type: "application/json" }),
-      );
-    } else {
-      void fetch("/api/analytics", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: payload,
-        keepalive: true,
-      });
-    }
+    sendAnalytics(payload);
 
     window.location.href = whatsappUrl(phone, message);
   }
@@ -68,6 +62,7 @@ export function StitchQuickRequest({
               id="userName"
               name="name"
               autoComplete="name"
+              enterKeyHint="next"
               maxLength={100}
               type="text"
               placeholder="Your name"
@@ -85,21 +80,32 @@ export function StitchQuickRequest({
             </div>
           </div>
           <div className="slip__field">
-            <label htmlFor="userRequirement">Request details</label>
+            <label htmlFor="userRequirement">Request details
+              {remaining <= 150 && <span className="slip__remaining">{remaining} characters left</span>}
+            </label>
             <textarea
               id="userRequirement"
               name="requirement"
-              maxLength={1600}
+              maxLength={requestLimit}
               required
+              aria-invalid={showError}
+              aria-describedby={showError ? "request-error" : undefined}
               rows={3}
               placeholder="What do you need, how many, and when?"
               value={userRequirement}
+              onInvalid={(event) => {
+                event.preventDefault();
+                setShowError(true);
+                event.currentTarget.focus();
+              }}
               onChange={(event) => {
                 const field = event.currentTarget;
-                field.setCustomValidity(field.value && !field.value.trim() ? "Describe what you need for your quote." : "");
+                field.setCustomValidity(field.value && !field.value.trim() ? requestHint : "");
+                if (field.validity.valid) setShowError(false);
                 setUserRequirement(field.value);
               }}
             />
+            {showError && <p role="alert" id="request-error">{requestHint}</p>}
           </div>
           <div className="slip__tear">
             <button id="whatsapp-form-submit-btn" className="btn btn--key btn--big" type="submit">

@@ -374,8 +374,90 @@
   overflow-wrap: anywhere;
 }
 .slip__service svg { color: var(--teal); }
-.slip__service select:focus-visible + span { outline: 3px solid var(--on); outline-offset: 3px; }
 .slip textarea { min-height: 5.5rem; }
+.slip__remaining {
+  display: inline-block;
+  margin-left: .65rem;
+  color: var(--soft);
+  font-size: .8rem;
+  font-weight: 480;
+  font-variant-numeric: tabular-nums;
+}
+.slip #request-error { margin-top: .4rem; color: #973c1a; font-size: .87rem; }
+.press :is(.slip input, .slip textarea, .slip__service > span, .finder input, .estimate__stepper) {
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.press :is(.slip input, .slip textarea, .finder input):focus,
+.slip__service select:focus + span, .estimate__stepper:focus-within {
+  border-color: var(--teal);
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 3px rgb(20 84 62 / 14%);
+}
+.press .slip textarea[aria-invalid="true"], .estimate__stepper:has([aria-invalid="true"]) {
+  border-color: #a34223;
+  box-shadow: 0 0 0 3px rgb(163 66 35 / 12%);
+}
+.finder button { border-radius: var(--edge); }
+.finder button:hover { background: var(--sage); }
+@media (hover: hover) {
+  .slip :is(input, textarea):not(:focus):hover, .slip__service select:not(:focus):hover + span,
+  .finder input:not(:focus):hover, .estimate__presets button:hover { border-color: #708d7b; }
+}
+/* Prefer the system picker on phones. Desktop browsers can style the native popover. */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    .slip__service select, .slip__service select::picker(select) { appearance: base-select; }
+    .slip__service select {
+      position: static;
+      opacity: 1;
+      height: auto;
+      align-items: center;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      line-height: 1.55;
+    }
+    .slip__service > span { display: none; }
+    .slip__service select::picker-icon {
+      content: "";
+      flex: none;
+      width: .55rem;
+      height: .55rem;
+      margin-inline: .3rem;
+      border: solid var(--teal);
+      border-width: 0 2px 2px 0;
+      transform: translateY(-25%) rotate(45deg);
+      transition: transform 160ms;
+    }
+    .slip__service select:open::picker-icon { transform: translateY(25%) rotate(225deg); }
+    .slip__service select:is(:hover, :focus, :open) { border-color: var(--teal); }
+    .press .slip__service select:focus {
+      outline: 2px solid transparent;
+      box-shadow: 0 0 0 3px rgb(20 84 62 / 14%);
+    }
+    .slip__service select::picker(select) {
+      margin-block: .32rem;
+      max-height: min(19rem, 44dvh);
+      padding: .3rem;
+      border: 1px solid var(--line);
+      border-radius: .55rem;
+      background: var(--paper);
+      color: var(--key);
+      box-shadow: var(--lift);
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #668575 transparent;
+    }
+    .slip__service option { padding: .68rem .75rem; border-radius: .32rem; font-size: .94rem; line-height: 1.4; }
+    .slip__service option:is(:hover, :focus-visible) { background: #f4f5ee; }
+    .slip__service option:checked { background: var(--sage); color: var(--teal); font-weight: 600; }
+  }
+}
+.press :is(.slip input, .slip textarea, .slip__service select, .finder input):focus-visible,
+.press .slip__service select:focus-visible + span {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+}
+.press .slip textarea[aria-invalid="true"]:focus-visible { outline-color: #a34223; }
 @media (max-width: 767px) {
   .press:has(:is(input:not([type="radio"]), textarea, select):focus) .press-bar { display: none; }
   .print-intro__pickup a { min-height: 2.75rem; }
@@ -386,6 +468,19 @@
 @media (prefers-reduced-motion: no-preference) {
   .press-drawer > .wrap { animation: print-settle 160ms ease-out; }
   .estimate output span { animation: print-settle 180ms ease-out; }
+  .press details[open] > p, .slip #request-error { animation: print-settle 160ms ease-out; }
+  .press :is(.btn, .estimate__presets button, .estimates__list > div, .press-bar a) {
+    transition: background-color 160ms, border-color 160ms, color 160ms, transform 130ms;
+  }
+  .press :is(.btn, .estimate__presets button, .press-bar a):active { transform: scale(.98); }
+  @supports (animation-timeline: view()) {
+    #home-page :is(.service-prints li, .counter__symbol, .visit__row > svg, .estimate__head) {
+      animation: shop-entry linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    @keyframes shop-entry { from { opacity: .72; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  }
   .service-prints__caption > svg { transition: transform 180ms ease-out; }
   @media (hover: hover) {
     .service-prints a:hover .service-prints__caption > svg { transform: translate(2px, -2px); }
