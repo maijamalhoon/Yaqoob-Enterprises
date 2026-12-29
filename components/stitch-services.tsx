@@ -32,7 +32,7 @@ export function StitchServices() {
             const item = featuredRates.find((entry) => entry.label === rate);
             return (
               <li key={id} id={`service-card-${id}`}>
-                <Link href={`/${id}`}>
+                <Link prefetch={false} href={`/${id}`}>
                   <div className="service-prints__picture" data-figure={id}>
                     <SheetFigure id={id} sizes="(max-width: 359px) 94vw, (max-width: 850px) 46vw, (max-width: 1440px) 23vw, 300px" />
                   </div>
@@ -75,7 +75,7 @@ export function CounterServices({ categories }: { categories: ServiceCategory[] 
           <h2>Other services</h2>
           <nav aria-label="Other services">
             {others.map(({ id, slug, title, icon_key }) => (
-              <Link key={id} href={`/services/${slug}`}><ServiceIcon iconKey={icon_key} size={19} /><span>{title}</span><ArrowUpRight size={16} aria-hidden="true" /></Link>
+              <Link key={id} prefetch={false} href={`/services/${slug}`}><ServiceIcon iconKey={icon_key} size={19} /><span>{title}</span><ArrowUpRight size={16} aria-hidden="true" /></Link>
             ))}
           </nav>
         </div>}

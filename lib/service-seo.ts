@@ -3,6 +3,10 @@ import { SITE_URL } from "@/lib/env";
 import { businessLocationLabel } from "@/lib/business-display";
 import type { BusinessSettings, Service, ServiceCategory } from "@/lib/types";
 
+export function shopPageTitle(settings: BusinessSettings) {
+  return `Print Shop in ${businessLocationLabel(settings.address)} | ${settings.business_name}`;
+}
+
 export type LandingService = {
   slug: string;
   title: string;
@@ -14,7 +18,12 @@ export function landingMetadata({ slug, title, description }: LandingService): M
   const shared = {
     title: `${title} | Yaqoob Enterprises`,
     description,
-    images: ["/opengraph-image"],
+    images: [{
+      url: "/opengraph-image",
+      width: 1200,
+      height: 630,
+      alt: "Yaqoob Enterprises print shop in Akhtar Colony, Karachi",
+    }],
   };
   return {
     title,

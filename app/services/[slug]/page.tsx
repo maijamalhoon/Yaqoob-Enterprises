@@ -69,11 +69,15 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
   const itemListData = {
     "@context": "https://schema.org",
     "@type": "ItemList",
+    "@id": `${SITE_URL}/services/${category.slug}#list`,
+    url: `${SITE_URL}/services/${category.slug}`,
+    numberOfItems: category.services?.length ?? 0,
     name: `${category.title} in ${seo.location}`,
     description: seo.description,
     itemListElement: (category.services || []).map((service, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
+      item: { "@id": `${SITE_URL}/services/${category.slug}/${service.slug}#service` },
       name: service.title,
       description: service.short_description,
       url: `${SITE_URL}/services/${category.slug}/${service.slug}`,

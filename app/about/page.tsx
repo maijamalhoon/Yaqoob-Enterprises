@@ -1,5 +1,5 @@
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
-import type { Metadata } from "next";
+import { landingMetadata } from "@/lib/service-seo";
 import Link from "next/link";
 import { ArrowRight, Navigation } from "lucide-react";
 import styles from "../shop-info.module.css";
@@ -14,27 +14,11 @@ import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
 
-export const metadata: Metadata = {
+export const metadata = landingMetadata({
+  slug: "about",
   title: "About Our Shop in Akhtar Colony",
-  description:
-    "About Yaqoob Enterprises, a printing, photocopy and document services shop in Akhtar Colony, Karachi.",
-  alternates: {
-    canonical: `${SITE_URL}/about`,
-  },
-  openGraph: {
-    title: "About Yaqoob Enterprises | Akhtar Colony, Karachi",
-    description:
-      "Printing, photocopying and document services at Yaqoob Enterprises in Akhtar Colony, Karachi.",
-    url: `${SITE_URL}/about`,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "About Yaqoob Enterprises | Akhtar Colony, Karachi",
-    description:
-      "Printing, photocopying and document services at Yaqoob Enterprises in Akhtar Colony, Karachi.",
-  },
-};
+  description: "Meet Yaqoob Enterprises, a local print shop in Akhtar Colony, Karachi. Explore document services, directions and opening hours.",
+});
 
 export default async function AboutPage() {
   const { settings, hours } = await getContactSiteData();

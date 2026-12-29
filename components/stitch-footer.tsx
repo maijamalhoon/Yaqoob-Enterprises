@@ -28,9 +28,9 @@ export function StitchFooter({ settings, hours }: StitchFooterProps) {
           <h2>Explore</h2>
           <Link href="/services">All services</Link>
           <Link href="/rates">Rate list</Link>
-          <Link href="/about">About</Link>
+          <Link href="/about" prefetch={false}>About</Link>
           <Link href="/contact">Contact</Link>
-          <Link href="/privacy">Privacy</Link>
+          <Link href="/privacy" prefetch={false}>Privacy</Link>
         </nav>
         <div className="press-footer__reach">
           <h2>Get in touch</h2>
@@ -41,7 +41,7 @@ export function StitchFooter({ settings, hours }: StitchFooterProps) {
       </div>
       <div className="wrap press-footer__end">
         <span>© {new Date().getFullYear()} {settings.business_name}</span>
-        <Link href="#page-top">Back to top <ArrowUp size={15} aria-hidden="true" /></Link>
+        <a href="#page-top">Back to top <ArrowUp size={15} aria-hidden="true" /></a>
       </div>
     </footer>
   );

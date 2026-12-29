@@ -466,7 +466,24 @@
   .estimate__presets span { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Small, one-time accents. No scroll listeners or hidden content. */
+  .print-cover .ink-strip {
+    transform-origin: left;
+    animation: ink-reveal 480ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .print-intro__actions, .page-head__actions, .guide-sheet__paper {
+    animation: print-settle 320ms cubic-bezier(.22, 1, .36, 1);
+  }
   .press-drawer > .wrap { animation: print-settle 160ms ease-out; }
+  .press :is(.link, .print-intro__actions a, .service-detail-link, .press-drawer a, .counter nav a) > svg:last-child {
+    transition: transform 190ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .press :is(.link, .service-detail-link, .press-drawer a):hover > svg:last-child { transform: translateX(3px); }
+    .press .counter nav a:hover > svg:last-child { transform: translate(2px, -2px); }
+    .print-intro__actions a[href="#rates-preview"]:hover svg { transform: translateY(3px); }
+  }
+  @keyframes ink-reveal { from { transform: scaleX(.18); } to { transform: scaleX(1); } }
   .estimate output span { animation: print-settle 180ms ease-out; }
   .press details[open] > p, .slip #request-error { animation: print-settle 160ms ease-out; }
   .press :is(.btn, .estimate__presets button, .estimates__list > div, .press-bar a) {
@@ -483,9 +500,7 @@
       @keyframes shop-entry { from { opacity: .72; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     }
     .service-prints__caption > svg { transition: transform 180ms ease-out; }
-    @media (hover: hover) {
-      .service-prints a:hover .service-prints__caption > svg { transform: translate(2px, -2px); }
-    }
+    .service-prints a:hover .service-prints__caption > svg { transform: translate(2px, -2px); }
   }
   @keyframes print-settle { from { transform: translateY(.22rem); } to { transform: translateY(0); } }
 }

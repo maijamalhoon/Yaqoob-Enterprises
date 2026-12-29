@@ -305,7 +305,7 @@ try {
     "/photo-printing", "/services/printing-photos/passport-size-photos",
     "/services/retail", "/services/retail/stationery-mobile-accessories",
     "/printing", "/office-printing", "/color-printing", "/rates",
-    "/contact", "/nadra-esahulat",
+    "/contact", "/about", "/services", "/nadra-esahulat",
     "/services/printing-photos/colour-black-white-printing",
   ];
   const seoTitles = new Map();
@@ -317,6 +317,10 @@ try {
     const description = (html.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/)?.[1] || "").replaceAll("&amp;", "&");
     assert(title.length > 0 && title.length <= 60, `${path}: title length ${title.length} must stay <= 60.`);
     assert(description.length > 0 && description.length <= 160, `${path}: meta description length ${description.length} must stay <= 160.`);
+    if (path !== "/nadra-esahulat") {
+      assert(html.includes('property="og:image"') && html.includes('name="twitter:image"'),
+        `${path}: missing social preview image metadata.`);
+    }
     seoTitles.set(path, title);
   }
   assert(seoTitles.get("/photo-printing") !== seoTitles.get("/services/printing-photos/passport-size-photos"), "Passport photo landing and service detail titles must differ.");

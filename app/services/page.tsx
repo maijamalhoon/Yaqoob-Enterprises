@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { landingMetadata } from "@/lib/service-seo";
 import { StitchFooter } from "@/components/stitch-footer";
 import { StitchHeader } from "@/components/stitch-header";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
@@ -9,26 +9,10 @@ import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 const title = "Services in Akhtar Colony, Karachi";
-const description = "Browse printing, passport photos, CV typing, document preparation and ticket services at Yaqoob Enterprises in Akhtar Colony. Check requirements and get a quote.";
+const description = "Find printing, passport photos, CV typing, document preparation and tickets in Akhtar Colony, Karachi. Check what to bring and request a quote.";
 const url = `${SITE_URL}/services`;
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: url },
-  openGraph: {
-    title: `${title} | Yaqoob Enterprises`,
-    description,
-    url,
-    locale: "en_PK",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${title} | Yaqoob Enterprises`,
-    description,
-  },
-};
+export const metadata = landingMetadata({ slug: "services", title, description });
 
 export default async function ServicesPage() {
   const { settings, hours, categories, isFallback } = await getSiteData();
@@ -46,9 +30,25 @@ export default async function ServicesPage() {
     })),
   })).filter((category) => category.items.length > 0);
   const items = directory.flatMap((category) => category.items);
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Services", item: url },
+    ],
+  };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
+    "@id": `${url}#directory`,
+    mainEntityOfPage: {
+      "@type": "CollectionPage",
+      "@id": url,
+      name: title,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#business` },
+    },
     name: title,
     description,
     url,
@@ -59,11 +59,13 @@ export default async function ServicesPage() {
       name: item.title,
       description: item.summary,
       url: `${SITE_URL}${item.href}`,
+      item: { "@id": `${SITE_URL}${item.href}#service` },
     })),
   };
 
   return (
     <div className="press">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }} />
       {!isFallback && items.length > 0 && <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}

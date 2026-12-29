@@ -57,3 +57,12 @@
   .item { gap: .65rem; }
   .item > svg:first-child { padding: .47rem; width: 1.25rem; height: 1.25rem; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .item svg:last-child, .categories a svg { transition: transform 180ms ease-out; }
+  .item svg:first-child { transition: background-color 180ms, border-color 180ms; }
+  @media (hover: hover) {
+    .item:hover svg:last-child, .categories a:hover svg { transform: translateX(3px); }
+    .item:hover svg:first-child { background-color: #e0ebd9; border-color: #b8cdb7; }
+  }
+}

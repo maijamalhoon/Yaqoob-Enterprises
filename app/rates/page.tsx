@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { landingMetadata } from "@/lib/service-seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BackLink } from "@/components/press/page-head";
@@ -54,22 +54,11 @@ const priceCatalog = {
   })),
 };
 
-export const metadata: Metadata = {
+export const metadata = landingMetadata({
+  slug: "rates",
   title: "Printing & Photocopy Rates 2026 Karachi",
-  description: "View 2026 prices for photocopy, printing, photos, lamination, binding and scanning at Yaqoob Enterprises, Akhtar Colony.",
-  alternates: { canonical: SITE_URL + "/rates" },
-  openGraph: {
-    title: "2026 Rate List | Yaqoob Enterprises",
-    description: "Printing, photocopy, colour prints, photos, binding and scanning prices in Karachi.",
-    url: SITE_URL + "/rates",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "2026 Printing & Photocopy Rates | Yaqoob Enterprises",
-    description: "Published rates for printing, photocopying, photos, lamination, binding and scanning in Akhtar Colony, Karachi.",
-  },
-};
+  description: "Check A4 print and photocopy prices, passport photo sets, scanning, lamination and binding rates at Yaqoob Enterprises in Akhtar Colony, Karachi.",
+});
 
 export default async function RatesPage() {
   const { settings, hours } = await getContactSiteData();

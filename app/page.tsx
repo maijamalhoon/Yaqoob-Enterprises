@@ -1,3 +1,4 @@
+import { shopPageTitle } from "@/lib/service-seo";
 import type { Metadata } from "next";
 import { HomeSectionScroll } from "@/components/press/home-section-scroll";
 import { LocalBusinessSchema } from "@/components/local-business-schema";
@@ -16,8 +17,8 @@ import { SITE_URL, SUPABASE_URL } from "@/lib/env";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSiteData();
-  const title = `Printing in Akhtar Colony, Karachi | Yaqoob Enterprises`;
-  const description = `Check A4 printing, photocopy and passport photo prices at Yaqoob Enterprises in Akhtar Colony, Karachi. Send files on WhatsApp for pickup or local delivery.`;
+  const title = shopPageTitle(settings);
+  const description = `Get A4 printing, photocopies and passport photos in Akhtar Colony, Karachi. Check prices and send files on WhatsApp for pickup or local delivery.`;
 
   return {
     title: {
