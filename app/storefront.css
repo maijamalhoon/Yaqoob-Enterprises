@@ -473,17 +473,19 @@
     transition: background-color 160ms, border-color 160ms, color 160ms, transform 130ms;
   }
   .press :is(.btn, .estimate__presets button, .press-bar a):active { transform: scale(.98); }
-  @supports (animation-timeline: view()) {
-    #home-page :is(.service-prints li, .counter__symbol, .visit__row > svg, .estimate__head) {
-      animation: shop-entry linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
+  @media (hover: hover) and (pointer: fine) {
+    @supports (animation-timeline: view()) {
+      #home-page :is(.service-prints li, .counter__symbol, .visit__row > svg, .estimate__head) {
+        animation: shop-entry linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+      @keyframes shop-entry { from { opacity: .72; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     }
-    @keyframes shop-entry { from { opacity: .72; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  }
-  .service-prints__caption > svg { transition: transform 180ms ease-out; }
-  @media (hover: hover) {
-    .service-prints a:hover .service-prints__caption > svg { transform: translate(2px, -2px); }
+    .service-prints__caption > svg { transition: transform 180ms ease-out; }
+    @media (hover: hover) {
+      .service-prints a:hover .service-prints__caption > svg { transform: translate(2px, -2px); }
+    }
   }
   @keyframes print-settle { from { transform: translateY(.22rem); } to { transform: translateY(0); } }
 }
@@ -525,12 +527,10 @@
   .estimates__list > div { min-height: 3.8rem; }
 }
 
-/* The document remains the scroll container so tall sections, links and the
-   mobile keyboard keep native scrolling and focus behaviour. */
+/* Keep touch layouts stable while browser toolbars expand and collapse. */
 @media screen and (prefers-reduced-motion: no-preference) {
   html:has(#home-page) {
-    --home-view: calc(100dvh - var(--shop-header-height) - var(--shop-bottom-inset) - 1px);
-    scroll-snap-type: y mandatory;
+    --home-view: calc(100svh - var(--shop-header-height) - var(--shop-bottom-inset) - 1px);
     scroll-padding-block: calc(var(--shop-header-height) + 1px) var(--shop-bottom-inset);
   }
   #home-page > main > section {
@@ -538,16 +538,21 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
     min-block-size: var(--home-view);
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
   #home-page #hero-section {
     min-block-size: calc(var(--home-view) - 2rem);
     scroll-margin-block-start: 2rem;
   }
-  #home-page > footer {
-    scroll-snap-align: end;
-    scroll-margin-bottom: calc(-1 * var(--shop-bottom-inset));
+  @media (hover: hover) and (pointer: fine) {
+    html:has(#home-page) { scroll-snap-type: y mandatory; }
+    #home-page > main > section {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    #home-page > footer {
+      scroll-snap-align: end;
+      scroll-margin-bottom: calc(-1 * var(--shop-bottom-inset));
+    }
   }
   @media (max-width: 520px) {
     #home-page .print-intro__grid { padding-block: 1.5rem 1.1rem; gap: 1.25rem; }

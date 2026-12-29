@@ -2,18 +2,14 @@
 
 import { useEffect } from "react";
 
-// Native snapping covers keyboard navigation and the scrollbar.
-// Short swipes and individual wheel notches can otherwise snap back to the start.
+// Touch devices use native scrolling, including momentum and direction changes.
 export function HomeSectionScroll() {
   useEffect(() => {
     const home = document.getElementById("home-page");
     if (!home) return;
 
     const panels = Array.from(home.querySelectorAll<HTMLElement>(":scope > main > section"));
-    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
-    const swipeThreshold = 55;
-    let touch: { x: number; y: number; scroll: number } | null = null;
-    let touchTarget: number | undefined;
+    const motion = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     let wheelUntil = 0;
     let wheelDirection = 0;
     let lastWheel = 0;
@@ -40,7 +36,7 @@ export function HomeSectionScroll() {
       }
       stops.push(root.scrollHeight - root.clientHeight);
 
-      // Allow for fractional CSS pixels and the collapsing phone toolbar.
+      // Allow for fractional CSS pixels.
       const next = down
         ? stops.find((offset) => offset > start + 3)
         : stops.reverse().find((offset) => offset < start - 3);
@@ -74,7 +70,7 @@ export function HomeSectionScroll() {
       if (pixels) {
         const delta = Math.abs(event.deltaY);
         wheelIntent = continuing ? wheelIntent + delta : delta;
-        const threshold = wheelUntil > 0 && delta < 8 ? swipeThreshold : 12;
+        const threshold = wheelUntil > 0 && delta < 8 ? 55 : 12;
         if (wheelIntent < threshold) {
           event.preventDefault();
           return;
@@ -88,51 +84,19 @@ export function HomeSectionScroll() {
       window.scrollTo({ top, behavior: "smooth" });
     }
 
-    function onTouchStart(event: TouchEvent) {
-      touch = null;
-      // A second swipe can start while the browser is still settling on the last stop.
-      const scroll = touchTarget !== undefined && Math.abs(window.scrollY - touchTarget) < swipeThreshold
-        ? touchTarget
-        : window.scrollY;
-      touchTarget = undefined;
-      if (event.touches.length !== 1 || isControl(event.target)) return;
-      const point = event.touches[0];
-      touch = { x: point.clientX, y: point.clientY, scroll };
-    }
-
-    function onTouchEnd(event: TouchEvent) {
-      const start = touch;
-      touch = null;
-      if (!start || event.touches.length || (window.visualViewport?.scale ?? 1) !== 1) return;
-      const point = event.changedTouches[0];
-      const distance = start.y - point.clientY;
-      if (Math.abs(distance) < swipeThreshold || Math.abs(distance) < Math.abs(point.clientX - start.x)) return;
-      touchTarget = destination(start.scroll, distance > 0);
-      if (touchTarget !== undefined) window.scrollTo({ top: touchTarget, behavior: "smooth" });
-    }
-
-    const detach = () => {
-      home.removeEventListener("wheel", onWheel);
-      home.removeEventListener("touchstart", onTouchStart);
-      home.removeEventListener("touchend", onTouchEnd);
-    };
     const updateMotion = () => {
-      if (!motion.matches) {
-        detach();
-        touch = null;
-        touchTarget = undefined;
+      if (motion.matches) {
+        home.addEventListener("wheel", onWheel, { passive: false });
+      } else {
+        home.removeEventListener("wheel", onWheel);
         wheelUntil = 0;
-        return;
       }
-      home.addEventListener("wheel", onWheel, { passive: false });
-      home.addEventListener("touchstart", onTouchStart, { passive: true });
-      home.addEventListener("touchend", onTouchEnd, { passive: true });
     };
     updateMotion();
     motion.addEventListener("change", updateMotion);
     return () => {
       motion.removeEventListener("change", updateMotion);
-      detach();
+      home.removeEventListener("wheel", onWheel);
     };
   }, []);
 
