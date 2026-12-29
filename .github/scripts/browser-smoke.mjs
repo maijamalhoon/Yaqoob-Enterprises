@@ -371,6 +371,8 @@ try {
     await assertHomepage(viewportPage, viewport.label, viewport);
     if (viewport.width <= 430) {
       await openHealthy(viewportPage, "/");
+      const snap = await viewportPage.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType);
+      assert(snap === "none", `${viewport.label}: phone scrolling must not snap to sections.`);
       await viewportPage.locator("#quick-request").scrollIntoViewIfNeeded();
       await assertNoHorizontalOverflow(viewportPage, `${viewport.label} quick request`);
       const mobileFormFontSizes = await viewportPage
