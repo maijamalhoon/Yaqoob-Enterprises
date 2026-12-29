@@ -15,6 +15,8 @@ const editorialFont = localFont({
   src: "../app/fonts/print-shop.woff",
   weight: "400",
   style: "italic",
+  // Next shares the CSS chunk with inner pages. Fetch only where the face is used.
+  preload: false,
   display: "swap",
   variable: "--font-editorial",
 });
