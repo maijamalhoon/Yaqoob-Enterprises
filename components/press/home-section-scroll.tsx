@@ -10,7 +10,9 @@ export function HomeSectionScroll() {
     if (!home) return;
 
     const panels = Array.from(home.querySelectorAll<HTMLElement>(":scope > main > section"));
+    const swipeThreshold = 55;
     let touch: { x: number; y: number; scroll: number } | null = null;
+    let touchTarget: number | undefined;
     let wheelUntil = 0;
 
     function destination(start: number, down: boolean) {
@@ -63,9 +65,14 @@ export function HomeSectionScroll() {
 
     function onTouchStart(event: TouchEvent) {
       touch = null;
+      // A second swipe can start while the browser is still settling on the last stop.
+      const scroll = touchTarget !== undefined && Math.abs(window.scrollY - touchTarget) < swipeThreshold
+        ? touchTarget
+        : window.scrollY;
+      touchTarget = undefined;
       if (event.touches.length !== 1 || isControl(event.target)) return;
       const point = event.touches[0];
-      touch = { x: point.clientX, y: point.clientY, scroll: window.scrollY };
+      touch = { x: point.clientX, y: point.clientY, scroll };
     }
 
     function onTouchEnd(event: TouchEvent) {
@@ -74,9 +81,9 @@ export function HomeSectionScroll() {
       if (!start || event.touches.length || (window.visualViewport?.scale ?? 1) !== 1) return;
       const point = event.changedTouches[0];
       const distance = start.y - point.clientY;
-      if (Math.abs(distance) < 55 || Math.abs(distance) < Math.abs(point.clientX - start.x)) return;
-      const top = destination(start.scroll, distance > 0);
-      if (top !== undefined) window.scrollTo({ top, behavior: "smooth" });
+      if (Math.abs(distance) < swipeThreshold || Math.abs(distance) < Math.abs(point.clientX - start.x)) return;
+      touchTarget = destination(start.scroll, distance > 0);
+      if (touchTarget !== undefined) window.scrollTo({ top: touchTarget, behavior: "smooth" });
     }
 
     home.addEventListener("wheel", onWheel, { passive: false });
