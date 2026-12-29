@@ -18,7 +18,7 @@ export function StitchFooter({ settings, hours }: StitchFooterProps) {
         <div className="press-footer__brand">
           <Link className="footer-wordmark" href="/">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-icon-white.svg" width={234} height={145} alt="" loading="lazy" />
+            <img src="/brand/logo-icon-white.svg" width={1065} height={657} alt="" loading="lazy" />
             <strong>{settings.business_name}</strong>
           </Link>
           <p>{settings.address || "Akhtar Colony, Karachi"}</p>

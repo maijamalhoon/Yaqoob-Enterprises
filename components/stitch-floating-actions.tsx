@@ -19,7 +19,7 @@ export function StitchFloatingActions({ settings, whatsappMessage }: StitchFloat
   return (
     <nav className="press-bar" aria-label="Quick contact actions">
       <TrackedLink className="press-bar__side" href={`tel:${phone}`} eventName="call_click">
-        <Phone size={16} aria-hidden="true" />
+        <Phone size={18} aria-hidden="true" />
         <span>Call</span>
       </TrackedLink>
       <TrackedLink
@@ -29,7 +29,7 @@ export function StitchFloatingActions({ settings, whatsappMessage }: StitchFloat
         rel="noopener noreferrer"
         eventName="whatsapp_click"
       >
-        <BrandIcon name="whatsapp" size={16} badge={false} />
+        <BrandIcon name="whatsapp" size={18} badge={false} />
         <span>WhatsApp</span>
       </TrackedLink>
       <TrackedLink
@@ -39,7 +39,7 @@ export function StitchFloatingActions({ settings, whatsappMessage }: StitchFloat
         rel="noopener noreferrer"
         eventName="directions_click"
       >
-        <Navigation size={16} aria-hidden="true" />
+        <Navigation size={18} aria-hidden="true" />
         <span>Directions</span>
       </TrackedLink>
     </nav>

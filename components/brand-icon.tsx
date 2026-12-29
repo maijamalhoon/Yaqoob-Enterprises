@@ -24,7 +24,7 @@ export function BrandIcon({
         width={size}
         height={size}
         viewBox="0 0 24 24"
-        className={badge ? styles.innerIconWhatsapp : styles.iconWhatsapp}
+        className={badge ? styles.innerIconWhatsapp : [styles.iconWhatsapp, className].filter(Boolean).join(" ")}
         fill="currentColor"
         aria-hidden={ariaHidden}
       >
@@ -33,7 +33,7 @@ export function BrandIcon({
     );
 
     if (!badge) {
-      return <span className={className}>{icon}</span>;
+      return icon;
     }
     return (
       <span

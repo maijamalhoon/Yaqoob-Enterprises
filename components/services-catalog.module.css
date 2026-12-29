@@ -19,9 +19,9 @@
   padding: .65rem;
   border: 1px solid #d1ddcd;
   border-radius: var(--edge);
-  background: #eff3e9;
+  background: var(--sage);
 }
-.item svg, .categories svg { color: var(--teal); stroke-width: 1.6; }
+.item svg, .categories svg { color: var(--teal); stroke-width: var(--icon-stroke); }
 .item svg:last-child { align-self: center; }
 .catalog .item h3 { font-size: clamp(1.02rem, 1.6vw, 1.2rem); line-height: 1.35; }
 .catalog .item p { margin-top: .25rem; max-width: 62ch; color: var(--soft); font-size: .93rem; }
@@ -55,5 +55,5 @@
 }
 @media (max-width: 479px) {
   .item { gap: .65rem; }
-  .item > svg:first-child { padding: .47rem; width: 1.1rem; height: 1.1rem; }
+  .item > svg:first-child { padding: .47rem; width: 1.25rem; height: 1.25rem; }
 }

@@ -31,6 +31,7 @@ html:has(.press) {
   --panel-padding: clamp(1.3rem, 2.8vw, 2.6rem);
   --control-height: 2.8rem;
   --action-height: 3.05rem;
+  --icon-stroke: 1.8;
   --text-small: .875rem;
   --text-action: .9375rem;
   --text-section: clamp(1.9rem, 3vw, 2.85rem);
@@ -54,6 +55,8 @@ html:has(.press) {
 .press :is(ul, ol, dl, dd, fieldset, figure) { margin: 0; padding: 0; border: 0; list-style: none; }
 .press a { color: inherit; }
 .press svg { flex: 0 0 auto; }
+.press :where(.btn, .link, .press-bar, #mobileMenuBtn) > svg { display: block; }
+.press :where(.btn, .link, .press-bar, #mobileMenuBtn) .lucide { stroke-width: var(--icon-stroke); }
 .press .nowrap { white-space: nowrap; }
 .press :is(.how nav, .page-head__copy nav) a { text-decoration: underline; text-underline-offset: .25em; }
 .press :is(input, textarea, button):focus { box-shadow: none; }
@@ -354,7 +357,10 @@ html:has(.press) {
 .press-bar__main { border-radius: var(--edge); background: var(--teal); color: #fff !important; }
 @media (max-width: 767px) { .press .press-footer { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); } }
 @media (min-width: 768px) { .press-bar { display: none; } }
-@media (max-width: 340px) { .press-bar a:not(.press-bar__main) svg { display: none; } }
+@media (max-width: 359px) {
+  .press-bar { grid-template-columns: 1fr 1.15fr 1fr; }
+  .press-bar a { flex-direction: column; gap: .16rem; padding: .25rem; font-size: .75rem; line-height: 1.15; }
+}
 
 /* Interior page headings, print samples and directory search */
 .page-head { overflow: hidden; border-bottom: 1px solid var(--line); padding-block: clamp(2.5rem, 4.6vw, 4.4rem); }

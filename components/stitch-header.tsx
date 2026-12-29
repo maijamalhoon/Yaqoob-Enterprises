@@ -79,7 +79,7 @@ export function StitchHeader({ settings, hours }: StitchHeaderProps) {
         <div className="wrap press-header__row">
           <Link id="brand-logo-link" className="press-brand" href="/" onClick={() => setOpen(false)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-icon.svg" width={1076} height={668} alt="" />
+            <img src="/brand/logo-icon.svg" width={1065} height={657} alt="" />
             <span><b>{brandLead}</b> <span>{brandRest.join(" ")}</span></span>
           </Link>
 
