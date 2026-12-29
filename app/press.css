@@ -3,7 +3,6 @@ html:has(.press) {
   --shop-header-height: 4.65rem;
   --shop-bottom-inset: 0px;
   scroll-padding-block: calc(var(--shop-header-height) + .75rem) calc(var(--shop-bottom-inset) + .75rem);
-  scrollbar-color: #72927d #f5f3eb;
 }
 @media (max-width: 767px) { html:has(.press) { --shop-bottom-inset: calc(3.75rem + env(safe-area-inset-bottom)); } }
 @media (max-width: 639px) { html:has(.press) { --shop-header-height: 3.85rem; } }

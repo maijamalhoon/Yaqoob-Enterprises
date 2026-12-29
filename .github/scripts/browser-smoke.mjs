@@ -232,8 +232,12 @@ try {
   assert(!(await requestForm.evaluate((form) => form.checkValidity())), "Empty request form should fail required-field validation.");
   await page.locator("#whatsapp-form-submit-btn").click();
   assert(whatsappRequests.length === 0, "Invalid request form must not open WhatsApp.");
+  await page.locator("#userRequirement").fill("   ");
+  assert(!(await requestForm.evaluate((form) => form.checkValidity())), "Whitespace must not count as a request.");
+  await page.locator("#request-error").waitFor({ state: "visible" });
   await page.locator("#userName").fill("Codex QA Test");
   await page.locator("#userRequirement").fill("Automated QA request test.");
+  await page.locator("#request-error").waitFor({ state: "hidden" });
   assert(await requestForm.evaluate((form) => form.checkValidity()), "Complete request form should pass required-field validation.");
   const whatsappRequestPromise = page.waitForRequest((request) => request.url().startsWith("https://wa.me/"), { timeout: 5_000 });
   const analyticsRequestPromise = page.waitForRequest((request) => request.url().endsWith("/api/analytics") && (request.postData() || "").includes("whatsapp_click"), { timeout: 5_000 });

@@ -24,37 +24,42 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: #0e7490 #f1f5f9;
 }
 
-/* Custom Scrollbar */
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+/* Use the platform's overlay scrollbar on touchscreens. */
+html, body, .press :is(.press-drawer, textarea) {
+  scrollbar-width: thin;
+  scrollbar-color: #668575 transparent;
 }
-html::-webkit-scrollbar-track,
-body::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-html::-webkit-scrollbar-thumb,
-body::-webkit-scrollbar-thumb {
-  background: #0e7490;
-  border-radius: 9999px;
-  border: 2px solid #f1f5f9;
-}
-html::-webkit-scrollbar-thumb:hover,
-body::-webkit-scrollbar-thumb:hover {
-  background: #0b192c;
-}
-html::-webkit-scrollbar-button,
-body::-webkit-scrollbar-button,
-::-webkit-scrollbar-button {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    /* Non-auto standard properties override WebKit thumb styling. */
+    html, body, .press :is(.press-drawer, textarea) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    :is(html, body, .press-drawer, .press textarea)::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+      background: transparent;
+    }
+    :is(html, body, .press-drawer, .press textarea)::-webkit-scrollbar-track,
+    :is(html, body, .press-drawer, .press textarea)::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    :is(html, body, .press-drawer, .press textarea)::-webkit-scrollbar-thumb {
+      background: #668575;
+      background-clip: padding-box;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      min-height: 2.75rem;
+    }
+    :is(html, body, .press-drawer, .press textarea)::-webkit-scrollbar-thumb:hover {
+      background-color: #315e49;
+      border-width: 1px;
+    }
+    :is(html, body, .press-drawer, .press textarea)::-webkit-scrollbar-button { display: none; }
+  }
 }
 
 body {
