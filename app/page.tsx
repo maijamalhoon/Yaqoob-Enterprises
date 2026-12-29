@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HomeSectionScroll } from "@/components/press/home-section-scroll";
 import { LocalBusinessSchema } from "@/components/local-business-schema";
 import { PublicDataNotice } from "@/components/public-data-notice";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
@@ -52,6 +53,7 @@ export default async function HomePage() {
 
   return (
     <div id="home-page" className="press">
+      <HomeSectionScroll />
       <LocalBusinessSchema
         settings={settings}
         hours={hours}

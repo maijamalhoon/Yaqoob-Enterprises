@@ -12,6 +12,7 @@ import type { LandingService } from "@/lib/service-seo";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { BrandIcon } from "./brand-icon";
 import { FaqList } from "./press/faq-list";
+import { GuideTrail } from "./press/service-guide";
 import { PageHead, type Ink } from "./press/page-head";
 import type { FigureId } from "./press/sheet-figures";
 import { ShopStatus } from "./shop-status";
@@ -41,15 +42,6 @@ export async function ServiceLanding({
   const pageUrl = `${SITE_URL}/${service.slug}`;
   const rates = rateGroups.find((group) => group.items.some((item) => item.label === rateLabel));
   const rate = rates?.items.find((item) => item.label === rateLabel);
-  const breadcrumbs = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Services", item: `${SITE_URL}/services` },
-      { "@type": "ListItem", position: 3, name: heading, item: pageUrl },
-    ],
-  };
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -88,12 +80,12 @@ export async function ServiceLanding({
 
   return (
     <div className="press">
-      {[breadcrumbs, serviceSchema, faqSchema].map((data) => (
+      {[serviceSchema, faqSchema].map((data) => (
         <script key={data["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />
       ))}
       <StitchHeader settings={settings} hours={hours} />
-      <main id="main-content">
-        <PageHead title={heading} ink={ink} figure={service.slug} back={{ href: "/services", label: "All services" }}>
+      <main id="main-content" className="service-guide service-guide--print">
+        <PageHead title={heading} ink={ink} figure={service.slug} trail={<GuideTrail title={heading} path={`/${service.slug}`} />}>
           <p>{service.description}</p>
           {rates && rate && (
             <p>

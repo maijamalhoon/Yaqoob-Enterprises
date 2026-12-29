@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Navigation, Phone } from "lucide-react";
+import { Navigation, Phone, Info } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { notFound } from "next/navigation";
-import { FaqList } from "@/components/press/faq-list";
+import { FaqItems } from "@/components/press/faq-list";
 import { serviceStatusLabel } from "@/app/services/status-label";
+import { GuideChecklist, GuideServices, GuideSheet, GuideTrail } from "@/components/press/service-guide";
 import { PageHead } from "@/components/press/page-head";
 import { TrackedLink } from "@/components/tracked-link";
 import { PublicDataNotice } from "@/components/public-data-notice";
@@ -104,17 +105,6 @@ export default async function PublicServicePage({
     ...site.coverage.slice(0, 12).map((area) => ({ "@type": "Place", name: area.name })),
   ];
 
-  const breadcrumbData = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Services", item: `${SITE_URL}/services` },
-      { "@type": "ListItem", position: 3, name: category.title, item: `${SITE_URL}/services/${category.slug}` },
-      { "@type": "ListItem", position: 4, name: service.title, item: pageUrl },
-    ],
-  };
-
   const serviceData = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -160,13 +150,19 @@ export default async function PublicServicePage({
 
   return (
     <div className="press">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbData) }} />
       {!site.isFallback && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceData) }} />}
       {!site.isFallback && faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqData) }} />}
       <StitchHeader settings={site.settings} hours={site.hours} />
       {site.isFallback && <PublicDataNotice />}
-      <main id="main-content">
-        <PageHead title={seo.heading} ink={category.slug === "biometric" ? "key" : "cyan"} figure={category.slug === "biometric" ? "nadra-esahulat" : service.slug === "passport-size-photos" ? "photo-printing" : category.slug === "printing-photos" ? "color-printing" : undefined} back={{ href: `/services/${category.slug}`, label: category.title }}>
+      <main id="main-content" className="service-guide">
+        <PageHead title={seo.heading} ink="desk"
+          trail={<GuideTrail category={category} title={seo.heading} path={seo.canonicalPath} />}
+          aside={<GuideSheet title="What to bring" location={seo.location}>
+            {service.requirements?.length > 0
+              ? <GuideChecklist items={service.requirements} />
+              : <p>Message the shop before visiting to confirm what you’ll need.</p>}
+          </GuideSheet>}
+        >
           <p>{service.short_description || seo.description}</p>
           {(site.isFallback || service.status !== "active") && (
             <p><span className="tag">{serviceStatusLabel(service.status, site.isFallback)}</span></p>
@@ -188,44 +184,29 @@ export default async function PublicServicePage({
               </TrackedLink>
             )}
           </div>
-          <nav aria-label="Browse services">
-            <Link href="/services">All services</Link>
-            <Link href={`/services/${category.slug}`}>{category.title}</Link>
-          </nav>
+          {(modes.length > 0 || needsBooking) && (
+            <ul className="guide-modes" aria-label="Service options">
+              {modes.map((mode) => <li key={mode}>{mode}</li>)}
+              {needsBooking && <li>Appointment required</li>}
+            </ul>
+          )}
         </PageHead>
 
-        <div className="band detail">
-          <div className="wrap detail__grid">
-            {seo.commonRequests.length > 0 ? (
-              <section>
-                <h2>What we do</h2>
-                <ul className="ticks">{seo.commonRequests.map((item) => <li key={item}>{item}</li>)}</ul>
-              </section>
-            ) : service.detailed_description && service.detailed_description !== service.short_description && (
-              <section>
-                <h2>Service details</h2>
-                <p className="fine-print">{service.detailed_description}</p>
+        <div className="band guide-details">
+          <div className="wrap guide-details__grid">
+            <section>
+              <h2>{seo.commonRequests.length ? "What we can help with" : "Service details"}</h2>
+              {seo.commonRequests.length ? (
+                <ul className="guide-requests">{seo.commonRequests.map((item) => <li key={item}>{item}</li>)}</ul>
+              ) : <p>{service.detailed_description || service.short_description || seo.description}</p>}
+              {service.important_note && <div className="guide-note"><Info size={18} aria-hidden="true" /><p>{service.important_note}</p></div>}
+            </section>
+            {seo.faqs.length > 0 && (
+              <section className="guide-questions">
+                <h2>Common questions</h2>
+                <FaqItems items={seo.faqs.map((faq) => ({ q: faq.question, a: faq.answer }))} />
               </section>
             )}
-
-            <div className="detail__side">
-              {service.requirements?.length > 0 && (
-                <section>
-                  <h2>What you’ll need</h2>
-                  <ul className="ticks">{service.requirements.map((item) => <li key={item}>{item}</li>)}</ul>
-                </section>
-              )}
-              {(modes.length > 0 || needsBooking) && (
-                <section>
-                  <h2>Service options</h2>
-                  <ul className="ticks">
-                    {modes.map((mode) => <li key={mode}>{mode}</li>)}
-                    {needsBooking && <li>Appointment required</li>}
-                  </ul>
-                </section>
-              )}
-              {service.important_note && <p className="fine-print">{service.important_note}</p>}
-            </div>
 
             {seo.officialContext && (
               <section className="seo-official-reference">
@@ -238,25 +219,7 @@ export default async function PublicServicePage({
           </div>
         </div>
 
-        {seo.faqs.length > 0 && <FaqList title="Common questions" items={seo.faqs.map((faq) => ({ q: faq.question, a: faq.answer }))} />}
-
-        {relatedServices.length > 0 && (
-          <section className="band directory">
-            <div className="wrap directory__group">
-              <h2>Related services</h2>
-              <ul>
-                {relatedServices.map((item) => (
-                  <li key={item.id}>
-                    <Link href={`/services/${category.slug}/${item.slug}`}>
-                      <h3>{item.title}</h3>
-                      {item.short_description && <p>{item.short_description}</p>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
+        <GuideServices title="Related services" category={category} services={relatedServices} isFallback={site.isFallback} />
       </main>
       <StitchFooter settings={site.settings} hours={site.hours} />
       <StitchFloatingActions settings={site.settings} whatsappMessage={message} />

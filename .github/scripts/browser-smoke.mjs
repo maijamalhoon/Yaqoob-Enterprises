@@ -274,6 +274,14 @@ try {
   assert(Array.isArray(serviceData?.areaServed) && serviceData.areaServed.length > 1, "Service schema should expose city and configured service areas.");
   assert(serviceStructuredData.some((item) => item?.["@type"] === "BreadcrumbList"), "Service detail page is missing Breadcrumb structured data.");
 
+  await openHealthy(page, "/services/typing-online/online-forms-applications");
+  const parents = await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link").evaluateAll(
+    (links) => links.map((link) => link.pathname),
+  );
+  assert(parents.join(",") === "/,/services,/services/typing-online", "Service breadcrumb should expose each parent separately.");
+  assert(await page.getByRole("heading", { name: "What to bring" }).isVisible(), "Application requirements are missing.");
+  assert(await page.locator("main .guide-questions summary").first().isVisible(), "Application FAQs are missing.");
+
   await openHealthy(page, "/services/biometric/general-biometric-esahulat");
   assert(new URL(page.url()).pathname === "/nadra-esahulat", "Legacy NADRA service did not redirect to the notice.");
   assert((await page.locator("main").innerText()).includes("currently unavailable"), "Old NADRA links need a clear availability notice.");

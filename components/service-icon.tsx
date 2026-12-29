@@ -28,7 +28,15 @@ const icons = {
   briefcase: BriefcaseBusiness,
 };
 
-export function ServiceIcon({ iconKey, size = 24 }: { iconKey: string; size?: number }) {
-  const Icon = icons[iconKey as keyof typeof icons] || BriefcaseBusiness;
+// These services share a category but have different tasks at the counter.
+const serviceIcons: Record<string, string> = {
+  "passport-size-photos": "camera",
+  "online-forms-applications": "clipboard",
+  "urdu-english-typing": "keyboard",
+};
+
+export function ServiceIcon({ iconKey, serviceSlug, size = 24 }: { iconKey: string; serviceSlug?: string; size?: number }) {
+  const key = (serviceSlug && serviceIcons[serviceSlug]) || iconKey;
+  const Icon = icons[key as keyof typeof icons] || BriefcaseBusiness;
   return <Icon size={size} strokeWidth={2} aria-hidden="true" />;
 }
