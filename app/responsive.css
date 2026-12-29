@@ -129,22 +129,6 @@ textarea {
   #topbar-phone-link {
     display: none;
   }
-
-  #mobileMenuBtn {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-
-  #mobileDrawer {
-    max-height: calc(100dvh - var(--header-h));
-    overflow-y: auto;
-  }
-
-  #mobileDrawer a {
-    min-height: 2.75rem;
-    display: flex;
-    align-items: center;
-  }
 }
 
 /* Phones: primary customer traffic target. */

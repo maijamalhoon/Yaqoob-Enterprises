@@ -356,7 +356,25 @@
   background: #fff;
 }
 .slip :is(input, textarea)::placeholder { color: #677268; }
-.slip select { appearance: auto; text-overflow: ellipsis; }
+/* Keep the native picker and let the selected name wrap on narrow screens. */
+.slip__service { position: relative; }
+.slip__service select { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
+.slip__service > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .65rem .85rem;
+  min-height: var(--control-height);
+  border: 1px solid #b5c0b4;
+  border-radius: var(--edge);
+  background: #fff;
+  font-weight: 420;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.slip__service svg { color: var(--teal); }
+.slip__service select:focus-visible + span { outline: 3px solid var(--on); outline-offset: 3px; }
 .slip textarea { min-height: 5.5rem; }
 @media (max-width: 767px) {
   .press:has(:is(input:not([type="radio"]), textarea, select):focus) .press-bar { display: none; }
@@ -402,7 +420,7 @@
   .service-prints__picture img { aspect-ratio: 1.47; }
   .service-links a { min-height: 2.85rem; gap: .42rem; font-size: .78rem; }
   .service-links svg:last-child { display: none; }
-  .press .print-intro .btn { padding-inline: .95rem; }
+  .press .print-intro .btn { flex: 1 0 auto; padding-inline: .95rem; }
 }
 @media (max-width: 359px) {
   .service-prints, .service-links, .estimates .estimates__list { grid-template-columns: minmax(0, 1fr); }
@@ -439,6 +457,13 @@
   @media (max-width: 520px) {
     #home-page .print-intro__grid { padding-block: 1.5rem 1.1rem; gap: 1.25rem; }
     #home-page .popular-services, #home-page .band { padding-block: 2rem; }
+  }
+  @media (max-width: 520px) and (max-height: 830px) {
+    #home-page .print-intro__grid { padding-block: 1rem; gap: .8rem; }
+    .press .print-intro h1 { font-size: clamp(3rem, 14vw, 3.5rem); margin-block: .65rem .8rem; }
+    .print-intro__actions { margin-top: 1rem; }
+    .print-intro__pickup { margin-top: .45rem; }
+    .print-cover img { aspect-ratio: 2; }
   }
   html:has(#home-page .data-notice, #home-page :is(input:not([type="radio"]), textarea, select):focus, #home-page #mobileDrawer) {
     scroll-snap-type: none;

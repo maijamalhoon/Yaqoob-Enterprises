@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ChevronDown } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { whatsappUrl } from "@/lib/business-links";
 import type { BusinessSettings } from "@/lib/types";
@@ -76,9 +77,12 @@ export function StitchQuickRequest({
           </div>
           <div className="slip__field">
             <label htmlFor="userService">Service</label>
-            <select id="userService" name="service" required value={selectedService} onChange={(event) => setUserService(event.target.value)}>
-              {options.map((option) => <option key={option} value={option}>{option}</option>)}
-            </select>
+            <div className="slip__service">
+              <select id="userService" name="service" required value={selectedService} onChange={(event) => setUserService(event.target.value)}>
+                {options.map((option) => <option key={option} value={option}>{option}</option>)}
+              </select>
+              <span aria-hidden="true">{selectedService}<ChevronDown size={18} /></span>
+            </div>
           </div>
           <div className="slip__field">
             <label htmlFor="userRequirement">Request details</label>
