@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, Search, X } from "lucide-react";
 import type { ServiceStatus } from "@/lib/types";
@@ -42,15 +42,20 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const terms = normalize(query).split(" ").filter(Boolean);
-  const results = categories.flatMap((category) => {
-    const matches = category.items.filter((item) => {
-      if (!terms.length) return true;
-      const text = normalize([item.title, item.summary, item.searchText, searchTerms[item.slug]].join(" "));
-      return terms.every((term) => text.includes(term));
-    });
-    const categoryName = normalize(category.title);
-    const showCategory = !matches.length && terms.every((term) => categoryName.includes(term));
-    return (showCategory ? category.items : matches).map((item) => ({ ...item, iconKey: category.iconKey }));
+  // Normalize the catalogue once, not on each mobile keyboard event.
+  const index = useMemo(() => categories.map((category) => ({
+    name: normalize(category.title),
+    items: category.items.map((item) => ({
+      ...item,
+      iconKey: category.iconKey,
+      searchText: normalize([item.title, item.summary, item.searchText, searchTerms[item.slug]].join(" ")),
+    })),
+  })), [categories]);
+
+  const results = index.flatMap(({ name, items }) => {
+    if (!terms.length) return items;
+    const matches = items.filter((item) => terms.every((term) => item.searchText.includes(term)));
+    return !matches.length && terms.every((term) => name.includes(term)) ? items : matches;
   });
 
   function resetSearch() {
@@ -114,7 +119,7 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
               <ul>
                 {results.map((item) => (
                   <li key={item.href} id={`service-card-${item.slug}`} className="service-directory-item">
-                    <Link href={item.href} className={styles.item}>
+                    <Link prefetch={false} href={item.href} className={styles.item}>
                       <ServiceIcon iconKey={item.iconKey} serviceSlug={item.slug} size={22} />
                       <div>
                         <h3>{item.title}</h3>
@@ -142,7 +147,7 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
             <nav className={styles.categories} aria-label="Service categories">
               <h2>Categories</h2>
               {categories.map((category) => (
-                <Link key={category.slug} href={`/services/${category.slug}`}>
+                <Link key={category.slug} prefetch={false} href={`/services/${category.slug}`}>
                   {category.title}
                   <ChevronRight size={16} aria-hidden="true" />
                 </Link>

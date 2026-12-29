@@ -23,15 +23,6 @@ const pressFont = localFont({
   variable: "--font-press",
 });
 
-const editorialFont = localFont({
-  src: "./fonts/instrument-serif-italic.woff",
-  weight: "400",
-  style: "italic",
-  display: "swap",
-  preload: false,
-  variable: "--font-editorial",
-});
-
 // Admin only, so these are not preloaded on public pages.
 const bodyFont = Inter({
   preload: false,
@@ -59,7 +50,7 @@ export const metadata: Metadata = {
     },
     description,
     alternates: { canonical: "/" },
-    robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
     verification: {
       google: "W-UmHqy2sJyd2xbsdPdPeqJLOhLS2cf_aszWJf15aMk",
     },
@@ -82,8 +73,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body id="page-top" className={`${pressFont.variable} ${editorialFont.variable} ${bodyFont.variable} ${headingFont.variable}`}>
+    <html lang="en-PK" data-scroll-behavior="smooth">
+      <body id="page-top" className={`${pressFont.variable} ${bodyFont.variable} ${headingFont.variable}`}>
         <PageTracker />
         {children}
       </body>

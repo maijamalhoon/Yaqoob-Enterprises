@@ -1,5 +1,5 @@
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
-import type { Metadata } from "next";
+import { landingMetadata } from "@/lib/service-seo";
 import { ArrowUpRight, Clock3, List, MessageSquareText, Navigation, Phone, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import styles from "../shop-info.module.css";
@@ -15,27 +15,11 @@ import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
 
-export const metadata: Metadata = {
+export const metadata = landingMetadata({
+  slug: "contact",
   title: "Contact & Hours in Akhtar Colony",
-  description:
-    "Find Yaqoob Enterprises near Jamia Masjid Muhammadi, Sector B, Akhtar Colony, Karachi. Check opening hours, call or get directions.",
-  alternates: {
-    canonical: `${SITE_URL}/contact`,
-  },
-  openGraph: {
-    title: "Contact & Hours | Yaqoob Enterprises, Akhtar Colony",
-    description:
-      "Visit Yaqoob Enterprises in Sector B, Akhtar Colony, Karachi. Call, WhatsApp, or get directions.",
-    url: `${SITE_URL}/contact`,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Contact & Hours | Yaqoob Enterprises, Akhtar Colony",
-    description:
-      "Visit Yaqoob Enterprises in Sector B, Akhtar Colony, Karachi. Call, WhatsApp, or get directions.",
-  },
-};
+  description: "Find Yaqoob Enterprises near Jamia Masjid Muhammadi, Sector B, Akhtar Colony, Karachi. Check opening hours, call or get directions.",
+});
 
 export default async function ContactPage() {
   const { settings, hours } = await getContactSiteData();

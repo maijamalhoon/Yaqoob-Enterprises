@@ -1,3 +1,4 @@
+import { shopPageTitle } from "@/lib/service-seo";
 import { SITE_URL } from "@/lib/env";
 import { businessCity, businessLocationLabel } from "@/lib/business-display";
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
@@ -69,6 +70,7 @@ export function LocalBusinessSchema({
     url: SITE_URL,
     sameAs: sameAs.length > 0 ? sameAs : undefined,
     logo: `${SITE_URL}/brand/logo-horizontal.svg`,
+    mainEntityOfPage: { "@id": `${SITE_URL}/#homepage` },
     image: imageUrl.startsWith("http") ? imageUrl : `${SITE_URL}${imageUrl}`,
     telephone: settings.phone_e164,
     description: `Printing, photocopying, passport photos and document preparation in ${locationLabel}.`,
@@ -107,8 +109,21 @@ export function LocalBusinessSchema({
     publisher: { "@id": businessId },
   };
 
+  const homePage = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${SITE_URL}/#homepage`,
+    url: SITE_URL,
+    name: shopPageTitle(settings),
+    isPartOf: { "@id": websiteData["@id"] },
+    mainEntity: { "@id": businessId },
+    inLanguage: "en-PK",
+    image: businessData.image,
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(homePage) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(businessData) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteData) }} />
     </>
