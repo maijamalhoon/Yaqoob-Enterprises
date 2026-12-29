@@ -1,7 +1,10 @@
 import {
   BriefcaseBusiness,
+  Camera,
+  ClipboardList,
   FileText,
   Fingerprint,
+  Keyboard,
   Laptop,
   Printer,
   ScrollText,
@@ -11,6 +14,9 @@ import {
 } from "lucide-react";
 
 const icons = {
+  camera: Camera,
+  clipboard: ClipboardList,
+  keyboard: Keyboard,
   printer: Printer,
   "file-text": FileText,
   fingerprint: Fingerprint,

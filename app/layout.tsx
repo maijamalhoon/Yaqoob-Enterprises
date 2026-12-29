@@ -77,7 +77,7 @@ export const metadata: Metadata = {
       description,
     },
     manifest: "/manifest.webmanifest",
-    icons: { icon: "/icon.svg" },
+    icons: { icon: { url: "/icon.svg", type: "image/svg+xml", sizes: "any" }, apple: "/icons/icon-192.png" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

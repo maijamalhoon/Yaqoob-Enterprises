@@ -61,7 +61,7 @@
 }
 .print-intro__pickup a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: .25em; }
 .print-intro__pickup a + a { padding-left: 1rem; border-left: 1px solid #c9cfc3; }
-.print-intro__pickup svg { stroke-width: 1.55; }
+.print-intro__pickup svg { color: var(--teal); stroke-width: var(--icon-stroke); }
 .press .print-cover {
   overflow: hidden;
   border: 1px solid #cbd1c4;
@@ -141,7 +141,15 @@
   text-decoration: none;
 }
 .service-links a:hover { border-color: var(--teal); color: var(--teal); }
-.service-links svg { stroke-width: 1.7; color: var(--teal); }
+.service-links svg { stroke-width: var(--icon-stroke); color: var(--teal); }
+.service-links a > svg:first-child, .counter nav a > svg:first-child, .visit__row > svg {
+  box-sizing: content-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  padding: .38rem;
+  border-radius: var(--edge);
+  background: var(--sage);
+}
 .service-links svg:last-child { margin-left: auto; }
 
 .estimates { --ground: #1c4133; --on: #fffdf3; }
@@ -309,7 +317,7 @@
   text-decoration: none;
 }
 .counter nav a:hover { color: var(--teal); background: #f4f5ee; }
-.counter nav a > svg { color: var(--teal); stroke-width: 1.65; }
+.counter nav a > svg { color: var(--teal); stroke-width: var(--icon-stroke); }
 .counter nav a > svg:last-child { margin-left: auto; }
 
 .get-in-touch { border-top: 1px solid var(--line); }
@@ -323,7 +331,7 @@
   padding-block: 1.05rem;
   border-bottom: 1px solid #d4d9cd;
 }
-.visit__row > svg { color: var(--teal); margin-top: .1rem; stroke-width: 1.65; }
+.visit__row > svg { color: var(--teal); stroke-width: var(--icon-stroke); background: var(--paper); }
 .visit__row h3 { margin-bottom: .25rem; font-size: .93rem; }
 .visit__row :is(address, dl, a) { font-size: .95rem; font-style: normal; color: var(--soft); }
 .visit__row dl > div { display: flex; flex-wrap: wrap; column-gap: .6rem; }
@@ -397,7 +405,7 @@
   .press .print-intro .btn { padding-inline: .95rem; }
 }
 @media (max-width: 359px) {
-  .service-prints, .estimates .estimates__list { grid-template-columns: minmax(0, 1fr); }
+  .service-prints, .service-links, .estimates .estimates__list { grid-template-columns: minmax(0, 1fr); }
   .print-intro__actions .btn { width: 100%; }
   .print-cover figcaption { font-size: .56rem; }
   .print-cover .ink-strip { width: 1.3rem; }
