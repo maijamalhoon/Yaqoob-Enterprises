@@ -14,16 +14,18 @@ interface PageHeadProps {
   ink: Ink;
   figure?: FigureId;
   aside?: ReactNode;
+  trail?: ReactNode;
   back?: { href: string; label: string };
   children?: ReactNode;
 }
 
-export function PageHead({ title, ink, figure, aside, back, children }: PageHeadProps) {
+export function PageHead({ title, ink, figure, aside, back, trail, children }: PageHeadProps) {
   return (
     <section className={`band band--${ink} page-head`} data-has-figure={figure || aside ? "" : undefined}>
       <div className="wrap">
+        {trail}
         <div className="page-head__copy">
-          <BackLink {...back} />
+          {!trail && <BackLink {...back} />}
           <h1>{title.split("e-Sahulat").map((part, index) => <Fragment key={index}>{index > 0 && <span className="nowrap">e-Sahulat</span>}{part}</Fragment>)}</h1>
           {children}
         </div>

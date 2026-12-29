@@ -25,13 +25,6 @@ interface ServicesCatalogViewProps {
   whatsappLink: string;
 }
 
-// These services share a category but have different tasks at the counter.
-const serviceIcons: Record<string, string> = {
-  "passport-size-photos": "camera",
-  "online-forms-applications": "clipboard",
-  "urdu-english-typing": "keyboard",
-};
-
 const searchTerms: Record<string, string> = {
   "colour-black-white-printing": "copies photocopies bulk notes assignments office black white b&w a4 pdf lamination binding",
   "passport-size-photos": "passport pictures photo prints id photos",
@@ -113,7 +106,7 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
                 {results.map((item) => (
                   <li key={item.href} id={`service-card-${item.slug}`} className="service-directory-item">
                     <Link href={item.href} className={styles.item}>
-                      <ServiceIcon iconKey={serviceIcons[item.slug] ?? item.iconKey} size={22} />
+                      <ServiceIcon iconKey={item.iconKey} serviceSlug={item.slug} size={22} />
                       <div>
                         <h3>{item.title}</h3>
                         {item.summary && <p>{item.summary}</p>}

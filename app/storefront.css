@@ -411,3 +411,36 @@
   .print-cover .ink-strip { width: 1.3rem; }
   .estimates__list > div { min-height: 3.8rem; }
 }
+
+/* The document remains the scroll container so tall sections, links and the
+   mobile keyboard keep native scrolling and focus behaviour. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:has(#home-page) {
+    --home-view: calc(100dvh - var(--shop-header-height) - var(--shop-bottom-inset) - 1px);
+    scroll-snap-type: y mandatory;
+    scroll-padding-block: calc(var(--shop-header-height) + 1px) var(--shop-bottom-inset);
+  }
+  #home-page > main > section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-block-size: var(--home-view);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  #home-page #hero-section {
+    min-block-size: calc(var(--home-view) - 2rem);
+    scroll-margin-block-start: 2rem;
+  }
+  #home-page > footer {
+    scroll-snap-align: end;
+    scroll-margin-bottom: calc(-1 * var(--shop-bottom-inset));
+  }
+  @media (max-width: 520px) {
+    #home-page .print-intro__grid { padding-block: 1.5rem 1.1rem; gap: 1.25rem; }
+    #home-page .popular-services, #home-page .band { padding-block: 2rem; }
+  }
+  html:has(#home-page .data-notice, #home-page :is(input:not([type="radio"]), textarea, select):focus, #home-page #mobileDrawer) {
+    scroll-snap-type: none;
+  }
+}
