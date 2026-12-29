@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, Phone, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Copy, House, Info, LayoutGrid, MapPin, Menu, Phone, Printer, ReceiptText, X } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { TrackedLink } from "@/components/tracked-link";
 import { ShopStatus } from "./shop-status";
@@ -16,10 +16,17 @@ interface StitchHeaderProps {
 }
 
 const MENU = [
-  { href: "/", label: "Home" },
-  { href: "/services", label: "Services" },
-  { href: "/rates", label: "Rates" },
-  { href: "/contact", label: "Contact" },
+  { href: "/", label: "Home", icon: House },
+  { href: "/services", label: "Services", icon: LayoutGrid },
+  { href: "/rates", label: "Rates", icon: ReceiptText },
+  { href: "/contact", label: "Contact", icon: MapPin },
+];
+
+const MOBILE_MENU = [
+  ...MENU,
+  { href: "/about", label: "About", icon: Info },
+  { href: "/printing", label: "Printing", icon: Printer },
+  { href: "/photocopying", label: "Photocopying", icon: Copy },
 ];
 
 export function StitchHeader({ settings, hours }: StitchHeaderProps) {
@@ -40,19 +47,26 @@ export function StitchHeader({ settings, hours }: StitchHeaderProps) {
       setOpen(false);
       menuButtonRef.current?.focus();
     }
-    function closeOutside(event: PointerEvent) {
+    function closeOutside(event: PointerEvent | FocusEvent) {
       if (event.target instanceof Node && !headerRef.current?.contains(event.target)) setOpen(false);
     }
+    const desktop = window.matchMedia("(min-width: 1100px)");
+    const closeMenu = () => setOpen(false);
+    desktop.addEventListener("change", closeMenu);
+    document.addEventListener("focusin", closeOutside);
     document.addEventListener("keydown", handleEscape);
     document.addEventListener("pointerdown", closeOutside);
     return () => {
+      desktop.removeEventListener("change", closeMenu);
+      document.removeEventListener("focusin", closeOutside);
       document.removeEventListener("keydown", handleEscape);
       document.removeEventListener("pointerdown", closeOutside);
     };
   }, [open]);
 
-  function current(href: string) {
+  function current(href: string, menu = MENU) {
     if (pathname === href) return "page";
+    if (menu.some((item) => item.href === pathname)) return;
     const printingPage = pathname === "/printing" || pathname === "/photocopying" || pathname.endsWith("-printing");
     if (href === "/services" && (pathname.startsWith("/services/") || printingPage)) return "location";
   }
@@ -111,8 +125,12 @@ export function StitchHeader({ settings, hours }: StitchHeaderProps) {
         {open && (
           <nav id="mobileDrawer" aria-label="Mobile navigation" className="press-drawer">
             <div className="wrap">
-              {[...MENU, { href: "/about", label: "About" }, { href: "/printing", label: "Printing" }, { href: "/photocopying", label: "Photocopying" }].map(({ href, label }) => (
-                <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>
+              {MOBILE_MENU.map(({ href, label, icon: Icon }) => (
+                <Link key={href} href={href} aria-current={current(href, MOBILE_MENU)} onClick={() => setOpen(false)}>
+                  <Icon size={19} aria-hidden="true" />
+                  {label}
+                  <ChevronRight size={16} aria-hidden="true" />
+                </Link>
               ))}
               <p><ShopStatus hours={hours} /></p>
             </div>

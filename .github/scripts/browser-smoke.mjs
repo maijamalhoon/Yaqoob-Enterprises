@@ -380,6 +380,19 @@ try {
         `${viewport.label}: mobile form controls must stay at 16px to avoid browser zoom (actual: ${mobileFormFontSizes.map((control) => `${control.id}=${control.size}px`).join(", ")}).`,
       );
 
+      if (viewport.width === 360) {
+        await viewportPage.setViewportSize({ width: 740, height: 360 });
+        await viewportPage.locator("#mobileMenuBtn").tap();
+        const drawer = viewportPage.getByRole("navigation", { name: "Mobile navigation" });
+        await drawer.waitFor({ state: "visible" });
+        const panel = await drawer.boundingBox();
+        const bar = await viewportPage.locator(".press-bar").boundingBox();
+        assert(panel && bar && panel.y + panel.height <= bar.y + 1, "Landscape menu overlaps the contact bar.");
+        await viewportPage.keyboard.press("Escape");
+        await drawer.waitFor({ state: "hidden" });
+        await viewportPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      }
+
       await openHealthy(viewportPage, "/rates");
       await assertNoHorizontalOverflow(viewportPage, `${viewport.label} rate list`);
       await openHealthy(viewportPage, "/services/biometric/general-biometric-esahulat");
