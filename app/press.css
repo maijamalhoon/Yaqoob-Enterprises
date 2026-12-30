@@ -336,7 +336,8 @@ html:has(.press) {
   color: #c0d0c3;
 }
 .press-footer__end a { font-size: inherit; }
-@media (min-width: 640px) { .press-footer__grid { grid-template-columns: 2fr .8fr 1fr; } }
+@media (min-width: 640px) { .press-footer__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .press-footer__brand { grid-column: 1 / -1; } }
+@media (min-width: 960px) { .press-footer__grid { grid-template-columns: 1.7fr 1fr .8fr 1fr; } .press-footer__brand { grid-column: auto; } }
 @media (min-width: 360px) and (max-width: 639px) {
   .press-footer__grid { grid-template-columns: .85fr 1.2fr; gap: 1.8rem 1rem; }
   .press-footer__brand { grid-column: 1 / -1; }
@@ -397,6 +398,8 @@ html:has(.press) {
 }
 .page-head__copy > p { max-width: 49ch; margin-top: 1rem; color: var(--soft); font-size: clamp(1rem, 1.4vw, 1.16rem); }
 .page-head__actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.4rem; }
+.page-head__copy > .page-head__facts { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.4rem; font-size: .85rem; }
+.page-head__copy > .rating-link { margin-top: 1rem; }
 .page-head__sheet { overflow: hidden; border-radius: var(--edge); border: 1px solid #cdd3c7; }
 .page-head__sheet img { width: 100%; height: auto; aspect-ratio: 1.72; object-fit: cover; }
 .biometric-mark {

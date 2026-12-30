@@ -5,6 +5,16 @@ import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL } from "@/lib/business
 import { ShopStatus } from "./shop-status";
 import type { BusinessHour, BusinessSettings } from "@/lib/types";
 
+const services = [
+  { href: "/printing", label: "Printing" },
+  { href: "/photocopying", label: "Photocopying" },
+  { href: "/photo-printing", label: "Passport photos" },
+  { href: "/document-scanning", label: "Scanning" },
+  { href: "/lamination-binding", label: "Lamination & binding" },
+  { href: "/notes-printing", label: "Notes & exam papers" },
+  { href: "/bulk-printing", label: "Bulk printing" },
+];
+
 interface StitchFooterProps {
   settings: BusinessSettings;
   hours: BusinessHour[];
@@ -24,6 +34,10 @@ export function StitchFooter({ settings, hours }: StitchFooterProps) {
           <p>{settings.address || "Akhtar Colony, Karachi"}</p>
           <p><ShopStatus hours={hours} /></p>
         </div>
+        <nav aria-label="Popular services">
+          <h2>Services</h2>
+          {services.map(({ href, label }) => <Link key={href} href={href} prefetch={false}>{label}</Link>)}
+        </nav>
         <nav aria-label="Footer">
           <h2>Explore</h2>
           <Link href="/services">All services</Link>

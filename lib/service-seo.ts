@@ -11,9 +11,12 @@ export type LandingService = {
   slug: string;
   title: string;
   description: string;
+  /** Search result text, when it should say more than the page introduction. */
+  searchDescription?: string;
 };
 
-export function landingMetadata({ slug, title, description }: LandingService): Metadata {
+export function landingMetadata({ slug, title, searchDescription, ...page }: LandingService): Metadata {
+  const description = searchDescription ?? page.description;
   const canonical = `${SITE_URL}/${slug}`;
   const shared = {
     title: `${title} | Yaqoob Enterprises`,
@@ -120,7 +123,7 @@ const categoryOverrides: Record<string, CategoryOverride> = {
     heading: () => "Website Development & SEO",
     title: (businessName) => `Business Websites & SEO Karachi | ${businessName}`,
     description: (location, businessName) =>
-      `Plan a new website or update an existing one with ${businessName} in ${location}. Ask about mobile layouts and local search.`,
+      `${businessName} in ${location} builds full-stack websites for shops and businesses, with an admin page, WhatsApp orders and Google setup.`,
   },
 };
 
@@ -147,7 +150,7 @@ const serviceOverrides: Record<string, ServiceOverride> = {
       },
       {
         question: "Where is the shop?",
-        answer: "Find us at Plot 7, Street 1, Sector B, near Jamia Masjid Muhammadi, Akhtar Colony, Karachi.",
+        answer: "Find us at Plot 7, Street 1, Sector B, Akhtar Colony, Karachi. We’re next to Jumma Khan, near Jamia Masjid Muhammadi.",
       },
       {
         question: "How do I collect an evening order?",
@@ -196,11 +199,12 @@ const serviceOverrides: Record<string, ServiceOverride> = {
     ],
   },
   "urdu-english-typing": {
-    heading: () => "Urdu & English Typing and CVs",
-    title: (businessName) => `Urdu & English Typing, Karachi | ${businessName}`,
+    heading: () => "Urdu & English Composing, Typing & CVs",
+    title: (businessName) => `Urdu & English Composing & Typing | ${businessName}`,
     description: (location, businessName) =>
-      `Urdu and English typing, document formatting, CVs and application letters at ${businessName} in ${location}.`,
+      `Urdu and English composing and typing for notes, exam papers, letters and CVs at ${businessName} in ${location}.`,
     commonRequests: [
+      "Notes, exam papers and assignments",
       "CVs for local and overseas jobs",
       "Urdu applications, notices and letters",
       "English letters and applications",
@@ -452,12 +456,21 @@ const serviceOverrides: Record<string, ServiceOverride> = {
     description: (location, businessName) =>
       `Business websites, web apps, redesign, maintenance and SEO support from ${businessName} in ${location}.`,
     commonRequests: [
-      "Mobile-friendly websites with WhatsApp enquiries",
-      "Web apps and admin dashboards",
-      "Google Maps and Google Business Profile support",
-      "Page speed and technical SEO improvements",
+      "Full-stack websites for shops and businesses",
+      "An admin page to change your prices, services and photos yourself",
+      "WhatsApp orders and price calculators",
+      "Redesign, fixes and speed for an old website",
+      "Google Search and Google Maps setup",
     ],
     faqs: [
+      {
+        question: "Can I see a website you built?",
+        answer: "You’re on one. This website shows live shop hours, works out print prices, sends orders to WhatsApp and has an admin page for the shop.",
+      },
+      {
+        question: "What does full-stack mean?",
+        answer: "We build the pages your customers see, the database behind them and your admin login. You don’t need a second developer.",
+      },
       {
         question: "How long does it take to develop a business website?",
         answer: "A 4 to 8 page business website with WhatsApp enquiries usually takes 5 to 7 working days.",

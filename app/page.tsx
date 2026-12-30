@@ -1,5 +1,6 @@
 import { shopPageTitle } from "@/lib/service-seo";
 import type { Metadata } from "next";
+import { GoogleReviews } from "@/components/google-reviews";
 import { HomeSectionScroll } from "@/components/press/home-section-scroll";
 import { LocalBusinessSchema } from "@/components/local-business-schema";
 import { PublicDataNotice } from "@/components/public-data-notice";
@@ -14,11 +15,12 @@ import { StitchVisitShop } from "@/components/stitch-visit-shop";
 import { businessLocationLabel } from "@/lib/business-display";
 import { getSiteData } from "@/lib/data";
 import { SITE_URL, SUPABASE_URL } from "@/lib/env";
+import { ratePrice } from "@/lib/rate-list";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSiteData();
   const title = shopPageTitle(settings);
-  const description = `Get A4 printing, photocopies and passport photos in Akhtar Colony, Karachi. Check prices and send files on WhatsApp for pickup or local delivery.`;
+  const description = `A4 prints ${ratePrice("A4 Print")}, photocopies ${ratePrice("A4 Photocopy")} and eight passport photos ${ratePrice("Passport Size Photos (Set of 8)")} in Akhtar Colony, Karachi. Send files on WhatsApp for pickup or delivery.`;
 
   return {
     title: {
@@ -74,6 +76,7 @@ export default async function HomePage() {
         />
         <StitchServices />
         <RatesPreview settings={settings} />
+        <GoogleReviews />
         <CounterServices categories={categories} />
         <section className="band band--desk get-in-touch" aria-label="Contact Yaqoob Enterprises">
           <div className="wrap">

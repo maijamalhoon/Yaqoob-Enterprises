@@ -1,6 +1,6 @@
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import { landingMetadata } from "@/lib/service-seo";
-import { ArrowUpRight, Clock3, List, MessageSquareText, Navigation, Phone, ReceiptText } from "lucide-react";
+import { ArrowUpRight, Clock3, List, MapPin, MessageSquareText, Navigation, Phone, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import styles from "../shop-info.module.css";
 import { PageHead } from "@/components/press/page-head";
@@ -13,12 +13,14 @@ import { BrandIcon } from "@/components/brand-icon";
 import { formatGroupedHours, getContactSiteData, whatsappUrl } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
-import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
+import { shopPostalAddress } from "@/lib/business-schema";
+import { DELIVERY_AREAS, DELIVERY_FEE } from "@/lib/delivery";
+import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LANDMARK, SHOP_LOCATION } from "@/lib/business-links";
 
 export const metadata = landingMetadata({
   slug: "contact",
   title: "Contact & Hours in Akhtar Colony",
-  description: "Find Yaqoob Enterprises near Jamia Masjid Muhammadi, Sector B, Akhtar Colony, Karachi. Check opening hours, call or get directions.",
+  description: "Find Yaqoob Enterprises near Jamia Masjid Muhammadi, Sector B, Akhtar Colony, Karachi. See opening hours, directions and delivery areas.",
 });
 
 export default async function ContactPage() {
@@ -51,14 +53,7 @@ export default async function ContactPage() {
     url: SITE_URL,
     hasMap: directionsUrl,
     openingHoursSpecification: hours.length ? openingHoursSpecification : undefined,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: exactAddress,
-      addressLocality: "Karachi",
-      addressRegion: "Sindh",
-      postalCode: SHOP_LOCATION.postalCode,
-      addressCountry: "PK",
-    },
+    address: shopPostalAddress(exactAddress),
     geo: {
       "@type": "GeoCoordinates",
       latitude: SHOP_LOCATION.latitude,
@@ -98,13 +93,12 @@ export default async function ContactPage() {
               ) : (
                 <p>Message us to confirm today’s hours.</p>
               )}
-              <p>For local delivery, ask us to confirm your area and charges on WhatsApp.</p>
             </section>
           }
         >
           <address className={styles.address}>
             {exactAddress}
-            {!/masjid muhammadi/i.test(exactAddress) && <small>Near Jamia Masjid Muhammadi.</small>}
+            {!/masjid muhammadi/i.test(exactAddress) && <small>{SHOP_LANDMARK}.</small>}
           </address>
           <CopyableAddress address={exactAddress} />
           <div className="page-head__actions">
@@ -121,13 +115,24 @@ export default async function ContactPage() {
         </PageHead>
 
         <section className={`band ${styles.planning}`}>
-          <div className="wrap">
-            <h2>Before you visit</h2>
-            <nav className={styles.resources} aria-label="Plan your visit">
-              <Link href="/rates"><ReceiptText aria-hidden="true" /><span>Printing rates</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
-              <Link href="/services"><List aria-hidden="true" /><span>Service directory</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
-              <Link href="/#quick-request"><MessageSquareText aria-hidden="true" /><span>Request a quote</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
-            </nav>
+          <div className={`wrap ${styles.plans}`}>
+            <div id="delivery" className={styles.delivery}>
+              <h2>Delivery for {DELIVERY_FEE}</h2>
+              <ul>
+                {DELIVERY_AREAS.map((area) => (
+                  <li key={area}><MapPin size={17} aria-hidden="true" />{area}</li>
+                ))}
+              </ul>
+              <p>Live somewhere else? Ask us on WhatsApp.</p>
+            </div>
+            <div>
+              <h2>Before you visit</h2>
+              <nav className={styles.resources} aria-label="Plan your visit">
+                <Link href="/rates"><ReceiptText aria-hidden="true" /><span>Printing prices</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
+                <Link href="/services"><List aria-hidden="true" /><span>All services</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
+                <Link href="/#quick-request"><MessageSquareText aria-hidden="true" /><span>Ask for a price</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
+              </nav>
+            </div>
           </div>
         </section>
       </main>

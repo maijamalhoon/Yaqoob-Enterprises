@@ -68,3 +68,16 @@ export const rateGroups: RateGroup[] = [
 export const featuredRates = rateGroups.flatMap((group) =>
   group.items.filter((item) => item.featured),
 );
+
+/** The published price for one label. Fails the build if the label is renamed. */
+export function ratePrice(label: string) {
+  const item = rateGroups.flatMap((group) => group.items).find((entry) => entry.label === label);
+  if (!item) throw new Error(`No published rate for "${label}"`);
+  return `Rs. ${item.price}`;
+}
+
+/** Lowest and highest amount in a published price such as "80–120*". */
+export function priceBounds(price: string) {
+  const [low, high = low] = price.replace("*", "").split("–").map(Number);
+  return { low, high };
+}

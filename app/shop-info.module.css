@@ -93,5 +93,11 @@
 .resources a:hover { border-color: var(--teal); color: var(--teal); }
 .resources svg { color: var(--teal); stroke-width: 1.65; }
 .resources svg:last-child { margin-left: auto; }
-@media (min-width: 800px) { .resources { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.plans { display: grid; gap: 2.5rem clamp(2.5rem, 6vw, 6rem); }
+.plans h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.delivery ul { margin-top: 1.1rem; }
+.delivery li { display: flex; align-items: center; gap: .7rem; padding-block: .8rem; border-bottom: 1px solid var(--line); font-weight: 570; }
+.delivery svg { color: var(--teal); }
+.delivery p { margin-top: 1rem; color: var(--soft); }
+@media (min-width: 800px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 799px) { .schedule { justify-self: start; } }

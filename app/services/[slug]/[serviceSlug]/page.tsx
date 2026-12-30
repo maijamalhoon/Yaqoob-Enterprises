@@ -12,7 +12,9 @@ import { PublicDataNotice } from "@/components/public-data-notice";
 import { StitchFooter } from "@/components/stitch-footer";
 import { StitchHeader } from "@/components/stitch-header";
 import { StitchFloatingActions } from "@/components/stitch-floating-actions";
-import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
+import { FileCare } from "@/components/file-care";
+import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
+import { shopPostalAddress } from "@/lib/business-schema";
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import { businessCity } from "@/lib/business-display";
 import {
@@ -25,6 +27,9 @@ import { SITE_URL } from "@/lib/env";
 import { canFulfillService, getCustomerServiceModes } from "@/lib/service-availability";
 import { getServiceSeo } from "@/lib/service-seo";
 import { serializeJsonLd } from "@/lib/structured-data";
+
+// Categories where customers send a file or a copy of their ID.
+const filesAreSent = new Set(["printing-photos", "typing-online", "documents"]);
 
 export async function generateStaticParams() {
   const paths = await getPublicServicePaths();
@@ -121,14 +126,7 @@ export default async function PublicServicePage({
       telephone: phone,
       hasMap: SHOP_DIRECTIONS_URL,
       openingHoursSpecification: site.hours.length ? getOpeningHoursSpecification(site.hours) : undefined,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: site.settings.address,
-        addressLocality: city,
-        addressRegion: "Sindh",
-        postalCode: SHOP_LOCATION.postalCode,
-        addressCountry: "PK",
-      },
+      address: shopPostalAddress(site.settings.address),
     },
   };
 
@@ -184,6 +182,7 @@ export default async function PublicServicePage({
               </TrackedLink>
             )}
           </div>
+          {filesAreSent.has(category.slug) && <FileCare />}
           {(modes.length > 0 || needsBooking) && (
             <ul className="guide-modes" aria-label="Service options">
               {modes.map((mode) => <li key={mode}>{mode}</li>)}

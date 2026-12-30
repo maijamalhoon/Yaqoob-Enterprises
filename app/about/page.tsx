@@ -12,7 +12,9 @@ import { BrandIcon } from "@/components/brand-icon";
 import { formatGroupedHours, getContactSiteData, whatsappUrl } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
-import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
+import { GoogleRatingLink } from "@/components/google-reviews";
+import { shopPostalAddress } from "@/lib/business-schema";
+import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LANDMARK, SHOP_LOCATION } from "@/lib/business-links";
 
 export const metadata = landingMetadata({
   slug: "about",
@@ -46,14 +48,7 @@ export default async function AboutPage() {
     name: settings.business_name,
     telephone: phone,
     url: SITE_URL,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: settings.address,
-      addressLocality: "Karachi",
-      addressRegion: "Sindh",
-      postalCode: SHOP_LOCATION.postalCode,
-      addressCountry: "PK",
-    },
+    address: shopPostalAddress(settings.address),
     geo: {
       "@type": "GeoCoordinates",
       latitude: SHOP_LOCATION.latitude,
@@ -77,7 +72,8 @@ export default async function AboutPage() {
 
       <main id="main-content">
         <PageHead title={`About ${settings.business_name}`} ink="desk" figure="photocopying">
-          <p>We’re a print and photocopy shop in Akhtar Colony, Karachi. Our team also prepares documents and takes passport photos.</p>
+          <p>We’re a print and photocopy shop in Akhtar Colony, Karachi. We also type and prepare documents, make passport photos and build websites.</p>
+          <GoogleRatingLink />
           <div className="page-head__actions">
             <Link className="btn btn--key btn--big" href="/services">
               Browse services <ArrowRight size={18} aria-hidden="true" />
@@ -93,6 +89,7 @@ export default async function AboutPage() {
             <div className={styles.visit}>
               <h2>Visit the shop</h2>
               <p>{settings.address}</p>
+              <p>{SHOP_LANDMARK}.</p>
               <div className={styles.actions}>
                 <TrackedLink eventName="directions_click" className="link" href={SHOP_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">
                   <Navigation size={16} aria-hidden="true" /> Get directions

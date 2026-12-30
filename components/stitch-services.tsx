@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, FileStack, Layers, ScanLine } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, FileStack, GraduationCap, Layers, ScanLine } from "lucide-react";
 import { featuredRates } from "@/lib/rate-list";
 import type { ServiceCategory } from "@/lib/types";
 import { SheetFigure, type FigureId } from "./press/sheet-figures";
@@ -13,10 +13,10 @@ const featured: { id: FigureId; title: string; rate: string; unit: string }[] = 
 ];
 
 const related = [
-  { id: "notes-printing", title: "Notes & assignments", icon: BookOpen },
+  { id: "notes-printing", title: "Notes & exam papers", icon: BookOpen },
   { id: "bulk-printing", title: "Bulk printing", icon: FileStack },
-  { id: "office-printing", title: "Office printing", icon: BriefcaseBusiness },
-  { id: "scanning", title: "Document scanning", icon: ScanLine, href: "/services/printing-photos/colour-black-white-printing" },
+  { id: "document-scanning", title: "Document scanning", icon: ScanLine },
+  { id: "lamination-binding", title: "Lamination & binding", icon: Layers },
 ];
 
 export function StitchServices() {
@@ -49,9 +49,9 @@ export function StitchServices() {
           })}
         </ul>
         <ul className="service-links">
-          {related.map(({ id, title, icon: Icon, href }) => (
+          {related.map(({ id, title, icon: Icon }) => (
             <li key={id} id={`service-card-${id}`}>
-              <Link href={href ?? `/${id}`}><Icon size={19} aria-hidden="true" /> {title}<ArrowRight size={15} aria-hidden="true" /></Link>
+              <Link href={`/${id}`}><Icon size={19} aria-hidden="true" /> {title}<ArrowRight size={15} aria-hidden="true" /></Link>
             </li>
           ))}
         </ul>
@@ -66,10 +66,14 @@ export function CounterServices({ categories }: { categories: ServiceCategory[] 
     <section className="band counter">
       <div className="wrap counter__grid">
         <div className="counter__feature">
-          <div className="counter__symbol" aria-hidden="true"><Layers size={50} strokeWidth={1.2} /></div>
-          <h2>Lamination &amp; binding</h2>
-          <p>Protect a document with lamination or bind your reports and assignments. Compare soft and hard lamination, tape binding and spiral binding.</p>
-          <Link href="/rates#lamination-and-binding" className="btn btn--line">See finishing rates <ArrowRight size={16} aria-hidden="true" /></Link>
+          <div className="counter__symbol" aria-hidden="true"><GraduationCap size={46} strokeWidth={1.2} /></div>
+          <h2>For schools, colleges and offices</h2>
+          <p>We compose, type and print notes, exam papers and assignments. We also print and photocopy in bulk for offices.</p>
+          <Link href="/bulk-printing" className="btn btn--line">Bulk printing <ArrowRight size={16} aria-hidden="true" /></Link>
+          <div className="counter__links">
+            <Link href="/notes-printing" className="link">Notes and exam papers</Link>
+            <Link href="/office-printing" className="link">Office printing</Link>
+          </div>
         </div>
         {others.length > 0 && <div>
           <h2>Other services</h2>

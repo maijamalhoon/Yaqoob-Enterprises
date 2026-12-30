@@ -1,17 +1,27 @@
 import Link from "next/link";
 import type { FigureId } from "./press/sheet-figures";
 
+const counterSteps: Partial<Record<FigureId, string[]>> = {
+  photocopying: ["Bring the original document.", "Choose paper size, colour and number of copies.", "Check the price before we copy."],
+  "lamination-binding": ["Bring your pages, or send a file to print.", "Choose lamination or binding.", "Check the price before we start."],
+  "document-scanning": ["Bring the original pages.", "Tell us if you need a PDF or JPG.", "Get your file on WhatsApp or email."],
+};
+
+const orderSteps = [
+  "Send your file on WhatsApp.",
+  "Choose paper size, colour and number of copies.",
+  "Confirm the price and arrange pickup or delivery.",
+];
+
 export function PrintingOrderDetails({ service }: { service: FigureId }) {
-  const photocopy = service === "photocopying";
+  const steps = counterSteps[service];
   return (
     <section className="band band--desk how" aria-labelledby="print-options-title">
       <div className="wrap how__grid">
         <div>
-          <h2 id="print-options-title">{photocopy ? "At the counter" : "How to order"}</h2>
+          <h2 id="print-options-title">{steps ? "At the counter" : "How to order"}</h2>
           <ol>
-            <li>{photocopy ? "Bring the original document." : "Send your file on WhatsApp."}</li>
-            <li>Choose paper size, colour and number of copies.</li>
-            <li>{photocopy ? "Check the price before we copy." : "Confirm the price and arrange pickup or delivery."}</li>
+            {(steps ?? orderSteps).map((step) => <li key={step}>{step}</li>)}
           </ol>
         </div>
         <div className="how__side">
@@ -26,7 +36,8 @@ export function PrintingOrderDetails({ service }: { service: FigureId }) {
             <Link href="/rates">Full rate list</Link>
             {service !== "printing" && <Link href="/printing">Document printing</Link>}
             {service !== "bulk-printing" && <Link href="/bulk-printing">Bulk orders</Link>}
-            <Link href="/contact">Pickup and delivery</Link>
+            {service !== "lamination-binding" && <Link href="/lamination-binding">Lamination and binding</Link>}
+            <Link href="/contact#delivery">Delivery areas</Link>
           </nav>
         </div>
       </div>
