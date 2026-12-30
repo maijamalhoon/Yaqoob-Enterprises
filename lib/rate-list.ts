@@ -78,6 +78,6 @@ export function ratePrice(label: string) {
 
 /** Lowest and highest amount in a published price such as "80–120*". */
 export function priceBounds(price: string) {
-  const [low, high = low] = price.replace("*", "").split("–").map(Number);
+  const [low, high = low] = price.replaceAll("*", "").split("–").map(Number);
   return { low, high };
 }
