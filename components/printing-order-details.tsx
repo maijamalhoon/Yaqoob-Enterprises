@@ -25,13 +25,15 @@ export function PrintingOrderDetails({ service }: { service: FigureId }) {
           </ol>
         </div>
         <div className="how__side">
-          <details>
-            <summary>Paper sizes and finishing options</summary>
-            <p>
-              Choose A4, A3 or Legal paper and one or both sides. Ask about
-              stapling, tape or spiral binding, and lamination.
-            </p>
-          </details>
+          {service !== "document-scanning" && (
+            <details>
+              <summary>Paper sizes and finishing options</summary>
+              <p>
+                Choose A4, A3 or Legal paper and one or both sides. Ask about
+                stapling, tape or spiral binding, and lamination.
+              </p>
+            </details>
+          )}
           <nav aria-label="Related printing services">
             <Link href="/rates">Full rate list</Link>
             {service !== "printing" && <Link href="/printing">Document printing</Link>}

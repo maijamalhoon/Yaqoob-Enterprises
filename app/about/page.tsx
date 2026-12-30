@@ -88,8 +88,7 @@ export default async function AboutPage() {
           <div className="wrap directory__group">
             <div className={styles.visit}>
               <h2>Visit the shop</h2>
-              <p>{settings.address}</p>
-              <p>{SHOP_LANDMARK}.</p>
+              <p>{settings.address}<br />{SHOP_LANDMARK}.</p>
               <div className={styles.actions}>
                 <TrackedLink eventName="directions_click" className="link" href={SHOP_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">
                   <Navigation size={16} aria-hidden="true" /> Get directions

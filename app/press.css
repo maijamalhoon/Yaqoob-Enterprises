@@ -307,7 +307,7 @@ html:has(.press) {
 .press-footer__brand p { max-width: 35ch; margin-top: .45rem; font-size: .89rem; color: #c0d0c3; }
 .press-footer__brand p:last-child { margin-top: .85rem; font-size: .8rem; }
 .press-footer nav, .press-footer__reach { display: grid; align-content: start; justify-items: start; }
-.press-footer h2 {
+.press .press-footer h2 {
   font-size: .76rem;
   letter-spacing: .1em;
   line-height: 1.5;
@@ -340,7 +340,7 @@ html:has(.press) {
 @media (min-width: 960px) { .press-footer__grid { grid-template-columns: 1.7fr 1fr .8fr 1fr; } .press-footer__brand { grid-column: auto; } }
 @media (min-width: 360px) and (max-width: 639px) {
   .press-footer__grid { grid-template-columns: .85fr 1.2fr; gap: 1.8rem 1rem; }
-  .press-footer__brand { grid-column: 1 / -1; }
+  .press-footer :is(.press-footer__brand, .press-footer__reach) { grid-column: 1 / -1; }
 }
 
 .press-bar {
