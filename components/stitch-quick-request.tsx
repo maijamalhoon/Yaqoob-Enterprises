@@ -13,7 +13,7 @@ interface StitchQuickRequestProps {
 }
 
 const requestLimit = 1600;
-const requestHint = "Describe what you need so we can prepare a quote.";
+const requestHint = "Tell us what you need so we can give you a price.";
 
 export function StitchQuickRequest({
   settings,
@@ -54,7 +54,7 @@ export function StitchQuickRequest({
 
   return (
     <div id="quick-request" className="quote-card">
-      <h2>Request a quote</h2>
+      <h2>Ask for a price</h2>
       <form id="whatsappForm" className="slip" onSubmit={handleSubmit}>
           <div className="slip__field">
             <label htmlFor="userName">Name <span className="field-hint">(optional)</span></label>
@@ -111,7 +111,7 @@ export function StitchQuickRequest({
             <button id="whatsapp-form-submit-btn" className="btn btn--key btn--big" type="submit">
               <BrandIcon name="whatsapp" size={18} badge={false} /> Continue on WhatsApp
             </button>
-            <small>Review your message and attach any files in WhatsApp.</small>
+            <small>Add your files in WhatsApp. We delete them after printing.</small>
           </div>
         </form>
     </div>

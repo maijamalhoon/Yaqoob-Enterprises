@@ -1,12 +1,14 @@
 import { JobList } from "@/components/press/job-list";
 import { PrintingOrderDetails } from "@/components/printing-order-details";
 import { ServiceLanding } from "@/components/printing-service-hero";
+import { DELIVERY_ANSWER } from "@/lib/delivery";
 import { landingMetadata } from "@/lib/service-seo";
 
 const service = {
   slug: "bulk-printing",
   title: "Bulk Printing & Photocopying in Karachi",
-  description: "Get a bulk quote for class packs, handouts and office copies in Akhtar Colony, Karachi. Send the page count, number of sets and deadline on WhatsApp.",
+  description: "We print and photocopy in bulk for schools, colleges, universities and offices. Send the pages and the number of copies, and we’ll tell you the price.",
+  searchDescription: "Bulk printing and photocopying for schools, colleges, universities and offices in Karachi. Send your pages and number of copies on WhatsApp for a price.",
 } as const;
 
 export const metadata = landingMetadata(service);
@@ -16,19 +18,20 @@ export default function BulkPrintingPage() {
     <ServiceLanding
       service={service}
       heading="Bulk printing & photocopying"
-      message="Could you quote for a bulk order? I’ll share the page count, number of sets and deadline."
-      actionLabel="Get a bulk quote"
+      message="I need a price for bulk printing. I’ll send the pages, number of copies and date."
+      actionLabel="Get a bulk price"
       ink="cyan"
       faqs={[
-        { q: "What affects the bulk rate?", a: "The price depends on the total number of pages, paper size, colour and finishing. We confirm your discount before printing." },
-        { q: "Can I bring a paper original?", a: "Yes. Bring the original in page order and tell us the number of complete copies you need." },
-        { q: "Can you deliver a large order?", a: "Send your area and deadline on WhatsApp. We’ll check delivery availability and charges for your address." },
+        { q: "How do I get a bulk price?", a: "Send the pages, number of copies, paper size and colour on WhatsApp. We’ll confirm your discount before printing." },
+        { q: "Can you type it for us first?", a: "Yes. We compose and type notes, exam papers and assignments, and then print them." },
+        { q: "Can I bring a paper original?", a: "Yes. Bring the pages in order and tell us how many full copies you need." },
+        { q: "Can you deliver a bulk order?", a: DELIVERY_ANSWER },
       ]}
     >
-      <JobList title="Orders by the set" items={[
-        { title: "Schools and tuition centres", note: "Worksheets, practice tests and revision packs." },
-        { title: "Colleges and universities", note: "Course notes, lab manuals and handouts." },
-        { title: "Offices and organisations", note: "Training guides, reports and document sets." },
+      <JobList title="Who we print for" items={[
+        { title: "Schools and tuition centres", note: "Worksheets, test papers and notes for every class.", href: "/notes-printing", linkLabel: "Notes and exam papers" },
+        { title: "Colleges and universities", note: "Course notes, assignments and lab manuals.", href: "/notes-printing", linkLabel: "Notes and assignments" },
+        { title: "Offices", note: "Reports, forms and training papers, sorted into sets.", href: "/office-printing", linkLabel: "Office printing" },
       ]} />
       <PrintingOrderDetails service={service.slug} />
     </ServiceLanding>

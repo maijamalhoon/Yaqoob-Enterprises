@@ -1,16 +1,20 @@
 import { Navigation } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { businessCity, businessLocationLabel } from "@/lib/business-display";
+import { businessLocationLabel } from "@/lib/business-display";
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
-import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
+import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
+import { shopPostalAddress } from "@/lib/business-schema";
 import { getContactSiteData, whatsappUrl } from "@/lib/data";
+import { DELIVERY_AREAS } from "@/lib/delivery";
 import { SITE_URL } from "@/lib/env";
 import type { FaqItem } from "@/lib/faq-data";
 import { rateGroups } from "@/lib/rate-list";
 import type { LandingService } from "@/lib/service-seo";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { BrandIcon } from "./brand-icon";
+import { FileCare } from "./file-care";
+import { GoogleRatingLink } from "./google-reviews";
 import { FaqList } from "./press/faq-list";
 import { GuideTrail } from "./press/service-guide";
 import { PageHead, type Ink } from "./press/page-head";
@@ -20,6 +24,9 @@ import { StitchFloatingActions } from "./stitch-floating-actions";
 import { StitchFooter } from "./stitch-footer";
 import { StitchHeader } from "./stitch-header";
 import { TrackedLink } from "./tracked-link";
+
+// Customers bring paper for these, so there is no file to delete.
+const broughtToShop = new Set<string>(["lamination-binding", "document-scanning"]);
 
 interface ServiceLandingProps {
   service: LandingService & { slug: FigureId };
@@ -50,7 +57,7 @@ export async function ServiceLanding({
     serviceType: heading,
     description: service.description,
     url: pageUrl,
-    areaServed: { "@type": "Place", name: businessLocationLabel(settings.address) },
+    areaServed: [businessLocationLabel(settings.address), ...DELIVERY_AREAS].map((name) => ({ "@type": "Place", name })),
     provider: {
       "@type": "LocalBusiness",
       "@id": `${SITE_URL}/#business`,
@@ -58,14 +65,7 @@ export async function ServiceLanding({
       telephone: phone,
       hasMap: SHOP_DIRECTIONS_URL,
       openingHoursSpecification: hours.length ? getOpeningHoursSpecification(hours) : undefined,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: settings.address,
-        addressLocality: businessCity(settings.address),
-        addressRegion: "Sindh",
-        postalCode: SHOP_LOCATION.postalCode,
-        addressCountry: "PK",
-      },
+      address: shopPostalAddress(settings.address),
     },
   };
   const faqSchema = {
@@ -109,7 +109,8 @@ export async function ServiceLanding({
               <Navigation size={18} aria-hidden="true" /> Get directions
             </TrackedLink>
           </div>
-          <p><small><ShopStatus hours={hours} /></small></p>
+          {!broughtToShop.has(service.slug) && <FileCare />}
+          <p className="page-head__facts"><ShopStatus hours={hours} /><GoogleRatingLink /></p>
         </PageHead>
         {children}
         <FaqList title="Common questions" items={faqs} />

@@ -8,6 +8,9 @@ export const SHOP_LOCATION = {
   placeId: "ChIJwZuhuDI9sz4RbB_ZNpaIcgM",
 } as const;
 
+/** Landmarks people use to find the shop, as listed on its Google profile. */
+export const SHOP_LANDMARK = "Next to Jumma Khan, near Jamia Masjid Muhammadi";
+
 // Leave origin unspecified so Google Maps uses the customer's starting point.
 export const SHOP_DIRECTIONS_URL = `https://www.google.com/maps/dir/?${new URLSearchParams({
   api: "1",

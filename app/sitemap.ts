@@ -21,6 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/bulk-printing`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/office-printing`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/photo-printing`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/lamination-binding`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/document-scanning`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${SITE_URL}/services`, changeFrequency: "weekly", priority: 0.85 },

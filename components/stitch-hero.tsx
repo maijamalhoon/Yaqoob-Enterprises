@@ -6,7 +6,9 @@ import { ArrowDown, MapPin, Store, Truck } from "lucide-react";
 import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
 import { whatsappUrl } from "@/lib/data";
 import type { BusinessSettings } from "@/lib/types";
+import { DELIVERY_FEE } from "@/lib/delivery";
 import { BrandIcon } from "./brand-icon";
+import { GoogleRatingLink } from "./google-reviews";
 import { TrackedLink } from "./tracked-link";
 
 // Only the homepage uses this face. Regenerate if the italic heading changes:
@@ -36,11 +38,14 @@ export function StitchHero({ settings, locationLabel }: StitchHeroProps) {
     <section id="hero-section" className="print-intro">
       <div className="wrap print-intro__grid">
         <div className="print-intro__copy">
-          <TrackedLink id="hero-directions-cta" className="shop-location" eventName="directions_click" href={SHOP_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">
-            <MapPin size={15} aria-hidden="true" />{locationLabel}
-          </TrackedLink>
+          <div className="print-intro__top">
+            <TrackedLink id="hero-directions-cta" className="shop-location" eventName="directions_click" href={SHOP_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">
+              <MapPin size={15} aria-hidden="true" />{locationLabel}
+            </TrackedLink>
+            <GoogleRatingLink />
+          </div>
           <h1>Your local<br /><em className={editorialFont.variable}>print shop.</em></h1>
-          <p>Document printing, photocopies and passport photos. Send us your files on WhatsApp for a quote.</p>
+          <p>Printing, photocopies and passport photos. Send your file on WhatsApp for a price. We delete it after printing.</p>
           <div className="print-intro__actions">
             <TrackedLink id="hero-whatsapp-cta" className="btn btn--key btn--big" eventName="whatsapp_click" href={order} target="_blank" rel="noopener noreferrer">
               <BrandIcon name="whatsapp" size={19} badge={false} /> Send a file
@@ -48,8 +53,8 @@ export function StitchHero({ settings, locationLabel }: StitchHeroProps) {
             <a className="btn btn--line btn--big" href="#rates-preview">View print rates <ArrowDown size={16} aria-hidden="true" /></a>
           </div>
           <div className="print-intro__pickup">
-            <Link href="/contact"><Store size={16} aria-hidden="true" /> In-store pickup</Link>
-            <a href="#quick-request"><Truck size={17} aria-hidden="true" /> Local delivery</a>
+            <Link href="/contact"><Store size={16} aria-hidden="true" /> Shop pickup</Link>
+            <Link href="/contact#delivery"><Truck size={17} aria-hidden="true" /> Delivery {DELIVERY_FEE}</Link>
           </div>
         </div>
         <figure className="print-cover">

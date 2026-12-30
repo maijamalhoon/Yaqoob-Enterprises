@@ -14,6 +14,8 @@ const samples = {
   "bulk-printing": documentPrint,
   "photo-printing": passportPrints,
   "office-printing": documentPrint,
+  "lamination-binding": documentPrint,
+  "document-scanning": copies,
 } as const;
 
 export type FigureId = keyof typeof samples | "nadra-esahulat";

@@ -127,6 +127,8 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
               <Link href="/printing">Document printing</Link>
               <Link href="/photocopying">Photocopying</Link>
               <Link href="/photo-printing">Photo prints</Link>
+              <Link href="/document-scanning">Scanning</Link>
+              <Link href="/lamination-binding">Lamination &amp; binding</Link>
             </nav>
           </div>
         )}

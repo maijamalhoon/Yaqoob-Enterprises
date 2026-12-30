@@ -67,7 +67,7 @@ export function StitchHeader({ settings, hours }: StitchHeaderProps) {
   function current(href: string, menu = MENU) {
     if (pathname === href) return "page";
     if (menu.some((item) => item.href === pathname)) return;
-    const printingPage = pathname === "/printing" || pathname === "/photocopying" || pathname.endsWith("-printing");
+    const printingPage = ["/printing", "/photocopying", "/document-scanning", "/lamination-binding"].includes(pathname) || pathname.endsWith("-printing");
     if (href === "/services" && (pathname.startsWith("/services/") || printingPage)) return "location";
   }
 

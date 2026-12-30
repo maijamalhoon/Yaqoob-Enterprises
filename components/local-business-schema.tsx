@@ -1,9 +1,11 @@
 import { shopPageTitle } from "@/lib/service-seo";
 import { SITE_URL } from "@/lib/env";
-import { businessCity, businessLocationLabel } from "@/lib/business-display";
+import { businessLocationLabel } from "@/lib/business-display";
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
+import { shopPostalAddress } from "@/lib/business-schema";
+import { priceBounds, rateGroups } from "@/lib/rate-list";
 import { serializeJsonLd } from "@/lib/structured-data";
-import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "@/lib/business-links";
+import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LANDMARK, SHOP_LOCATION } from "@/lib/business-links";
 import type { BusinessHour, BusinessSettings, CoverageArea, ServiceCategory } from "@/lib/types";
 
 const socialProfiles = [
@@ -29,7 +31,7 @@ export function LocalBusinessSchema({
   const openingHoursSpecification = getOpeningHoursSpecification(hours);
 
   const locationLabel = businessLocationLabel(settings.address);
-  const city = businessCity(settings.address);
+  const prices = rateGroups.flatMap((group) => group.items).map((item) => priceBounds(item.price));
   const businessId = `${SITE_URL}/#business`;
   const sameAs = [GOOGLE_BUSINESS_PROFILE_URL, ...socialProfiles];
   const publicCategories = categories
@@ -74,7 +76,10 @@ export function LocalBusinessSchema({
     image: imageUrl.startsWith("http") ? imageUrl : `${SITE_URL}${imageUrl}`,
     telephone: settings.phone_e164,
     description: `Printing, photocopying, passport photos and document preparation in ${locationLabel}.`,
+    // Several Karachi businesses share this name, so say which one this is.
+    disambiguatingDescription: `Print and photocopy shop in ${locationLabel}. ${SHOP_LANDMARK}.`,
     currenciesAccepted: "PKR",
+    priceRange: `Rs. ${Math.min(...prices.map(({ low }) => low))}–${Math.max(...prices.map(({ high }) => high))}`,
     hasMap: SHOP_DIRECTIONS_URL,
     hasOfferCatalog: serviceCatalog,
     geo: {
@@ -82,14 +87,7 @@ export function LocalBusinessSchema({
       latitude: SHOP_LOCATION.latitude,
       longitude: SHOP_LOCATION.longitude,
     },
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: settings.address,
-      addressLocality: city,
-      addressRegion: "Sindh",
-      postalCode: SHOP_LOCATION.postalCode,
-      addressCountry: "PK",
-    },
+    address: shopPostalAddress(settings.address),
     areaServed: coverage.map((area) => ({ "@type": "Place", name: area.name })),
     openingHoursSpecification,
     contactPoint: {
@@ -105,6 +103,8 @@ export function LocalBusinessSchema({
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: settings.business_name,
+    // Google falls back to these when it doesn't show the name above. Keep the host last, in lowercase.
+    alternateName: [`${settings.business_name} Karachi`, new URL(SITE_URL).host],
     url: SITE_URL,
     publisher: { "@id": businessId },
   };

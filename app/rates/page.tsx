@@ -8,7 +8,8 @@ import { StitchHeader } from "@/components/stitch-header";
 import { TrackedLink } from "@/components/tracked-link";
 import { getContactSiteData, whatsappUrl } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { rateGroups } from "@/lib/rate-list";
+import { DELIVERY_FEE, DELIVERY_SUMMARY } from "@/lib/delivery";
+import { priceBounds, rateGroups } from "@/lib/rate-list";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 const rateNavigation = [
@@ -39,7 +40,7 @@ const priceCatalog = {
     name: group.title,
     url: `${SITE_URL}/rates#${group.id}`,
     itemListElement: group.items.map((item) => {
-      const [low, high] = item.price.replace("*", "").split("–").map(Number);
+      const { low, high } = priceBounds(item.price);
       return {
         "@type": "Offer",
         itemOffered: { "@type": "Service", name: item.label },
@@ -47,7 +48,7 @@ const priceCatalog = {
         priceSpecification: {
           "@type": "PriceSpecification",
           priceCurrency: "PKR",
-          ...(high === undefined ? { price: low } : { minPrice: low, maxPrice: high }),
+          ...(low === high ? { price: low } : { minPrice: low, maxPrice: high }),
         },
       };
     }),
@@ -105,6 +106,7 @@ export default async function RatesPage() {
               </section>
             ))}
             <p className="fine-print">* Ranges depend on colour coverage and print quality. Photo paper is available in glossy and matte.</p>
+            <p className="fine-print">Delivery is {DELIVERY_FEE} in {DELIVERY_SUMMARY}.</p>
           </div>
         </div>
 

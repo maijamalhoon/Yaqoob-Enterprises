@@ -25,6 +25,14 @@
   color: var(--teal);
   text-decoration: none;
 }
+.print-intro__top { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.4rem; }
+.rating-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 1.75rem; font-size: .85rem; line-height: 1.3; text-decoration: none; }
+.rating-link:hover { text-decoration: underline; text-underline-offset: .25em; }
+.rating-link strong { font-weight: 680; }
+.rating-link svg, .reviews__rating svg { width: 1.05rem; height: 1.05rem; fill: #d39a2d; stroke: none; }
+.press .file-care { display: flex; align-items: flex-start; gap: .5rem; max-width: none; margin-top: 1.1rem; font-size: .87rem; line-height: 1.5; color: var(--soft); }
+.file-care svg { width: 1.1rem; height: 1.1rem; margin-top: .1rem; color: var(--teal); stroke-width: var(--icon-stroke); }
+.file-care a { color: var(--teal); text-underline-offset: .2em; }
 .print-intro .shop-location:hover { text-decoration: underline; text-underline-offset: .25em; }
 .press .print-intro h1 {
   margin: 1.15rem 0 1.35rem;
@@ -151,6 +159,42 @@
   background: var(--sage);
 }
 .service-links svg:last-child { margin-left: auto; }
+
+/* Real Google reviews. A swipeable row on phones, two columns on larger screens. */
+.reviews__grid {
+  display: grid;
+  grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+.reviews__grid > div > p { color: var(--soft); }
+.reviews__grid .reviews__rating { display: flex; align-items: center; gap: .9rem; margin-block: 1.1rem .5rem; color: var(--key); }
+.reviews__rating strong { font-size: clamp(3.4rem, 5vw, 4.6rem); font-weight: 615; letter-spacing: -.06em; line-height: 1; }
+.reviews__rating span { display: inline-flex; gap: .15rem; }
+.reviews__rating svg { width: 1.4rem; height: 1.4rem; }
+.reviews__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.3rem; margin-top: 1.3rem; }
+.press .reviews__list { columns: 2; column-gap: var(--grid-gap); margin-bottom: calc(-1 * var(--grid-gap)); }
+.reviews__list li { break-inside: avoid; padding-bottom: var(--grid-gap); }
+.press .reviews__list figure {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--edge);
+  background: #fff;
+}
+.reviews__list blockquote { margin: 0; font-size: .97rem; line-height: 1.55; }
+.reviews__list figcaption { display: flex; align-items: center; gap: .6rem; margin-top: auto; padding-top: .9rem; font-size: .87rem; font-weight: 620; }
+.reviews__list figcaption span {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--sage);
+  color: var(--teal);
+}
 
 .estimates { --ground: #1c4133; --on: #fffdf3; }
 .estimates__grid, .counter__grid, .get-in-touch > .wrap {
@@ -304,6 +348,7 @@
 .counter__feature h2 { font-size: clamp(1.8rem, 2.8vw, 2.5rem); }
 .counter__feature p { margin-top: .75rem; max-width: 36ch; color: #405549; }
 .counter__feature .btn { margin-top: 1.35rem; }
+.counter__links { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: .55rem; }
 .counter nav { margin-top: 1.1rem; border-top: 1px solid var(--line); }
 .counter nav a {
   display: flex;
@@ -333,7 +378,8 @@
 }
 .visit__row > svg { color: var(--teal); stroke-width: var(--icon-stroke); background: var(--paper); }
 .visit__row h3 { margin-bottom: .25rem; font-size: .93rem; }
-.visit__row :is(address, dl, a) { font-size: .95rem; font-style: normal; color: var(--soft); }
+.visit__row small { display: block; font-size: .87rem; }
+.visit__row :is(address, dl, a, p) { font-size: .95rem; font-style: normal; color: var(--soft); }
 .visit__row dl > div { display: flex; flex-wrap: wrap; column-gap: .6rem; }
 .visit__row dd { font-variant-numeric: tabular-nums; }
 .visit__row a { text-underline-offset: .2em; }
@@ -512,9 +558,22 @@
   .service-prints, .service-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .service-prints__caption { padding: .9rem; }
   .estimates__grid, .counter__grid, .get-in-touch > .wrap { gap: 2rem; }
+  .press .reviews__list { columns: 1; }
 }
 @media (max-width: 760px) {
-  .print-intro__grid, .estimates__grid, .counter__grid, .get-in-touch > .wrap { grid-template-columns: minmax(0, 1fr); }
+  .print-intro__grid, .estimates__grid, .counter__grid, .get-in-touch > .wrap, .reviews__grid { grid-template-columns: minmax(0, 1fr); }
+  .press .reviews__list {
+    display: flex;
+    gap: .7rem;
+    margin-inline: calc(-1 * var(--page-gutter));
+    margin-bottom: 0;
+    padding-inline: var(--page-gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--page-gutter);
+    scrollbar-width: none;
+  }
+  .reviews__list li { flex: 0 0 min(18rem, 80vw); padding-bottom: 0; scroll-snap-align: start; }
   .print-intro__grid { gap: 1.6rem; padding-block: 2rem 1.45rem; }
   .press .print-intro h1 { font-size: clamp(3.65rem, 11.8vw, 5.2rem); margin: .9rem 0 1.05rem; }
   .print-intro__copy > p { max-width: 43ch; }
@@ -557,6 +616,11 @@
   #home-page #hero-section {
     min-block-size: calc(var(--home-view) - 2rem);
     scroll-margin-block-start: 2rem;
+  }
+  /* Larger screens: size each section to its content, so there are no empty bands. */
+  @media (min-width: 761px) {
+    #home-page > main > section { min-block-size: 0; }
+    #home-page #hero-section { min-block-size: min(calc(var(--home-view) - 2rem), 38rem); }
   }
   @media (hover: hover) and (pointer: fine) {
     html:has(#home-page) { scroll-snap-type: y mandatory; }

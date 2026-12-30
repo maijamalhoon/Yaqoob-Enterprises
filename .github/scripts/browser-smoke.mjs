@@ -200,7 +200,7 @@ try {
   // even if CMS settings are stale or the data service is temporarily unavailable.
   for (const path of [
     "/printing", "/photocopying", "/color-printing", "/notes-printing",
-    "/bulk-printing", "/office-printing", "/photo-printing", "/nadra-esahulat",
+    "/bulk-printing", "/office-printing", "/photo-printing", "/lamination-binding", "/document-scanning", "/nadra-esahulat",
   ]) {
     const response = await page.request.get(`${baseUrl}${path}`);
     assert(response.ok(), `Service landing page ${path} returned ${response.status()}.`);
@@ -304,7 +304,8 @@ try {
   const seoPaths = [
     "/photo-printing", "/services/printing-photos/passport-size-photos",
     "/services/retail", "/services/retail/stationery-mobile-accessories",
-    "/printing", "/office-printing", "/color-printing", "/rates",
+    "/printing", "/photocopying", "/office-printing", "/color-printing", "/notes-printing", "/bulk-printing",
+    "/lamination-binding", "/document-scanning", "/services/typing-online/urdu-english-typing", "/rates",
     "/contact", "/about", "/services", "/nadra-esahulat",
     "/services/printing-photos/colour-black-white-printing",
   ];

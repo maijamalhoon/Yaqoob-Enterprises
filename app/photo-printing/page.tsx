@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { JobList } from "@/components/press/job-list";
 import { ServiceLanding } from "@/components/printing-service-hero";
+import { ratePrice } from "@/lib/rate-list";
 import { landingMetadata } from "@/lib/service-seo";
 
 const service = {
   slug: "photo-printing",
   title: "Passport Photos in Akhtar Colony",
   description: "Get eight passport-size photos with a white or blue background in Akhtar Colony, Karachi. Send a clear portrait and the size your form requires.",
+  searchDescription: `Eight passport-size photos for ${ratePrice("Passport Size Photos (Set of 8)")} in Akhtar Colony, Karachi. White or blue background, in the size your form needs, with a digital copy.`,
 } as const;
 
 export const metadata = landingMetadata(service);
