@@ -1,4 +1,4 @@
-import { resolveSiteUrl } from "@/lib/site-address";
+import { resolveSiteUrl } from "./site-address.ts";
 
 export const SUPABASE_URL =
   process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ienwbrrzsutbispaiymi.supabase.co";
