@@ -20,7 +20,8 @@ const samples = {
 
 export type FigureId = keyof typeof samples | "nadra-esahulat";
 
-export function SheetFigure({ id, sizes }: { id: FigureId; sizes: string }) {
+/** Set lead when the picture is the first thing on the page, so it loads at once. */
+export function SheetFigure({ id, sizes, lead = false }: { id: FigureId; sizes: string; lead?: boolean }) {
   if (id === "nadra-esahulat") {
     return (
       <div className="biometric-mark" aria-hidden="true">
@@ -29,5 +30,5 @@ export function SheetFigure({ id, sizes }: { id: FigureId; sizes: string }) {
     );
   }
 
-  return <Image src={samples[id]} alt="" sizes={sizes} />;
+  return <Image src={samples[id]} alt="" sizes={sizes} preload={lead} fetchPriority={lead ? "high" : undefined} />;
 }

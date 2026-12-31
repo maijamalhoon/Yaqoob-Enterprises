@@ -32,7 +32,7 @@
 .rating-link svg, .reviews__rating svg { width: 1.05rem; height: 1.05rem; fill: #d39a2d; stroke: none; }
 .press .file-care { display: flex; align-items: flex-start; gap: .5rem; max-width: none; margin-top: 1.1rem; font-size: .87rem; line-height: 1.5; color: var(--soft); }
 .file-care svg { width: 1.1rem; height: 1.1rem; margin-top: .1rem; color: var(--teal); stroke-width: var(--icon-stroke); }
-.file-care a { color: var(--teal); text-underline-offset: .2em; }
+.press .file-care a { color: var(--teal); text-decoration: underline; text-underline-offset: .2em; }
 .print-intro .shop-location:hover { text-decoration: underline; text-underline-offset: .25em; }
 .press .print-intro h1 {
   margin: 1.15rem 0 1.35rem;
@@ -311,6 +311,31 @@
 }
 .estimate__presets button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: white; }
 .estimate output span { display: inline-block; font-variant-numeric: tabular-nums; }
+.estimate__handover {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 1.1rem 0 1.2rem;
+  padding: 0;
+  border: 0;
+}
+.estimate__handover legend { margin-bottom: .5rem; padding: 0; color: var(--soft); font-size: .85rem; }
+.estimate__handover label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: 0 .8rem;
+  border: 1px solid #b8bfb2;
+  border-radius: 6px;
+  font-size: .92rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+.estimate__handover label:has(:checked) { border-color: var(--teal); background: var(--sage); }
+.estimate__handover label:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+.press .estimate__handover input { flex: none; width: 1.05rem; height: 1.05rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--teal); }
 .estimate__total { padding-block: 1rem .6rem; border-top: 1px dashed #b8bfb2; }
 .estimate output {
   font-size: clamp(1.9rem, 2.8vw, 2.75rem);
@@ -368,6 +393,14 @@
 .get-in-touch { border-top: 1px solid var(--line); }
 .get-in-touch > .wrap { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: start; }
 .visit { padding-block: .8rem; }
+.order-away {
+  align-self: center;
+  padding: clamp(1.4rem, 4vw, 2.4rem);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.order-away p { max-width: 46ch; margin-block: .8rem 1.3rem; color: var(--soft); }
 .visit__details { display: grid; max-width: 30rem; margin-block: 1rem 1.4rem; }
 .visit__row {
   display: flex;

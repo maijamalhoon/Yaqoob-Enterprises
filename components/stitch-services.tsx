@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, FileStack, GraduationCap, Layers, ScanLine } from "lucide-react";
 import { featuredRates } from "@/lib/rate-list";
+import { TYPING_PAGE } from "@/lib/service-seo";
 import type { ServiceCategory } from "@/lib/types";
 import { SheetFigure, type FigureId } from "./press/sheet-figures";
 import { ServiceIcon } from "./service-icon";
@@ -9,7 +10,7 @@ const featured: { id: FigureId; title: string; rate: string; unit: string }[] = 
   { id: "printing", title: "Document printing", rate: "A4 Print", unit: "A4 B&W page" },
   { id: "photocopying", title: "Photocopying", rate: "A4 Photocopy", unit: "A4 copy" },
   { id: "color-printing", title: "Colour printing", rate: "A4 · 70 GSM · Text", unit: "A4 text page" },
-  { id: "photo-printing", title: "Passport photos", rate: "Passport Size Photos (Set of 8)", unit: "set of 8" },
+  { id: "photo-printing", title: "Passport size photos", rate: "Passport Size Photos (Set of 8)", unit: "set of 8" },
 ];
 
 const related = [
@@ -72,6 +73,7 @@ export function CounterServices({ categories }: { categories: ServiceCategory[] 
           <Link href="/bulk-printing" className="btn btn--line">Bulk printing <ArrowRight size={16} aria-hidden="true" /></Link>
           <div className="counter__links">
             <Link href="/notes-printing" className="link">Notes and exam papers</Link>
+            <Link href={TYPING_PAGE} className="link">Composing and typing</Link>
             <Link href="/office-printing" className="link">Office printing</Link>
           </div>
         </div>

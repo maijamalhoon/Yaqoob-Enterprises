@@ -58,7 +58,11 @@ export function PageTracker() {
       const script = document.createElement("script");
       script.async = true;
       script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-      document.head.appendChild(script);
+      // Events wait in dataLayer, so the page itself can finish loading first.
+      const load = () => document.head.appendChild(script);
+      const whenIdle = () => "requestIdleCallback" in window ? window.requestIdleCallback(load) : setTimeout(load, 200);
+      if (document.readyState === "complete") whenIdle();
+      else window.addEventListener("load", whenIdle, { once: true });
     }
 
     window.gtag("event", "page_view", {
