@@ -186,6 +186,7 @@
 }
 .reviews__list blockquote { margin: 0; font-size: .97rem; line-height: 1.55; }
 .reviews__list figcaption { display: flex; align-items: center; gap: .6rem; margin-top: auto; padding-top: .9rem; font-size: .87rem; font-weight: 620; }
+.reviews__list figcaption span::before { content: attr(data-initial); }
 .reviews__list figcaption span {
   display: grid;
   place-items: center;

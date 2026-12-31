@@ -1,6 +1,7 @@
 // Runs against the test copy on Cloudflare itself. Reads only; signs nobody in and saves nothing.
 const base = process.env.BASE_URL.replace(/\/$/, "");
 const site = "https://yaqoobent.com";
+const live = base === site;
 const faults = [];
 const check = (ok, message) => { if (!ok) faults.push(message); };
 const get = async (path, headers = {}) => {
@@ -17,11 +18,31 @@ for (const url of pages) {
   const path = url.slice(site.length) || "/";
   const page = await get(path);
   check(page.status === 200, `${path} answered ${page.status}`);
-  check(/noindex/.test(page.headers.get("x-robots-tag") || ""), `${path} could be listed by Google`);
+  const hidden = /noindex/.test(page.headers.get("x-robots-tag") || "") || /<meta name="robots" content="[^"]*noindex/.test(page.body);
+  check(hidden !== live, live ? `${path} is hidden from Google` : `${path} could be listed by Google`);
   check(page.body.match(/<link rel="canonical" href="([^"]+)"/)?.[1]?.replace(/\/$/, "") === url.replace(/\/$/, ""), `${path} canonical`);
   check(!page.body.includes("yaqoob-enterprises.vercel.app"), `${path} names the old address`);
 }
-console.log(`${pages.length} pages answered, kept out of Google, and name ${site}.`);
+console.log(`${pages.length} pages answered, ${live ? "open to Google" : "kept out of Google"}, and name ${site}.`);
+
+// What the shop confirmed on 30 and 31 December 2026.
+for (const [path, words] of [["/", ["SMCHS", "KAMCHS", "Karsaz", "Stadium Road", "Dhoraji", "Mehmoodabad", "KDA Scheme 1"]], ["/contact", ["SMCHS", "KAMCHS", "Karsaz", "Stadium Road", "Dhoraji", "DHA, all phases", "PECHS, all blocks", "Mehmoodabad", "KDA Scheme 1"]], ["/photo-printing", ["5 to 15 minutes", "Do you take the photo at the shop?", "Dhoraji"]], ["/printing", ["5 to 15 minutes", "Karsaz"]], ["/rates", ["Stadium Road"]]]) {
+  const page = await get(path);
+  for (const word of words) check(page.body.includes(word), `${path} does not say ${word}`);
+}
+
+if (live) {
+  const goes = async (from, to) => { const answer = await fetch(from, { redirect: "manual" }); check(answer.status === 308 && new URL(answer.headers.get("location") || "x:").href === new URL(to).href, `${from} answered ${answer.status} to ${answer.headers.get("location")}`); };
+  await goes("http://yaqoobent.com/rates", `${site}/rates`);
+  await goes("https://www.yaqoobent.com/rates?a=1", `${site}/rates?a=1`);
+  if (process.env.OLD_ADDRESS_MOVED === "1") {
+    for (const url of pages) await goes(url.replace(site, "https://yaqoob-enterprises.vercel.app"), url);
+    await goes("https://yaqoob-enterprises.vercel.app/admin/login", `${site}/admin/login`);
+    console.log("The old address sends every page to the same page here.");
+  } else {
+    check((await fetch("https://yaqoob-enterprises.vercel.app/rates", { redirect: "manual" })).status === 200, "the old address must go on working");
+  }
+}
 
 const locked = await get("/admin/settings");
 check(locked.status === 307 && locked.headers.get("location")?.endsWith("/admin/login"), "admin is not locked");

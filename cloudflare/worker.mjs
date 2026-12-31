@@ -27,8 +27,13 @@ const pages = withPageStore(app, {
 
 const worker = {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.protocol === "http:" && url.host === mainHost) {
+      url.protocol = "https:";
+      return Response.redirect(url.href, 308);
+    }
     // Counting a visit is the only work most visitors cause, so do it without starting Next.js.
-    if (request.method === "POST" && new URL(request.url).pathname === "/api/analytics" && !isSignedIn(request)) {
+    if (request.method === "POST" && url.pathname === "/api/analytics" && !isSignedIn(request)) {
       return recordVisit(request, {
         siteUrl: SITE_ADDRESS,
         supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || SUPABASE_URL,
