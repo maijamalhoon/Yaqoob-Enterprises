@@ -22,7 +22,7 @@ export function landingMetadata({ slug, title, searchDescription, ...page }: Lan
     title: `${title} | Yaqoob Enterprises`,
     description,
     images: [{
-      url: "/opengraph-image",
+      url: "/opengraph-image.jpg",
       width: 1200,
       height: 630,
       alt: "Yaqoob Enterprises print shop in Akhtar Colony, Karachi",

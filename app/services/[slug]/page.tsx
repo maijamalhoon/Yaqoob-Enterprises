@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: seo.title,
       description: seo.description,
       images: [{
-        url: "/opengraph-image",
+        url: "/opengraph-image.jpg",
         width: 1200,
         height: 630,
         alt: `${category.title} — ${site.settings.business_name}`,
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       card: "summary_large_image",
       title: seo.title,
       description: seo.description,
-      images: ["/opengraph-image"],
+      images: ["/opengraph-image.jpg"],
     },
   };
 }

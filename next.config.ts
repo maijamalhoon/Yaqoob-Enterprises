@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
         destination: `${SITE_ADDRESS}/:path*`,
         permanent: true,
       },
+      { source: "/opengraph-image", destination: "/opengraph-image.jpg", permanent: true },
       {
         source: "/services/printing-photos/photocopy-scanning",
         destination: "/services/printing-photos/colour-black-white-printing",
@@ -76,6 +77,12 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Search engines should only ever list the shop's own address, never a test copy.
+      {
+        source: "/:path*",
+        missing: [{ type: "host", value: new URL(SITE_ADDRESS).host.replaceAll(".", "\\.") }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
       {
         source: "/(.*)",
         headers: [

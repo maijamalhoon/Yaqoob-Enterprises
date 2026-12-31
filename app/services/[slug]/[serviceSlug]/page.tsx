@@ -63,7 +63,7 @@ export async function generateMetadata({
       title: seo.title,
       description: seo.description,
       images: [{
-        url: "/opengraph-image",
+        url: "/opengraph-image.jpg",
         width: 1200,
         height: 630,
         alt: `${match.service.title} — ${site.settings.business_name}`,
@@ -73,7 +73,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: seo.title,
       description: seo.description,
-      images: ["/opengraph-image"],
+      images: ["/opengraph-image.jpg"],
     },
   };
 }

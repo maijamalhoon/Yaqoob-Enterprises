@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "yaqoob-enterprises",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "yaqoob-enterprises" }],
+  "images": { "binding": "IMAGES" },
+  // Ready-made pages, and the marks an admin save leaves so that they are made again.
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "146e5adb721d4974bc3accb4cb7c2a15" },
+    { "binding": "NEXT_TAG_CACHE_KV", "id": "146e5adb721d4974bc3accb4cb7c2a15" }
+  ],
+  "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }]
+}
