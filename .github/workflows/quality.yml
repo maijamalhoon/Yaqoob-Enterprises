@@ -44,3 +44,12 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Check the site address and the redirect from the old one
+        run: |
+          npm start > /tmp/yaqoob-address.log 2>&1 &
+          for attempt in {1..30}; do
+            curl --fail --silent --output /dev/null http://127.0.0.1:3000/ && break
+            sleep 2
+          done
+          node --experimental-strip-types .github/scripts/site-address-check.mjs || { tail -n 60 /tmp/yaqoob-address.log; exit 1; }

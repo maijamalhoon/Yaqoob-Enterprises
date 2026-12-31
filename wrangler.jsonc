@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "yaqoob-enterprises",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "rules": [{ "type": "Text", "globs": ["**/BUILD_ID"], "fallthrough": true }],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "workers_dev": true,
+  "preview_urls": false,
+  // The shop's own address. www is sent on to it by next.config.ts.
+  "routes": [
+    { "pattern": "yaqoobent.com", "custom_domain": true },
+    { "pattern": "www.yaqoobent.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "yaqoob-enterprises" }],
+  "images": { "binding": "IMAGES" },
+  // Ready-made pages, and the marks an admin save leaves so that they are made again.
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "146e5adb721d4974bc3accb4cb7c2a15" },
+    { "binding": "NEXT_TAG_CACHE_KV", "id": "146e5adb721d4974bc3accb4cb7c2a15" }
+  ],
+  // PageMaker draws pages and runs the admin (cloudflare/worker.mjs).
+  "durable_objects": {
+    "bindings": [
+      { "name": "PAGE_MAKER", "class_name": "PageMaker" },
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PageMaker", "DOQueueHandler"] }]
+}

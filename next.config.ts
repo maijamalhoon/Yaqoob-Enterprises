@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { OLD_SITE_HOST, SITE_ADDRESS } from "./lib/site-address";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 const supabaseUrl = new URL(
@@ -49,6 +50,20 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Old links, bookmarks and Google results carry on to the same page on our own domain.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: OLD_SITE_HOST.replaceAll(".", "\\.") }],
+        destination: `${SITE_ADDRESS}/:path*`,
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.yaqoobent\\.com" }],
+        destination: `${SITE_ADDRESS}/:path*`,
+        permanent: true,
+      },
+      { source: "/opengraph-image", destination: "/opengraph-image.jpg", permanent: true },
       {
         source: "/services/printing-photos/photocopy-scanning",
         destination: "/services/printing-photos/colour-black-white-printing",
@@ -68,6 +83,12 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Search engines should only ever list the shop's own address, never a test copy.
+      {
+        source: "/:path*",
+        missing: [{ type: "host", value: new URL(SITE_ADDRESS).host.replaceAll(".", "\\.") }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
       {
         source: "/(.*)",
         headers: [

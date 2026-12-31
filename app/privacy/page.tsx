@@ -21,13 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
       url: "/privacy",
       title: socialTitle,
       description,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${settings.business_name} privacy information` }],
+      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `${settings.business_name} privacy information` }],
     },
     twitter: {
       card: "summary_large_image",
       title: socialTitle,
       description,
-      images: ["/opengraph-image"],
+      images: ["/opengraph-image.jpg"],
     },
   };
 }

@@ -15,6 +15,9 @@ export type LandingService = {
   searchDescription?: string;
 };
 
+/** Typing has one page, inside the services catalogue. */
+export const TYPING_PAGE = "/services/typing-online/urdu-english-typing";
+
 export function landingMetadata({ slug, title, searchDescription, ...page }: LandingService): Metadata {
   const description = searchDescription ?? page.description;
   const canonical = `${SITE_URL}/${slug}`;
@@ -22,7 +25,7 @@ export function landingMetadata({ slug, title, searchDescription, ...page }: Lan
     title: `${title} | Yaqoob Enterprises`,
     description,
     images: [{
-      url: "/opengraph-image",
+      url: "/opengraph-image.jpg",
       width: 1200,
       height: 630,
       alt: "Yaqoob Enterprises print shop in Akhtar Colony, Karachi",

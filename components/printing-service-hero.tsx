@@ -6,10 +6,10 @@ import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
 import { shopPostalAddress } from "@/lib/business-schema";
 import { getContactSiteData, whatsappUrl } from "@/lib/data";
-import { DELIVERY_AREAS } from "@/lib/delivery";
+import { DELIVERY_AREAS, DELIVERY_FEE, DELIVERY_SUMMARY } from "@/lib/delivery";
 import { SITE_URL } from "@/lib/env";
 import type { FaqItem } from "@/lib/faq-data";
-import { rateGroups } from "@/lib/rate-list";
+import { priceBounds, rateGroups, ratesForService } from "@/lib/rate-list";
 import type { LandingService } from "@/lib/service-seo";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { BrandIcon } from "./brand-icon";
@@ -18,11 +18,13 @@ import { GoogleRatingLink } from "./google-reviews";
 import { FaqList } from "./press/faq-list";
 import { GuideTrail } from "./press/service-guide";
 import { PageHead, type Ink } from "./press/page-head";
+import { PriceDesk } from "./press/price-desk";
 import type { FigureId } from "./press/sheet-figures";
 import { ShopStatus } from "./shop-status";
 import { StitchFloatingActions } from "./stitch-floating-actions";
 import { StitchFooter } from "./stitch-footer";
 import { StitchHeader } from "./stitch-header";
+import { StitchVisitShop } from "./stitch-visit-shop";
 import { TrackedLink } from "./tracked-link";
 
 // Customers bring paper for these, so there is no file to delete.
@@ -49,6 +51,10 @@ export async function ServiceLanding({
   const pageUrl = `${SITE_URL}/${service.slug}`;
   const rates = rateGroups.find((group) => group.items.some((item) => item.label === rateLabel));
   const rate = rates?.items.find((item) => item.label === rateLabel);
+  const whatsappNumber = settings.whatsapp_e164 || phone;
+  const locationLabel = businessLocationLabel(settings.address);
+  const deskRates = ratesForService(service.slug);
+  const inPerson = broughtToShop.has(service.slug);
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -57,7 +63,13 @@ export async function ServiceLanding({
     serviceType: heading,
     description: service.description,
     url: pageUrl,
-    areaServed: [businessLocationLabel(settings.address), ...DELIVERY_AREAS].map((name) => ({ "@type": "Place", name })),
+    areaServed: [locationLabel, ...DELIVERY_AREAS].map((name) => ({ "@type": "Place", name })),
+    offers: rate && {
+      "@type": "Offer",
+      price: priceBounds(rate.price).low,
+      priceCurrency: "PKR",
+      url: pageUrl,
+    },
     provider: {
       "@type": "LocalBusiness",
       "@id": `${SITE_URL}/#business`,
@@ -98,7 +110,7 @@ export async function ServiceLanding({
           <div className="page-head__actions">
             <TrackedLink
               eventName="whatsapp_click"
-              href={whatsappUrl(settings.whatsapp_e164 || phone, inquiry)}
+              href={whatsappUrl(whatsappNumber, inquiry)}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn--big btn--key"
@@ -109,11 +121,30 @@ export async function ServiceLanding({
               <Navigation size={18} aria-hidden="true" /> Get directions
             </TrackedLink>
           </div>
-          {!broughtToShop.has(service.slug) && <FileCare />}
+          {!inPerson && <FileCare />}
           <p className="page-head__facts"><ShopStatus hours={hours} /><GoogleRatingLink /></p>
         </PageHead>
+        {deskRates && (
+          <PriceDesk id="price" title="How much will it cost?" rates={deskRates} whatsappNumber={whatsappNumber} businessName={settings.business_name} />
+        )}
         {children}
         <FaqList title="Common questions" items={faqs} />
+        <section className="band band--desk get-in-touch" aria-label="Visit the shop or order on WhatsApp">
+          <div className="wrap">
+            <StitchVisitShop settings={settings} hours={hours} locationLabel={locationLabel} />
+            <div className="order-away">
+              <h2>{inPerson ? "Ask before you come" : "Can’t come to the shop?"}</h2>
+              <p>
+                {inPerson
+                  ? "Send a photo of your papers on WhatsApp. We’ll tell you the price and the time."
+                  : `Send your file on WhatsApp. We print it and bring it to you for ${DELIVERY_FEE} in ${DELIVERY_SUMMARY}.`}
+              </p>
+              <TrackedLink eventName="whatsapp_click" href={whatsappUrl(whatsappNumber, inquiry)} target="_blank" rel="noopener noreferrer" className="btn btn--key">
+                <BrandIcon name="whatsapp" size={18} badge={false} /> {actionLabel}
+              </TrackedLink>
+            </div>
+          </div>
+        </section>
       </main>
       <StitchFooter settings={settings} hours={hours} />
       <StitchFloatingActions settings={settings} whatsappMessage={inquiry} />

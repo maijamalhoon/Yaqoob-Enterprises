@@ -20,8 +20,9 @@ export default async function NadraStatusPage() {
       <StitchHeader settings={settings} hours={hours} />
       <main id="main-content">
         <PageHead title="NADRA e-Sahulat" ink="desk">
-          <p>This service is currently unavailable at our shop.</p>
+          <p>This service is currently unavailable at our shop. You can still get your photocopies and prints here before you go to a NADRA office.</p>
           <div className="page-head__actions">
+            <Link href="/photocopying" className="btn btn--line">Photocopy & photostat</Link>
             <Link href="/services" className="btn btn--key">Browse available services <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </PageHead>

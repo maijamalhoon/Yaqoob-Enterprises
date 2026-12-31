@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { SITE_URL } from "@/lib/env";
 import { sendAnalytics } from "@/lib/send-analytics";
 
 declare global {
@@ -20,8 +21,7 @@ export function PageTracker() {
 
     // Do not dispatch page-view telemetry from Vercel previews or CI hosts.
     // The ingestion route independently enforces the production boundary.
-    const canonicalOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://yaqoob-enterprises.vercel.app").origin;
-    if (window.location.origin !== canonicalOrigin) return;
+    if (window.location.origin !== new URL(SITE_URL).origin) return;
 
     const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
     if (isAdmin) return;
@@ -58,7 +58,11 @@ export function PageTracker() {
       const script = document.createElement("script");
       script.async = true;
       script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-      document.head.appendChild(script);
+      // Events wait in dataLayer, so the page itself can finish loading first.
+      const load = () => document.head.appendChild(script);
+      const whenIdle = () => "requestIdleCallback" in window ? window.requestIdleCallback(load) : setTimeout(load, 200);
+      if (document.readyState === "complete") whenIdle();
+      else window.addEventListener("load", whenIdle, { once: true });
     }
 
     window.gtag("event", "page_view", {

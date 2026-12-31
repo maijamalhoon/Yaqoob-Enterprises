@@ -1,7 +1,7 @@
 import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "../../lib/business-links.ts";
 import { chromium } from "playwright";
 
-const baseUrl = (process.env.BASE_URL || "https://yaqoob-enterprises.vercel.app").replace(/\/$/, "");
+const baseUrl = (process.env.BASE_URL || "https://yaqoobent.com").replace(/\/$/, "");
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -60,6 +60,10 @@ async function assertHomepage(page, label, { mobileNav }) {
     assert(estimateUrl.searchParams.get("text")?.includes("Sets of 8: 2"), `${label}: quote link lost the selected quantity.`);
     await calculator.getByRole("button", { name: "Set quantity to 5", exact: true }).click();
     assert(await calculator.locator("output").innerText() === "Rs. 1,000", `${label}: preset did not update the price.`);
+    await calculator.getByRole("radio", { name: "Delivery, Rs. 300" }).check();
+    assert(await calculator.locator("output").innerText() === "Rs. 1,300", `${label}: delivery fee is missing from the total.`);
+    const deliveryUrl = new URL(await calculator.locator('a[href^="https://wa.me/"]').getAttribute("href"));
+    assert(deliveryUrl.searchParams.get("text")?.includes("Delivery (Rs. 300)"), `${label}: WhatsApp message lost the delivery choice.`);
     const presetUrl = new URL(await calculator.locator('a[href^="https://wa.me/"]').getAttribute("href"));
     assert(presetUrl.searchParams.get("text")?.includes("Sets of 8: 5"), `${label}: preset did not update the quote.`);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -207,6 +211,13 @@ try {
     const html = await response.text();
     assert(html.includes(`href="${SHOP_DIRECTIONS_URL.replaceAll("&", "&amp;")}"`), `${path} has stale customer directions.`);
   }
+  // Prices that are a range must stay a range in the total.
+  await openHealthy(page, "/color-printing");
+  await page.locator("#price").getByRole("radio", { name: "A4 Full Colour" }).check();
+  await page.locator("#price").getByRole("button", { name: "Set quantity to 10", exact: true }).click();
+  assert((await page.locator("#price output").innerText()) === "Rs. 400–500", "Colour printing estimate lost its price range.");
+  assert((await page.locator("#visit-shop address").count()) === 1, "Service page is missing the shop address.");
+  await openHealthy(page, "/contact");
   const contactBusinessSchema = (await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) => nodes.flatMap((node) => { try { return [JSON.parse(node.textContent || "{}")]; } catch { return []; } }))).find((item) => item?.["@type"] === "LocalBusiness");
   assert(contactBusinessSchema?.hasMap === SHOP_DIRECTIONS_URL, "Contact schema points to wrong map.");
 

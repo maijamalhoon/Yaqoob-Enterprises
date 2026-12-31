@@ -1,7 +1,7 @@
 import { JobList } from "@/components/press/job-list";
 import { PrintingOrderDetails } from "@/components/printing-order-details";
 import { ServiceLanding } from "@/components/printing-service-hero";
-import { DELIVERY_ANSWER } from "@/lib/delivery";
+import { DELIVERY_ANSWER, SMALL_JOB_TIME } from "@/lib/delivery";
 import { ratePrice } from "@/lib/rate-list";
 import { landingMetadata } from "@/lib/service-seo";
 
@@ -25,6 +25,7 @@ export default function PrintingPage() {
       faqs={[
         { q: "Which file format should I send?", a: "A PDF keeps your layout and fonts in place. We also accept Word files and images." },
         { q: "Can you print selected pages?", a: "Yes. Send the page numbers and tell us if any pages need colour or double-sided printing." },
+        { q: "How long does printing take?", a: `A small job usually takes ${SMALL_JOB_TIME}. For a big order, ask us on WhatsApp for a time.` },
         { q: "Can I get local delivery?", a: DELIVERY_ANSWER },
       ]}
     >

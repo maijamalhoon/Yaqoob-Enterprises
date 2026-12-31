@@ -199,12 +199,14 @@ async function loadContactSiteData(): Promise<{ settings: BusinessSettings; hour
 }
 
 export const getContactSiteData = unstable_cache(loadContactSiteData, ["public-contact-data-v3"], {
-  revalidate: 300,
+  // Admin saves refresh pages at once. This is only the fallback, and each refresh is a KV write.
+  revalidate: 3600,
   tags: ["site-data"],
 });
 
 const getCachedSiteData = unstable_cache(loadSiteData, ["public-site-data-v10"], {
-  revalidate: 300,
+  // Admin saves refresh pages at once. This is only the fallback, and each refresh is a KV write.
+  revalidate: 3600,
   tags: ["site-data"],
 });
 

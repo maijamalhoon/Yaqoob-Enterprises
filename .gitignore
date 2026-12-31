@@ -37,3 +37,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 
+
+# cloudflare
+.open-next/
+.wrangler/
+.dev.vars
+wrangler.local.jsonc

@@ -29,9 +29,9 @@ export const rateGroups: RateGroup[] = [
     title: "Colour printing",
     items: [
       { label: "A4 · 70 GSM · Text", price: "30", featured: true, previewLabel: "A4 Colour Text" },
-      { label: "A4 · 70 GSM · Full Colour", price: "40–50" },
-      { label: "A4 · 130 GSM Photo Paper", price: "60–100*" },
-      { label: "A4 · 200+ GSM Photo Paper", price: "80–200*" },
+      { label: "A4 · 70 GSM · Full Colour", price: "40–50", previewLabel: "A4 Full Colour" },
+      { label: "A4 · 130 GSM Photo Paper", price: "60–100*", previewLabel: "A4 Photo Paper, 130 GSM" },
+      { label: "A4 · 200+ GSM Photo Paper", price: "80–200*", previewLabel: "A4 Photo Paper, 200+ GSM" },
       { label: "A4 Glossy Sticker Print", price: "100–200*" },
       { label: "A3 Colour Print", price: "150–300*" },
     ],
@@ -69,11 +69,29 @@ export const featuredRates = rateGroups.flatMap((group) =>
   group.items.filter((item) => item.featured),
 );
 
-/** The published price for one label. Fails the build if the label is renamed. */
-export function ratePrice(label: string) {
+/** One published rate. Fails the build if the label is renamed. */
+function findRate(label: string) {
   const item = rateGroups.flatMap((group) => group.items).find((entry) => entry.label === label);
   if (!item) throw new Error(`No published rate for "${label}"`);
-  return `Rs. ${item.price}`;
+  return item;
+}
+
+export function ratePrice(label: string) {
+  return `Rs. ${findRate(label).price}`;
+}
+
+/** The rates a customer can work out on each service page. */
+const serviceRates: Record<string, RateItem[]> = {
+  printing: ["A4 Print", "A4 · 70 GSM · Text", "A4 · 70 GSM · Full Colour", "A3 Print / Photocopy"].map(findRate),
+  photocopying: ["A4 Photocopy", "A3 Print / Photocopy", "CNIC Photocopy (4 copies)", "CNIC Photocopy (8 copies)"].map(findRate),
+  "color-printing": rateGroups.find((group) => group.id === "colour-printing")!.items,
+  "photo-printing": rateGroups.find((group) => group.id === "photos")!.items,
+  "lamination-binding": rateGroups.find((group) => group.id === "lamination-and-binding")!.items,
+  "notes-printing": ["A4 Print", "A4 Photocopy", "Tape Binding", "Spiral Binding"].map(findRate),
+};
+
+export function ratesForService(slug: string) {
+  return serviceRates[slug];
 }
 
 /** Lowest and highest amount in a published price such as "80–120*". */

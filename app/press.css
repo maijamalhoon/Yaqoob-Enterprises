@@ -323,6 +323,7 @@ html:has(.press) {
   font-size: .91rem;
   text-decoration: none;
 }
+.press-footer nav a { padding-block: .3rem; line-height: 1.35; }
 .press-footer a:hover { text-decoration: underline; text-underline-offset: .22em; }
 .press-footer__end {
   display: flex;
@@ -399,6 +400,8 @@ html:has(.press) {
 .page-head__copy > p { max-width: 49ch; margin-top: 1rem; color: var(--soft); font-size: clamp(1rem, 1.4vw, 1.16rem); }
 .page-head__actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.4rem; }
 .page-head__copy > .page-head__facts { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.4rem; font-size: .85rem; }
+/* "Open now" arrives after the first paint. One fact per line keeps the picture below from moving. */
+@media (max-width: 520px) { .page-head__copy > .page-head__facts { flex-direction: column; align-items: flex-start; } }
 .page-head__copy > .rating-link { margin-top: 1rem; }
 .page-head__sheet { overflow: hidden; border-radius: var(--edge); border: 1px solid #cdd3c7; }
 .page-head__sheet img { width: 100%; height: auto; aspect-ratio: 1.72; object-fit: cover; }

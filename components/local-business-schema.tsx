@@ -75,7 +75,7 @@ export function LocalBusinessSchema({
     mainEntityOfPage: { "@id": `${SITE_URL}/#homepage` },
     image: imageUrl.startsWith("http") ? imageUrl : `${SITE_URL}${imageUrl}`,
     telephone: settings.phone_e164,
-    description: `Printing, photocopying, passport photos and document preparation in ${locationLabel}.`,
+    description: `Printing, photocopy, document scanning, passport size photos, lamination, binding and composing in ${locationLabel}.`,
     // Several Karachi businesses share this name, so say which one this is.
     disambiguatingDescription: `Print and photocopy shop in ${locationLabel}. ${SHOP_LANDMARK}.`,
     currenciesAccepted: "PKR",

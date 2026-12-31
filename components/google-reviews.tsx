@@ -37,7 +37,7 @@ export function GoogleReviews() {
             <li key={name}>
               <figure>
                 <blockquote><p>“{text}”</p></blockquote>
-                <figcaption><span aria-hidden="true">{name[0]}</span>{name}</figcaption>
+                <figcaption><span aria-hidden="true" data-initial={name[0]} />{name}</figcaption>
               </figure>
             </li>
           ))}
