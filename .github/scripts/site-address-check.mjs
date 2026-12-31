@@ -41,7 +41,7 @@ for (const url of locations) {
 for (const path of ["/", "/rates", "/services/printing-photos?utm_source=google&utm_medium=organic", "/admin/login", "/sitemap.xml"]) {
   const old = await get(path, OLD_SITE_HOST);
   assert(old.status === 308, `Old address ${path} returned ${old.status}, not a permanent redirect.`);
-  assert(old.location === (path === "/" ? SITE_ADDRESS : `${SITE_ADDRESS}${path}`), `Old address ${path} goes to ${old.location}.`);
+  assert(old.location && new URL(old.location).href === new URL(path, SITE_ADDRESS).href, `Old address ${path} goes to ${old.location}.`);
 }
 
 const lookalike = await get("/rates", "yaqoob-enterprises-git-main.vercel.app");
