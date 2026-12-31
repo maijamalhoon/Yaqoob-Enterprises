@@ -57,6 +57,12 @@ const nextConfig: NextConfig = {
         destination: `${SITE_ADDRESS}/:path*`,
         permanent: true,
       },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.yaqoobent\\.com" }],
+        destination: `${SITE_ADDRESS}/:path*`,
+        permanent: true,
+      },
       { source: "/opengraph-image", destination: "/opengraph-image.jpg", permanent: true },
       {
         source: "/services/printing-photos/photocopy-scanning",

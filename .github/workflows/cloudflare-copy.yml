@@ -1,0 +1,75 @@
+name: Cloudflare copy
+
+on:
+  push:
+    branches: ["trial/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-copy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "1"
+  WRANGLER_SEND_METRICS: "false"
+  TEST_COPY: https://yaqoob-enterprises.jamalarain186.workers.dev
+
+jobs:
+  workers-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:fallback && npm run test:admin
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.62.0
+      - run: npx playwright install --with-deps chromium
+      - name: Start the Workers runtime
+        run: |
+          npx opennextjs-cloudflare populateCache local
+          nohup npx wrangler dev --port 8788 --local > /tmp/worker.log 2>&1 &
+          for attempt in {1..45}; do
+            curl --fail --silent --output /dev/null http://127.0.0.1:8788/ && exit 0
+            sleep 2
+          done
+          tail -n 60 /tmp/worker.log; exit 1
+      - name: Address, canonical links and redirects
+        env: { PORT: "8788" }
+        run: node --experimental-strip-types .github/scripts/site-address-check.mjs
+      - name: Customer journey in a browser
+        env: { BASE_URL: "http://127.0.0.1:8788" }
+        run: node .github/scripts/browser-smoke.mjs
+      - name: Every page, many times
+        env: { BASE_URL: "http://127.0.0.1:8788", ROUNDS: "5" }
+        run: node .github/scripts/load-check.mjs
+      - if: failure()
+        run: tail -n 120 /tmp/worker.log || true
+
+  deployed-copy:
+    needs: workers-runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Is the test copy on Cloudflare yet?
+        id: up
+        run: echo "code=$(curl --silent --output /dev/null --write-out '%{http_code}' $TEST_COPY/robots.txt)" >> "$GITHUB_OUTPUT"
+      - if: steps.up.outputs.code == '200'
+        run: |
+          curl --silent --head $TEST_COPY/ | grep -i "x-robots-tag: noindex"
+          npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.62.0
+          npx playwright install --with-deps chromium
+          BASE_URL=$TEST_COPY node .github/scripts/browser-smoke.mjs
+          BASE_URL=$TEST_COPY ROUNDS=30 node .github/scripts/load-check.mjs

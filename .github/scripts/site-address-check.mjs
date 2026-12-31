@@ -38,13 +38,13 @@ for (const url of locations) {
   assert(!shared || shared.startsWith(`${SITE_ADDRESS}/`), `${path} shares a picture from ${shared}.`);
 }
 
-for (const path of ["/", "/rates", "/services/printing-photos?utm_source=google&utm_medium=organic", "/admin/login", "/sitemap.xml"]) {
-  const old = await get(path, OLD_SITE_HOST);
-  assert(old.status === 308, `Old address ${path} returned ${old.status}, not a permanent redirect.`);
-  assert(old.location && new URL(old.location).href === new URL(path, SITE_ADDRESS).href, `Old address ${path} goes to ${old.location}.`);
+for (const host of [OLD_SITE_HOST, "www.yaqoobent.com"]) for (const path of ["/", "/rates", "/services/printing-photos?utm_source=google&utm_medium=organic", "/admin/login", "/sitemap.xml"]) {
+  const old = await get(path, host);
+  assert(old.status === 308, `${host}${path} returned ${old.status}, not a permanent redirect.`);
+  assert(old.location && new URL(old.location).href === new URL(path, SITE_ADDRESS).href, `${host}${path} goes to ${old.location}.`);
 }
 
 const lookalike = await get("/rates", "yaqoob-enterprises-git-main.vercel.app");
 assert(lookalike.status === 200, "Only the old live address should redirect, not test copies.");
 
-console.log(`Site address check passed: ${locations.length} pages on ${SITE_ADDRESS}; the old address redirects with its path.`);
+console.log(`Site address check passed: ${locations.length} pages on ${SITE_ADDRESS}; the old address and www redirect with their path.`);
