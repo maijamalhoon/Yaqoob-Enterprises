@@ -7,9 +7,9 @@ function setup({ body = "v1", headers = {}, status = 200 } = {}) {
   const data = new Map();
   const kv = {
     async get(key, type) { const value = data.get(key); return value === undefined ? null : type === "arrayBuffer" ? value.slice().buffer : String(value); },
-    async put(key, value) { data.set(key, value); },
+    async put(key, value) { state.writes += 1; if (state.full) throw new Error("free usage limit"); data.set(key, value); },
   };
-  const state = { body, calls: 0, waiting: [], fail: false };
+  const state = { body, writes: 0, full: false, calls: 0, waiting: [], fail: false };
   const app = { async fetch() {
     state.calls += 1;
     if (state.fail) return new Response("Worker exceeded resource limits", { status: 503 });
@@ -156,4 +156,24 @@ test("an old copy handed out by Next.js is replaced soon, not a day later", asyn
   Date.now = () => clock() + 11 * 60 * 1000;
   try { assert.equal((await visit(HOME)).headers.get("x-page-store"), "refreshing"); } finally { Date.now = clock; }
   assert.equal(state.calls, 2);
+});
+
+test("many visitors at once cost one write, also after a save", async () => {
+  const { data, state, visit } = setup();
+  await Promise.all(Array.from({ length: 20 }, () => visit(HOME)));
+  assert.equal(state.writes, 1);
+  data.set(SAVED_AT_KEY, Date.now());
+  const clock = Date.now;
+  Date.now = () => clock() + 100_000;
+  try {
+    for (let i = 0; i < 20; i += 1) { const seen = await visit(HOME); assert.equal(seen.status, 200); }
+    assert.equal(state.writes, 2);
+  } finally { Date.now = clock; }
+});
+
+test("when KV takes no more writes the site goes on answering and stops trying for a while", async () => {
+  const { state, visit } = setup();
+  state.full = true;
+  for (let i = 0; i < 10; i += 1) { const page = await visit(`https://yaqoobent.com/page-${i}`); assert.equal(page.status, 200); assert.equal(page.text, "v1"); }
+  assert.equal(state.writes, 1);
 });

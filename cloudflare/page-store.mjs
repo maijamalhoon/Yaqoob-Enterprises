@@ -19,7 +19,12 @@ const STAMP_MEMORY_MS = 20 * 1000;
 const RETRY_MS = 20 * 1000;
 /** Next.js handed out an old page while it makes a new one: look again after this long. */
 const OLD_COPY_MS = 10 * 60 * 1000;
+/** One page is written once in this time, however many visitors ask for it at the same moment. */
+const SAME_PAGE_MS = 60 * 1000;
+/** When KV takes no more writes today, pages are still served; writing is tried again after this long. */
+const WRITE_PAUSE_MS = 10 * 60 * 1000;
 export const SAVED_AT_KEY = "site-saved-at";
+const REFRESH_HEADER = "x-page-store-refresh";
 
 const SEGMENT = /^\/[\w$()[\].@!%/-]{0,200}$/;
 const SIGNED_IN = /(?:^|;\s*)sb-[\w-]+-auth-token/;
@@ -29,10 +34,14 @@ const decoder = new TextDecoder();
 
 let stamp = { value: 0, readAt: 0 };
 const refreshing = new Map();
+const written = new Map();
+let writingPausedUntil = 0;
 
 export function resetMemory() {
   stamp = { value: 0, readAt: 0 };
   refreshing.clear();
+  written.clear();
+  writingPausedUntil = 0;
 }
 
 export function isSignedIn(request) {
@@ -102,14 +111,31 @@ async function savedAt(kv) {
 export async function drawAndStore(app, request, env, ctx, { mainHost, buildId }) {
   const url = new URL(request.url);
   const key = storeKey(request, url, buildId);
+  const now = Date.now();
+  const justWritten = key !== null && now - (written.get(key) || 0) < SAME_PAGE_MS;
+  // Every place in the world where the page is asked for wants it made again. Once is enough.
+  if (justWritten && request.headers.has(REFRESH_HEADER)) return new Response(null, { status: 204 });
+  const write = key !== null && !justWritten && now > writingPausedUntil;
+  if (write) {
+    if (written.size > 1000) written.clear();
+    written.set(key, now);
+  }
   const response = await app.fetch(request, env, ctx);
-  if (!key || !isStorable(response)) return response;
+  if (!key || !isStorable(response)) {
+    if (write) written.delete(key);
+    return response;
+  }
   const body = await response.arrayBuffer();
   const storedAt = response.headers.get("x-opennext-cache") === "STALE" ? Date.now() - KEEP_MS + OLD_COPY_MS : Date.now();
-  ctx.waitUntil(
-    env.NEXT_INC_CACHE_KV.put(key, pack(response, body, storedAt), { expirationTtl: 30 * 24 * 60 * 60 })
-      .catch((error) => console.error("Page store: could not save", key, error?.message)),
-  );
+  if (write) {
+    ctx.waitUntil(
+      env.NEXT_INC_CACHE_KV.put(key, pack(response, body, storedAt), { expirationTtl: 30 * 24 * 60 * 60 })
+        .catch((error) => {
+          writingPausedUntil = Date.now() + WRITE_PAUSE_MS;
+          console.error("Page store: could not save", key, error?.message);
+        }),
+    );
+  }
   return new Response(body, { status: 200, headers: finish(new Headers(response.headers), url, mainHost) });
 }
 
@@ -151,8 +177,10 @@ export function withPageStore(app, { mainHost, redirectHosts, buildId, draw }) {
       if (!current && now > changedAt + SETTLE_MS && now - (refreshing.get(key) || 0) > RETRY_MS) {
         if (refreshing.size > 500) refreshing.clear();
         refreshing.set(key, now);
+        const again = new Request(request.url, { headers: request.headers, redirect: "manual" });
+        again.headers.set(REFRESH_HEADER, "1");
         ctx.waitUntil(
-          draw(new Request(request.url, { headers: request.headers, redirect: "manual" }), env, "pages")
+          draw(again, env, "pages")
             .then((response) => response.arrayBuffer())
             .catch((error) => console.error("Page store: could not refresh", key, error?.message)),
         );

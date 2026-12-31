@@ -1,7 +1,7 @@
 import { defineCloudflareConfig, getCloudflareContext } from "@opennextjs/cloudflare";
-import kvIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/kv-incremental-cache";
 import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
 import { KVNextModeTagCache } from "@opennextjs/cloudflare/overrides/tag-cache/kv-next-tag-cache";
+import readyPages from "./cloudflare/ready-pages-cache";
 
 /** An admin save also tells the page store (cloudflare/page-store.mjs) that its pages are out of date. */
 class SiteTagCache extends KVNextModeTagCache {
@@ -12,7 +12,7 @@ class SiteTagCache extends KVNextModeTagCache {
 }
 
 const config = defineCloudflareConfig({
-  incrementalCache: kvIncrementalCache,
+  incrementalCache: readyPages,
   tagCache: new SiteTagCache(),
   queue: doQueue,
   // Ready-made pages are answered without starting the Next.js server.
