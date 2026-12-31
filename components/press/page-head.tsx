@@ -31,7 +31,7 @@ export function PageHead({ title, ink, figure, aside, back, trail, children }: P
         </div>
         {figure && (
           <div className="page-head__sheet" data-figure={figure}>
-            <SheetFigure id={figure} sizes="(max-width: 799px) 90vw, (max-width: 1440px) 39vw, 500px" />
+            <SheetFigure id={figure} sizes="(max-width: 799px) 90vw, (max-width: 1440px) 39vw, 500px" lead />
           </div>
         )}
         {aside}

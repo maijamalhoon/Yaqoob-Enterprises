@@ -32,7 +32,7 @@
 .rating-link svg, .reviews__rating svg { width: 1.05rem; height: 1.05rem; fill: #d39a2d; stroke: none; }
 .press .file-care { display: flex; align-items: flex-start; gap: .5rem; max-width: none; margin-top: 1.1rem; font-size: .87rem; line-height: 1.5; color: var(--soft); }
 .file-care svg { width: 1.1rem; height: 1.1rem; margin-top: .1rem; color: var(--teal); stroke-width: var(--icon-stroke); }
-.file-care a { color: var(--teal); text-underline-offset: .2em; }
+.press .file-care a { color: var(--teal); text-decoration: underline; text-underline-offset: .2em; }
 .print-intro .shop-location:hover { text-decoration: underline; text-underline-offset: .25em; }
 .press .print-intro h1 {
   margin: 1.15rem 0 1.35rem;
@@ -315,7 +315,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
-  margin: 1.1rem 0 .9rem;
+  margin: 1.1rem 0 1.2rem;
   padding: 0;
   border: 0;
 }
@@ -326,7 +326,7 @@
   align-items: center;
   gap: .5rem;
   min-height: 2.75rem;
-  padding: .5rem .8rem;
+  padding: 0 .8rem;
   border: 1px solid #b8bfb2;
   border-radius: 6px;
   font-size: .92rem;
@@ -335,7 +335,7 @@
 }
 .estimate__handover label:has(:checked) { border-color: var(--teal); background: var(--sage); }
 .estimate__handover label:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
-.estimate__handover input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--teal); }
+.press .estimate__handover input { flex: none; width: 1.05rem; height: 1.05rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--teal); }
 .estimate__total { padding-block: 1rem .6rem; border-top: 1px dashed #b8bfb2; }
 .estimate output {
   font-size: clamp(1.9rem, 2.8vw, 2.75rem);
