@@ -36,7 +36,8 @@ jobs:
       - name: Start the Workers runtime
         run: |
           npx opennextjs-cloudflare populateCache local
-          nohup npx wrangler dev --port 8788 --local > /tmp/worker.log 2>&1 &
+          node .github/scripts/local-config.mjs
+          nohup npx wrangler dev --config wrangler.local.jsonc --port 8788 --local > /tmp/worker.log 2>&1 &
           for attempt in {1..45}; do
             curl --fail --silent --output /dev/null http://127.0.0.1:8788/ && exit 0
             sleep 2
@@ -140,7 +141,8 @@ jobs:
       - name: Run the site in the Workers runtime
         run: |
           npx opennextjs-cloudflare populateCache local
-          nohup npx wrangler dev --port 3000 --local --var "NEXT_PUBLIC_SUPABASE_URL:$NEXT_PUBLIC_SUPABASE_URL" --var "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" > "$RUNNER_TEMP/admin-staging-next.log" 2>&1 &
+          node .github/scripts/local-config.mjs
+          nohup npx wrangler dev --config wrangler.local.jsonc --port 3000 --local --var "NEXT_PUBLIC_SUPABASE_URL:$NEXT_PUBLIC_SUPABASE_URL" --var "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" > "$RUNNER_TEMP/admin-staging-next.log" 2>&1 &
           for attempt in {1..50}; do
             if curl --fail --silent http://127.0.0.1:3000/admin/login >/dev/null; then
               exit 0

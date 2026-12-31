@@ -42,3 +42,4 @@ yarn-error.log*
 .open-next/
 .wrangler/
 .dev.vars
+wrangler.local.jsonc
