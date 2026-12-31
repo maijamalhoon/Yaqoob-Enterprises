@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { OLD_SITE_HOST, SITE_ADDRESS } from "./lib/site-address";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 const supabaseUrl = new URL(
@@ -49,6 +50,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Old links, bookmarks and Google results carry on to the same page on our own domain.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: OLD_SITE_HOST.replaceAll(".", "\\.") }],
+        destination: `${SITE_ADDRESS}/:path*`,
+        permanent: true,
+      },
       {
         source: "/services/printing-photos/photocopy-scanning",
         destination: "/services/printing-photos/colour-black-white-printing",

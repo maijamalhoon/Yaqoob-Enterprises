@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { canIngestPublicAnalytics } from "../lib/analytics-ingest-guard.ts";
 
 const base = {
-  requestUrl: "https://yaqoob-enterprises.vercel.app/api/analytics",
-  canonicalSiteUrl: "https://yaqoob-enterprises.vercel.app",
+  requestUrl: "https://yaqoobent.com/api/analytics",
+  canonicalSiteUrl: "https://yaqoobent.com",
   nodeEnv: "production",
   vercel: "1",
   vercelEnv: "production",
@@ -12,7 +12,7 @@ const base = {
 
 test("telemetry is enabled only for canonical production website", () => {
   assert.equal(canIngestPublicAnalytics(base), true);
-  assert.equal(canIngestPublicAnalytics({ ...base, requestUrl: "https://yaqoob-enterprises.vercel.app:443/api/analytics" }), true);
+  assert.equal(canIngestPublicAnalytics({ ...base, requestUrl: "https://yaqoobent.com:443/api/analytics" }), true);
 });
 
 test("preview deployments do not pollute production analytics", () => {

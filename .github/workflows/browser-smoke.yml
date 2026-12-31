@@ -70,7 +70,7 @@ jobs:
 
       - name: Run browser smoke
         env:
-          BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:3000' || 'https://yaqoob-enterprises.vercel.app' }}
+          BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:3000' || 'https://yaqoobent.com' }}
         run: node .github/scripts/browser-smoke.mjs
 
       - name: Lab performance budget (mobile + desktop)

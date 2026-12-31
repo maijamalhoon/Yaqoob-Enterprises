@@ -1,7 +1,7 @@
 import { SHOP_DIRECTIONS_URL, SHOP_LOCATION } from "../../lib/business-links.ts";
 import { chromium } from "playwright";
 
-const baseUrl = (process.env.BASE_URL || "https://yaqoob-enterprises.vercel.app").replace(/\/$/, "");
+const baseUrl = (process.env.BASE_URL || "https://yaqoobent.com").replace(/\/$/, "");
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
