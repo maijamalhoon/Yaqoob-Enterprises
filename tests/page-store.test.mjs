@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { REFRESH_HEADER, SAVED_AT_KEY, resetMemory, storeKey, withPageStore } from "../cloudflare/page-store.mjs";
+import { SAVED_AT_KEY, drawAndStore, resetMemory, storeKey, withPageStore } from "../cloudflare/page-store.mjs";
 
 function setup({ body = "v1", headers = {}, status = 200 } = {}) {
   resetMemory();
@@ -15,9 +15,12 @@ function setup({ body = "v1", headers = {}, status = 200 } = {}) {
     if (state.fail) return new Response("Worker exceeded resource limits", { status: 503 });
     return new Response(state.body, { status, headers: { "content-type": "text/html", "cache-control": "s-maxage=3600, stale-while-revalidate=1", "x-nextjs-prerender": "1", etag: `"${state.body}"`, "x-robots-tag": "noindex, nofollow", ...headers } });
   } };
-  const worker = withPageStore(app, { mainHost: "yaqoobent.com", redirectHosts: ["www.yaqoobent.com"], buildId: "b1" });
+  const site = { mainHost: "yaqoobent.com", buildId: "b1" };
   const ctx = { waitUntil: (promise) => state.waiting.push(promise) };
-  const env = { NEXT_INC_CACHE_KV: kv, NEXT_TAG_CACHE_KV: kv, WORKER_SELF_REFERENCE: { fetch: (request) => worker.fetch(request, env, ctx) } };
+  const env = { NEXT_INC_CACHE_KV: kv, NEXT_TAG_CACHE_KV: kv };
+  state.makers = [];
+  const draw = (request, _env, maker) => { state.makers.push(maker); return drawAndStore(app, request, env, ctx, site); };
+  const worker = withPageStore(app, { ...site, redirectHosts: ["www.yaqoobent.com"], draw });
   const settle = async () => { while (state.waiting.length) await state.waiting.shift(); };
   const visit = async (url, init) => { const response = await worker.fetch(new Request(url, init), env, ctx); const text = await response.text(); await settle(); return { status: response.status, headers: response.headers, text }; };
   return { data, state, visit };
@@ -135,9 +138,22 @@ test("an unchanged page answers 304", async () => {
   assert.equal((await visit(HOME, { headers: { "if-none-match": '"v1"' } })).status, 304);
 });
 
-test("a visitor cannot be served from a refresh they did not ask for", async () => {
+test("the admin and the public pages are drawn apart, pictures and redirects are not drawn at all", async () => {
   const { state, visit } = setup();
+  await visit("https://yaqoobent.com/admin/login");
+  await visit(HOME, { headers: { cookie: "sb-abc-auth-token=x" } });
+  await visit(HOME, { method: "POST" });
   await visit(HOME);
-  await visit(HOME, { headers: { [REFRESH_HEADER]: "1" } });
+  await visit("https://yaqoobent.com/_next/image?url=a");
+  assert.deepEqual(state.makers, ["admin", "admin", "pages", "pages"]);
+});
+
+test("an old copy handed out by Next.js is replaced soon, not a day later", async () => {
+  const { state, visit } = setup({ headers: { "x-opennext-cache": "STALE" } });
+  await visit(HOME);
+  assert.equal((await visit(HOME)).headers.get("x-page-store"), "ready");
+  const clock = Date.now;
+  Date.now = () => clock() + 11 * 60 * 1000;
+  try { assert.equal((await visit(HOME)).headers.get("x-page-store"), "refreshing"); } finally { Date.now = clock; }
   assert.equal(state.calls, 2);
 });

@@ -1,5 +1,5 @@
 // Throwaway local database only. Shows how much computing each page costs in the Workers
-// runtime, and that a notice with a set start time appears without anybody saving anything.
+// runtime, and that visitors get new pages after the admin has saved something.
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -44,17 +44,15 @@ for (const path of ["/", "/rates", "/photo-printing", "/services/tickets", "/adm
 console.log("Signed-in admin:");
 for (const path of ["/", "/admin", "/admin/analytics", "/admin/announcements", "/admin/coverage", "/admin/gallery", "/admin/history", "/admin/services", "/admin/settings"]) await show(path, { cookie });
 
-const look = async () => { const answer = await fetch(`${app}/cdn-cgi/handler/scheduled`); assert.equal(answer.status, 200, await answer.text()); };
-const home = async () => { const answer = await fetch(app); return { state: answer.headers.get("x-page-store"), text: await answer.text() }; };
-const words = `Timed notice ${randomUUID().slice(0, 8)}`;
-must(await service.from("announcements").insert({ title: words, message: words, is_active: true, starts_at: new Date(Date.now() + 15_000).toISOString() }).select());
-await look();
-assert(!(await home()).text.includes(words), "Too early");
-await pause(16_000);
-await look();
-await pause(111_000);
-let page = await home();
-for (let i = 0; i < 10 && !page.text.includes(words); i += 1) { await pause(3_000); page = await home(); }
-assert(page.text.includes(words), "The timed notice never appeared");
-assert.equal((await home()).state, "ready");
-console.log("PASS: a notice with a set start time appears by itself");
+// The admin test before this one saved several times. Every visitor must now be given a page made after that.
+for (const path of ["/", "/contact", "/rates", "/services"]) {
+  let state = "";
+  for (let i = 0; i < 40 && state !== "ready"; i += 1) {
+    const answer = await fetch(app + path);
+    await answer.arrayBuffer();
+    state = answer.headers.get("x-page-store") || "";
+    if (state !== "ready") await pause(3_000);
+  }
+  assert.equal(state, "ready", `${path} was never made again after a save`);
+}
+console.log("PASS: after an admin save every visitor gets the new pages");

@@ -1,9 +1,13 @@
 /**
  * Keeps finished public pages in Workers KV and answers with them as they are.
  *
- * A visitor never waits for a page to be drawn, and never meets the free plan's
- * computing limit: when a page is out of date the stored one is sent, and a new
- * one is made in a separate request. If that fails, the stored page stays.
+ * A visitor never waits for a page to be drawn: when a page is out of date the
+ * stored one is sent, and a new one is made on the side. If that fails, the
+ * stored page stays.
+ *
+ * Drawing pages and running the admin takes more than the 10 ms of computing the
+ * free plan gives a Worker request, so "draw" does it in a Durable Object, which
+ * gets 30 seconds (developers.cloudflare.com/durable-objects/platform/limits).
  */
 const KEEP_MS = 24 * 60 * 60 * 1000;
 /**
@@ -13,8 +17,9 @@ const KEEP_MS = 24 * 60 * 60 * 1000;
 const SETTLE_MS = 90 * 1000;
 const STAMP_MEMORY_MS = 20 * 1000;
 const RETRY_MS = 20 * 1000;
+/** Next.js handed out an old page while it makes a new one: look again after this long. */
+const OLD_COPY_MS = 10 * 60 * 1000;
 export const SAVED_AT_KEY = "site-saved-at";
-export const REFRESH_HEADER = "x-page-store-refresh";
 
 const SEGMENT = /^\/[\w$()[\].@!%/-]{0,200}$/;
 const SIGNED_IN = /(?:^|;\s*)sb-[\w-]+-auth-token/;
@@ -93,27 +98,33 @@ async function savedAt(kv) {
   return stamp.value;
 }
 
-export function withPageStore(app, { mainHost, redirectHosts, buildId }) {
-  async function makeAndStore(request, url, key, env, ctx) {
-    const response = await app.fetch(request, env, ctx);
-    if (!isStorable(response)) return response;
-    const body = await response.arrayBuffer();
-    ctx.waitUntil(
-      env.NEXT_INC_CACHE_KV.put(key, pack(response, body, Date.now()), { expirationTtl: 30 * 24 * 60 * 60 })
-        .catch((error) => console.error("Page store: could not save", key, error?.message)),
-    );
-    return new Response(body, { status: 200, headers: finish(new Headers(response.headers), url, mainHost) });
-  }
+/** Runs where there is time to draw a page: makes the answer, and keeps it when it is a public page. */
+export async function drawAndStore(app, request, env, ctx, { mainHost, buildId }) {
+  const url = new URL(request.url);
+  const key = storeKey(request, url, buildId);
+  const response = await app.fetch(request, env, ctx);
+  if (!key || !isStorable(response)) return response;
+  const body = await response.arrayBuffer();
+  const storedAt = response.headers.get("x-opennext-cache") === "STALE" ? Date.now() - KEEP_MS + OLD_COPY_MS : Date.now();
+  ctx.waitUntil(
+    env.NEXT_INC_CACHE_KV.put(key, pack(response, body, storedAt), { expirationTtl: 30 * 24 * 60 * 60 })
+      .catch((error) => console.error("Page store: could not save", key, error?.message)),
+  );
+  return new Response(body, { status: 200, headers: finish(new Headers(response.headers), url, mainHost) });
+}
 
+export function withPageStore(app, { mainHost, redirectHosts, buildId, draw }) {
   return {
     async fetch(request, env, ctx) {
       const url = new URL(request.url);
-      const key = redirectHosts.includes(url.hostname) ? null : storeKey(request, url, buildId);
+      // Sent on to the shop's own address, or a picture: light work, done here.
+      if (redirectHosts.includes(url.hostname) || url.pathname.startsWith("/_next/")) return app.fetch(request, env, ctx);
 
+      const key = storeKey(request, url, buildId);
       if (!key) {
+        const admin = /^\/admin(\/|$)/.test(url.pathname);
         // Without a sign-in cookie nobody is signed in, so there is no page to draw.
-        if (request.method === "GET" && !request.headers.has("rsc") && !redirectHosts.includes(url.hostname)
-          && /^\/admin(\/|$)/.test(url.pathname)
+        if (admin && request.method === "GET" && !request.headers.has("rsc")
           && !/^\/admin\/(login|logout|auth|manifest\.webmanifest)(\/|$)/.test(url.pathname)
           && !isSignedIn(request)) {
           return new Response(null, {
@@ -121,10 +132,8 @@ export function withPageStore(app, { mainHost, redirectHosts, buildId }) {
             headers: { location: new URL("/admin/login", url).href, "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow" },
           });
         }
-        return app.fetch(request, env, ctx);
+        return draw(request, env, admin || isSignedIn(request) ? "admin" : "pages");
       }
-
-      if (request.headers.has(REFRESH_HEADER)) return makeAndStore(request, url, key, env, ctx);
 
       let stored = null;
       let changedAt = 0;
@@ -134,19 +143,16 @@ export function withPageStore(app, { mainHost, redirectHosts, buildId }) {
         if (buffer) stored = unpack(buffer);
       } catch (error) {
         console.error("Page store: could not read", key, error?.message);
-        return app.fetch(request, env, ctx);
       }
-      if (!stored) return makeAndStore(request, url, key, env, ctx);
+      if (!stored) return draw(request, env, "pages");
 
       const now = Date.now();
       const current = now - stored.storedAt < KEEP_MS && (changedAt === 0 || stored.storedAt > changedAt + SETTLE_MS);
       if (!current && now > changedAt + SETTLE_MS && now - (refreshing.get(key) || 0) > RETRY_MS) {
         if (refreshing.size > 500) refreshing.clear();
         refreshing.set(key, now);
-        const again = new Request(request.url, { headers: new Headers(request.headers) });
-        again.headers.set(REFRESH_HEADER, "1");
         ctx.waitUntil(
-          env.WORKER_SELF_REFERENCE.fetch(again)
+          draw(new Request(request.url, { headers: request.headers, redirect: "manual" }), env, "pages")
             .then((response) => response.arrayBuffer())
             .catch((error) => console.error("Page store: could not refresh", key, error?.message)),
         );

@@ -8,8 +8,6 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "workers_dev": true,
   "observability": { "enabled": true },
-  // Looks for notices that start or end at a set time (cloudflare/notice-watch.mjs).
-  "triggers": { "crons": ["*/5 * * * *"] },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "yaqoob-enterprises" }],
   "images": { "binding": "IMAGES" },
   // Ready-made pages, and the marks an admin save leaves so that they are made again.
@@ -17,6 +15,12 @@
     { "binding": "NEXT_INC_CACHE_KV", "id": "146e5adb721d4974bc3accb4cb7c2a15" },
     { "binding": "NEXT_TAG_CACHE_KV", "id": "146e5adb721d4974bc3accb4cb7c2a15" }
   ],
-  "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }]
+  // PageMaker draws pages and runs the admin (cloudflare/worker.mjs).
+  "durable_objects": {
+    "bindings": [
+      { "name": "PAGE_MAKER", "class_name": "PageMaker" },
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PageMaker", "DOQueueHandler"] }]
 }

@@ -1,21 +1,28 @@
+import { DurableObject } from "cloudflare:workers";
 import app from "../.open-next/worker.js";
 import buildId from "../.next/BUILD_ID";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "../lib/env.ts";
 import { OLD_SITE_HOST, SITE_ADDRESS } from "../lib/site-address.ts";
 import { recordVisit } from "../lib/record-visit.ts";
-import { watchNotices } from "./notice-watch.mjs";
-import { isSignedIn, withPageStore } from "./page-store.mjs";
+import { drawAndStore, isSignedIn, withPageStore } from "./page-store.mjs";
 
 export { DOQueueHandler } from "../.open-next/worker.js";
 
 const mainHost = new URL(SITE_ADDRESS).host;
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || SUPABASE_URL;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY;
+const site = { mainHost, buildId: buildId.trim() };
+
+/** Runs Next.js where it has time to: the admin, forms, and public pages that have to be made again. */
+export class PageMaker extends DurableObject {
+  fetch(request) {
+    return drawAndStore(app, request, this.env, this.ctx, site);
+  }
+}
 
 const pages = withPageStore(app, {
-  mainHost,
+  ...site,
   redirectHosts: [`www.${mainHost}`, OLD_SITE_HOST],
-  buildId: buildId.trim(),
+  // The admin has a maker of its own, so that it never waits for the public pages.
+  draw: (request, env, maker) => env.PAGE_MAKER.get(env.PAGE_MAKER.idFromName(maker)).fetch(request),
 });
 
 const worker = {
@@ -24,8 +31,8 @@ const worker = {
     if (request.method === "POST" && new URL(request.url).pathname === "/api/analytics" && !isSignedIn(request)) {
       return recordVisit(request, {
         siteUrl: SITE_ADDRESS,
-        supabaseUrl,
-        supabaseKey,
+        supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || SUPABASE_URL,
+        supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY,
         ingestSecret: env.ANALYTICS_INGEST_SECRET,
         nodeEnv: "production",
         country: request.cf?.country,
@@ -33,9 +40,6 @@ const worker = {
       });
     }
     return pages.fetch(request, env, ctx);
-  },
-  async scheduled(controller, env) {
-    await watchNotices(env, { supabaseUrl, supabaseKey, buildId: buildId.trim() });
   },
 };
 

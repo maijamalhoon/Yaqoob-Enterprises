@@ -174,7 +174,7 @@ jobs:
         run: |
           node --experimental-strip-types .github/scripts/admin-staging-e2e.mjs
 
-      - name: Weight of each page, and notices with a set time
+      - name: Weight of each page, and new pages after a save
         run: node .github/scripts/weigh-pages.mjs
 
       - name: Upload authenticated admin screenshots
