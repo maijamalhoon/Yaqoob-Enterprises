@@ -44,22 +44,34 @@ test("only the shop's own address may be listed by Google", async () => {
 test("after an admin save the visitor still gets a page at once, and the next one is new", async () => {
   const { data, state, visit } = setup();
   await visit(HOME);
-  data.set(SAVED_AT_KEY, Date.now() + 1);
+  data.set(SAVED_AT_KEY, Date.now());
   resetMemory();
   state.body = "v2";
-  const first = await visit(HOME);
-  assert.equal(first.text, "v1");
-  assert.equal(first.headers.get("x-page-store"), "refreshing");
-  assert.equal((await visit(HOME)).text, "v2");
+  await visit(HOME);
+  assert.equal(state.calls, 1, "waits until the save has reached every place");
+  const clock = Date.now;
+  Date.now = () => clock() + 100_000;
+  try {
+    const first = await visit(HOME);
+    assert.equal(first.text, "v1");
+    assert.equal(first.headers.get("x-page-store"), "refreshing");
+    const second = await visit(HOME);
+    assert.equal(second.text, "v2");
+    assert.equal(second.headers.get("x-page-store"), "ready");
+    assert.equal(state.calls, 2);
+  } finally { Date.now = clock; }
 });
 
 test("a failed refresh leaves the stored page in place", async () => {
-  const { data, state, visit } = setup();
+  const { state, visit } = setup();
   await visit(HOME);
-  data.set(SAVED_AT_KEY, Date.now() + 1);
-  resetMemory();
   state.fail = true;
-  for (let i = 0; i < 3; i += 1) { resetMemory(); const page = await visit(HOME); assert.equal(page.status, 200); assert.equal(page.text, "v1"); }
+  const clock = Date.now;
+  Date.now = () => clock() + 25 * 60 * 60 * 1000;
+  try {
+    for (let i = 0; i < 3; i += 1) { resetMemory(); const page = await visit(HOME); assert.equal(page.status, 200); assert.equal(page.text, "v1"); }
+    assert.equal(state.calls, 4);
+  } finally { Date.now = clock; }
 });
 
 test("page parts for moving between pages are kept apart from whole pages", async () => {

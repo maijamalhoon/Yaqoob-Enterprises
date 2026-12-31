@@ -5,8 +5,11 @@
  * computing limit: when a page is out of date the stored one is sent, and a new
  * one is made in a separate request. If that fails, the stored page stays.
  */
-const KEEP_MS = 6 * 60 * 60 * 1000;
-/** KV can take a minute to show a write everywhere, so pages made just after a save are made once more. */
+const KEEP_MS = 24 * 60 * 60 * 1000;
+/**
+ * KV can take a minute to show a save everywhere, so new pages are made this long after it, once.
+ * That also spares the free plan's 1,000 KV writes a day when the admin saves many times in a row.
+ */
 const SETTLE_MS = 90 * 1000;
 const STAMP_MEMORY_MS = 20 * 1000;
 const RETRY_MS = 20 * 1000;
@@ -137,7 +140,7 @@ export function withPageStore(app, { mainHost, redirectHosts, buildId }) {
 
       const now = Date.now();
       const current = now - stored.storedAt < KEEP_MS && (changedAt === 0 || stored.storedAt > changedAt + SETTLE_MS);
-      if (!current && now - (refreshing.get(key) || 0) > RETRY_MS) {
+      if (!current && now > changedAt + SETTLE_MS && now - (refreshing.get(key) || 0) > RETRY_MS) {
         if (refreshing.size > 500) refreshing.clear();
         refreshing.set(key, now);
         const again = new Request(request.url, { headers: new Headers(request.headers) });
