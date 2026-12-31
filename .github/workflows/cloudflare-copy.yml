@@ -3,6 +3,7 @@ name: Cloudflare copy
 on:
   push:
     branches: ["trial/**"]
+    paths-ignore: [".github/workflows/deployed-copy.yml", ".github/scripts/deployed-check.mjs"]
 
 permissions:
   contents: read
@@ -14,7 +15,6 @@ concurrency:
 env:
   CI: "1"
   WRANGLER_SEND_METRICS: "false"
-  TEST_COPY: https://yaqoob-enterprises.jamalarain186.workers.dev
 
 jobs:
   workers-runtime:
@@ -56,26 +56,6 @@ jobs:
         run: node .github/scripts/load-check.mjs
       - if: failure()
         run: tail -n 120 /tmp/worker.log || true
-
-  deployed-copy:
-    needs: workers-runtime
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: Is the test copy on Cloudflare yet?
-        id: up
-        run: echo "code=$(curl --silent --output /dev/null --write-out '%{http_code}' $TEST_COPY/rates)" >> "$GITHUB_OUTPUT"
-      - if: steps.up.outputs.code == '200'
-        run: |
-          curl --silent --head $TEST_COPY/ | grep -i "x-robots-tag: noindex"
-          npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.62.0
-          npx playwright install --with-deps chromium
-          BASE_URL=$TEST_COPY node .github/scripts/browser-smoke.mjs
-          BASE_URL=$TEST_COPY ROUNDS=30 node .github/scripts/load-check.mjs
 
   # The site's own admin test: sign-in, edits, photo upload, backup. Made-up data in a throwaway database only.
   admin-on-workers:

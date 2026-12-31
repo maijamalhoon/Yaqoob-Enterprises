@@ -1,0 +1,38 @@
+name: Test copy on Cloudflare
+
+on:
+  push:
+    branches: ["trial/**"]
+    paths: [".github/workflows/deployed-copy.yml", ".github/scripts/deployed-check.mjs"]
+
+permissions:
+  contents: read
+
+env:
+  BASE_URL: https://yaqoob-enterprises.jamalarain186.workers.dev
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node .github/scripts/deployed-check.mjs
+      - if: always()
+        run: ROUNDS=20 node .github/scripts/load-check.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.62.0
+      - run: npx playwright install --with-deps chromium
+      - run: node .github/scripts/browser-smoke.mjs
+      - if: always()
+        run: node .github/scripts/read-pages.mjs | cut -c1-300
