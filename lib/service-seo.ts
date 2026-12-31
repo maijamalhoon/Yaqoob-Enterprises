@@ -15,6 +15,9 @@ export type LandingService = {
   searchDescription?: string;
 };
 
+/** Typing has one page, inside the services catalogue. */
+export const TYPING_PAGE = "/services/typing-online/urdu-english-typing";
+
 export function landingMetadata({ slug, title, searchDescription, ...page }: LandingService): Metadata {
   const description = searchDescription ?? page.description;
   const canonical = `${SITE_URL}/${slug}`;

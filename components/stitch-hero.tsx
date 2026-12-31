@@ -45,7 +45,7 @@ export function StitchHero({ settings, locationLabel }: StitchHeroProps) {
             <GoogleRatingLink />
           </div>
           <h1>Your local<br /><em className={editorialFont.variable}>print shop.</em></h1>
-          <p>Printing, photocopies and passport photos. Send your file on WhatsApp for a price. We delete it after printing.</p>
+          <p>Printing, photocopy, scanning and passport size photos. Send your file on WhatsApp for a price. We delete it after printing.</p>
           <div className="print-intro__actions">
             <TrackedLink id="hero-whatsapp-cta" className="btn btn--key btn--big" eventName="whatsapp_click" href={order} target="_blank" rel="noopener noreferrer">
               <BrandIcon name="whatsapp" size={19} badge={false} /> Send a file

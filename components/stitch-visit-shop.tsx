@@ -9,11 +9,11 @@ import type { BusinessHour, BusinessSettings, GalleryImage } from "@/lib/types";
 interface StitchVisitShopProps {
   settings: BusinessSettings;
   hours: BusinessHour[];
-  gallery: GalleryImage[];
+  gallery?: GalleryImage[];
   locationLabel: string;
 }
 
-export function StitchVisitShop({ settings, hours, gallery, locationLabel }: StitchVisitShopProps) {
+export function StitchVisitShop({ settings, hours, gallery = [], locationLabel }: StitchVisitShopProps) {
   const groupedHours = formatGroupedHours(hours);
   const phone = settings.phone_e164 || "+923492568864";
   const photos = gallery.filter((image) => image.is_active && image.media_kind === "real");

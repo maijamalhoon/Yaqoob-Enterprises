@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TYPING_PAGE } from "@/lib/service-seo";
 import type { FigureId } from "./press/sheet-figures";
 
 const counterSteps: Partial<Record<FigureId, string[]>> = {
@@ -39,6 +40,8 @@ export function PrintingOrderDetails({ service }: { service: FigureId }) {
             {service !== "printing" && <Link href="/printing">Document printing</Link>}
             {service !== "bulk-printing" && <Link href="/bulk-printing">Bulk orders</Link>}
             {service !== "lamination-binding" && <Link href="/lamination-binding">Lamination and binding</Link>}
+            {service !== "document-scanning" && <Link href="/document-scanning">Document scanning</Link>}
+            <Link href={TYPING_PAGE}>Composing and typing</Link>
             <Link href="/contact#delivery">Delivery areas</Link>
           </nav>
         </div>

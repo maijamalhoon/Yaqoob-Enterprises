@@ -2,16 +2,18 @@ import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { TrackedLink } from "@/components/tracked-link";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL } from "@/lib/business-links";
+import { TYPING_PAGE } from "@/lib/service-seo";
 import { ShopStatus } from "./shop-status";
 import type { BusinessHour, BusinessSettings } from "@/lib/types";
 
 const services = [
   { href: "/printing", label: "Printing" },
-  { href: "/photocopying", label: "Photocopying" },
-  { href: "/photo-printing", label: "Passport photos" },
-  { href: "/document-scanning", label: "Scanning" },
+  { href: "/photocopying", label: "Photocopy & photostat" },
+  { href: "/photo-printing", label: "Passport size photos" },
+  { href: "/document-scanning", label: "Document scanning" },
   { href: "/lamination-binding", label: "Lamination & binding" },
   { href: "/notes-printing", label: "Notes & exam papers" },
+  { href: TYPING_PAGE, label: "Composing & typing" },
   { href: "/bulk-printing", label: "Bulk printing" },
 ];
 
