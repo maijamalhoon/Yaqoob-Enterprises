@@ -3,7 +3,7 @@ name: Test copy on Cloudflare
 on:
   push:
     branches: ["trial/**"]
-    paths: [".github/workflows/deployed-copy.yml", ".github/scripts/deployed-check.mjs"]
+    paths: [".github/workflows/deployed-copy.yml", ".github/scripts/deployed-check.mjs", ".github/scripts/after-save-check.mjs"]
 
 permissions:
   contents: read
@@ -36,3 +36,12 @@ jobs:
       - run: node .github/scripts/browser-smoke.mjs
       - if: always()
         run: node .github/scripts/read-pages.mjs | cut -c1-300
+  after-save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node .github/scripts/after-save-check.mjs
