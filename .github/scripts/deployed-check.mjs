@@ -41,6 +41,23 @@ if (live) {
   if (old.status === 308) {
     for (const url of pages) await goes(url.replace(site, "https://yaqoob-enterprises.vercel.app"), url);
     await goes("https://yaqoob-enterprises.vercel.app/admin/login", `${site}/admin/login`);
+    // Permanent for everyone who asks, with the question kept and one step only; nothing here reaches the shop's data.
+    const host = "https://yaqoob-enterprises.vercel.app";
+    const who = { visitor: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile Safari/604.1", google: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", other: "axios/1.7" };
+    for (const [name, agent] of Object.entries(who)) {
+      for (const path of ["/", "/rates", "/printing", "/rates?utm_source=google&a=1", "/admin", "/admin/login", "/sitemap.xml", "/robots.txt"]) {
+        const answer = await fetch(host + path, { redirect: "manual", headers: { "user-agent": agent } });
+        const to = answer.headers.get("location");
+        console.log(`${name}: ${path} ${answer.status} ${to}`);
+        check(answer.status === 308 && to && new URL(to).href === site + path, `${name}: ${path} answered ${answer.status} to ${to}`);
+      }
+    }
+    for (const path of ["/", "/rates?a=1", "/printing"]) {
+      const next = await fetch(site + path, { redirect: "manual" });
+      check(next.status === 200, `${path} answered ${next.status} after the step`);
+    }
+    const sent = await fetch(`${host}/api/analytics`, { method: "POST", redirect: "manual" });
+    check(sent.status === 308 && sent.headers.get("location") === `${site}/api/analytics`, `a post to the old address got ${sent.status}`);
     console.log("The old address sends every page to the same page here.");
   } else {
     check(old.status === 200, "the old address must go on working");
