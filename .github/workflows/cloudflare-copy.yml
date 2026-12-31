@@ -65,7 +65,7 @@ jobs:
           node-version: 22
       - name: Is the test copy on Cloudflare yet?
         id: up
-        run: echo "code=$(curl --silent --output /dev/null --write-out '%{http_code}' $TEST_COPY/robots.txt)" >> "$GITHUB_OUTPUT"
+        run: echo "code=$(curl --silent --output /dev/null --write-out '%{http_code}' $TEST_COPY/rates)" >> "$GITHUB_OUTPUT"
       - if: steps.up.outputs.code == '200'
         run: |
           curl --silent --head $TEST_COPY/ | grep -i "x-robots-tag: noindex"
