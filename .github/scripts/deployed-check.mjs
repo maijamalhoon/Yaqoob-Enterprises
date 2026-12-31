@@ -32,15 +32,19 @@ for (const [path, words] of [["/", ["SMCHS", "KAMCHS", "Karsaz", "Stadium Road",
 }
 
 if (live) {
+  const robots = (await get("/robots.txt")).body;
+  check(robots.includes(`Sitemap: ${site}/sitemap.xml`) && /User-Agent: \*\s+Allow: \//i.test(robots), `robots.txt says:\n${robots}`);
   const goes = async (from, to) => { const answer = await fetch(from, { redirect: "manual" }); check(answer.status === 308 && new URL(answer.headers.get("location") || "x:").href === new URL(to).href, `${from} answered ${answer.status} to ${answer.headers.get("location")}`); };
   await goes("http://yaqoobent.com/rates", `${site}/rates`);
   await goes("https://www.yaqoobent.com/rates?a=1", `${site}/rates?a=1`);
-  if (process.env.OLD_ADDRESS_MOVED === "1") {
+  const old = await fetch("https://yaqoob-enterprises.vercel.app/rates", { redirect: "manual" });
+  if (old.status === 308) {
     for (const url of pages) await goes(url.replace(site, "https://yaqoob-enterprises.vercel.app"), url);
     await goes("https://yaqoob-enterprises.vercel.app/admin/login", `${site}/admin/login`);
     console.log("The old address sends every page to the same page here.");
   } else {
-    check((await fetch("https://yaqoob-enterprises.vercel.app/rates", { redirect: "manual" })).status === 200, "the old address must go on working");
+    check(old.status === 200, "the old address must go on working");
+    console.log("The old address still shows the old site.");
   }
 }
 

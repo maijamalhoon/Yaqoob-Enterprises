@@ -8,6 +8,11 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "workers_dev": true,
   "preview_urls": false,
+  // The shop's own address. www is sent on to it by next.config.ts.
+  "routes": [
+    { "pattern": "yaqoobent.com", "custom_domain": true },
+    { "pattern": "www.yaqoobent.com", "custom_domain": true }
+  ],
   "observability": { "enabled": true },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "yaqoob-enterprises" }],
   "images": { "binding": "IMAGES" },

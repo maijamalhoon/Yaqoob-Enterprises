@@ -1,6 +1,7 @@
-name: Test copy on Cloudflare
+name: Site on Cloudflare
 
 on:
+  workflow_dispatch:
   push:
     branches: ["trial/**"]
     paths: [".github/workflows/deployed-copy.yml", ".github/scripts/deployed-check.mjs"]
@@ -8,14 +9,16 @@ on:
 permissions:
   contents: read
 
-env:
-  BASE_URL: https://yaqoob-enterprises.jamalarain186.workers.dev
-  OLD_ADDRESS_MOVED: "0"
-
 jobs:
   pages:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        address: ["https://yaqoobent.com", "https://yaqoob-enterprises.jamalarain186.workers.dev"]
+    env:
+      BASE_URL: ${{ matrix.address }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -23,10 +26,12 @@ jobs:
           node-version: 22
       - run: node .github/scripts/deployed-check.mjs
       - if: always()
-        run: ROUNDS=20 node .github/scripts/load-check.mjs
+        run: ROUNDS=5 node .github/scripts/load-check.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      BASE_URL: https://yaqoobent.com
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -6,6 +6,7 @@ const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(m
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 const faults = [];
+await page.route(/googletagmanager\.com|google-analytics\.com|\/api\/analytics/, (route) => route.abort());
 let requests = 0;
 page.on("request", (request) => { if (request.url().startsWith(base) && !/_next\/static|\.(svg|woff2?|png|jpg|ico|webmanifest)/.test(request.url())) requests += 1; });
 const links = new Map();
