@@ -34,7 +34,8 @@ for (const [path, words] of [["/", ["SMCHS", "KAMCHS", "Karsaz", "Stadium Road",
 if (live) {
   const robots = (await get("/robots.txt")).body;
   check(robots.includes(`Sitemap: ${site}/sitemap.xml`) && /User-Agent: \*\s+Allow: \//i.test(robots), `robots.txt says:\n${robots}`);
-  const goes = async (from, to) => { const answer = await fetch(from, { redirect: "manual" }); check(answer.status === 308 && new URL(answer.headers.get("location") || "x:").href === new URL(to).href, `${from} answered ${answer.status} to ${answer.headers.get("location")}`); };
+  // Cloudflare sends http on to https with a 301, the site its other moves with a 308. Both are permanent.
+  const goes = async (from, to) => { const answer = await fetch(from, { redirect: "manual" }); check([301, 308].includes(answer.status) && new URL(answer.headers.get("location") || "x:").href === new URL(to).href, `${from} answered ${answer.status} to ${answer.headers.get("location")}`); };
   await goes("http://yaqoobent.com/rates", `${site}/rates`);
   await goes("https://www.yaqoobent.com/rates?a=1", `${site}/rates?a=1`);
   const old = await fetch("https://yaqoob-enterprises.vercel.app/rates", { redirect: "manual" });
