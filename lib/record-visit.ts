@@ -51,6 +51,7 @@ function trackingValue(value: unknown, maxLength: number) {
 
 function clientIp(requestHeaders: Headers) {
   return (
+    requestHeaders.get("x-nf-client-connection-ip") ||
     requestHeaders.get("cf-connecting-ip") ||
     requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     requestHeaders.get("x-real-ip") ||

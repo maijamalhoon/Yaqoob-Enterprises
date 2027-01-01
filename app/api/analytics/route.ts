@@ -1,5 +1,6 @@
 import { SITE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/env";
 import { recordVisit } from "@/lib/record-visit";
+import { visitorPlace } from "@/lib/visitor-place";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
@@ -19,7 +20,6 @@ export async function POST(request: Request) {
     vercel: process.env.VERCEL,
     vercelEnv: process.env.VERCEL_ENV,
     deploymentEnv: process.env.NEXT_PUBLIC_DEPLOYMENT_ENV,
-    country: request.headers.get("x-vercel-ip-country"),
-    city: request.headers.get("x-vercel-ip-city"),
+    ...visitorPlace(request.headers),
   });
 }

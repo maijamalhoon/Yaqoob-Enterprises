@@ -1,0 +1,26 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The shop's site on Netlify's free plan: 300 credits a month for everything, and the site pauses when
+# they run out. A production deploy takes 15, so gather changes and send them together. Branch deploys
+# and previews take none.
+[build]
+  # "npm run build" makes the Cloudflare version.
+  command = "npx next build"
+  publish = ".next"
+  # Notes and checks are not part of the site, so a change to them alone builds nothing.
+  ignore = "[ -n \"$CACHED_COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)docs' ':(exclude).github' ':(exclude)*.md'"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# "true" once yaqoobent.com itself is here: visits count and Google may list the pages (next.config.ts).
+[context.production.environment]
+  SHOP_IS_LIVE = "false"
+
+# Pages get their headers from next.config.ts. These are for the files beside them.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+    X-Content-Type-Options = "nosniff"
