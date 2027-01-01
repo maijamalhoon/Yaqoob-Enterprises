@@ -1,0 +1,37 @@
+# Temporary: pictures of the pull request's pages for the owner's review. Never merged.
+name: Preview shots
+on:
+  push:
+    branches: [chore/preview-shots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.62.0
+      - run: npx playwright install --with-deps chromium
+      - name: Build and serve
+        env:
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+          VERCEL: "1"
+        run: |
+          npm run build
+          nohup npm start > /tmp/next.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000/ > /dev/null && break; sleep 1; done
+      - run: node .github/scripts/preview-shots.mjs
+      - name: Publish pictures to their own branch
+        run: |
+          cd shots
+          git init -q -b preview-shots-out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Pictures of the preview"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" preview-shots-out
