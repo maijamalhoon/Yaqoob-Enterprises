@@ -26,8 +26,8 @@ export function Logo({
       <img
         className="brand-logo__image"
         src={src}
-        width={compact ? 1076 : 2740}
-        height={compact ? 668 : 740}
+        width={compact ? 1065 : 2838}
+        height={compact ? 657 : 712}
         alt={businessName}
       />
     </Link>
