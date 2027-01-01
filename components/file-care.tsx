@@ -6,7 +6,7 @@ export function FileCare() {
   return (
     <p className="file-care">
       <ShieldCheck aria-hidden="true" />
-      <span>We delete your files after printing. <Link href="/privacy#your-files">How we handle files</Link></span>
+      <Link href="/privacy#your-files">We delete your files after printing</Link>
     </p>
   );
 }

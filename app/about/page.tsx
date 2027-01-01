@@ -1,7 +1,7 @@
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import { landingMetadata } from "@/lib/service-seo";
 import Link from "next/link";
-import { ArrowRight, Navigation } from "lucide-react";
+import { Navigation } from "lucide-react";
 import styles from "../shop-info.module.css";
 import { PageHead } from "@/components/press/page-head";
 import { StitchHeader } from "@/components/stitch-header";
@@ -12,7 +12,7 @@ import { BrandIcon } from "@/components/brand-icon";
 import { formatGroupedHours, getContactSiteData, whatsappUrl } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
-import { GoogleRatingLink } from "@/components/google-reviews";
+import { GOOGLE_RATING } from "@/lib/google-reviews";
 import { shopPostalAddress } from "@/lib/business-schema";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LANDMARK, SHOP_LOCATION } from "@/lib/business-links";
 
@@ -72,14 +72,13 @@ export default async function AboutPage() {
 
       <main id="main-content">
         <PageHead title={`About ${settings.business_name}`} ink="desk" figure="photocopying">
-          <p>We’re a print and photocopy shop in Akhtar Colony, Karachi. We also type and prepare documents, make passport photos and build websites.</p>
-          <GoogleRatingLink />
+          <p>A print and photocopy shop in Akhtar Colony, Karachi. We also type documents, take passport photos and build websites.</p>
           <div className="page-head__actions">
             <Link className="btn btn--key btn--big" href="/services">
-              Browse services <ArrowRight size={18} aria-hidden="true" />
+              See our services
             </Link>
             <TrackedLink eventName="whatsapp_click" href={whatsappLink} rel="noopener noreferrer" target="_blank" className="btn btn--line btn--big">
-              <BrandIcon name="whatsapp" size={18} badge={false} /> Chat on WhatsApp
+              <BrandIcon name="whatsapp" size={18} badge={false} /> WhatsApp
             </TrackedLink>
           </div>
         </PageHead>
@@ -93,10 +92,10 @@ export default async function AboutPage() {
                 <TrackedLink eventName="directions_click" className="link" href={SHOP_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">
                   <Navigation size={16} aria-hidden="true" /> Get directions
                 </TrackedLink>
-                <a className="link" href={GOOGLE_BUSINESS_PROFILE_URL} target="_blank" rel="noopener noreferrer">Google Business Profile</a>
+                <a className="link" href={GOOGLE_BUSINESS_PROFILE_URL} target="_blank" rel="noopener noreferrer">See us on Google</a>
               </div>
             </div>
-            <dl className={styles.facts}>
+            <dl className="facts">
               {groupedHours.length ? groupedHours.map((group) => (
                 <div key={group.label}><dt>{group.label}</dt><dd>{group.time}</dd></div>
               )) : <div><dt>Hours</dt><dd>Call before visiting</dd></div>}
@@ -105,12 +104,13 @@ export default async function AboutPage() {
                 <dd><TrackedLink eventName="call_click" href={`tel:${phone}`}>{settings.phone_display || phone}</TrackedLink></dd>
               </div>
               <div><dt>Languages</dt><dd>Urdu and English</dd></div>
+              <div><dt>Google</dt><dd>{GOOGLE_RATING.score} from {GOOGLE_RATING.count} reviews</dd></div>
             </dl>
           </div>
         </section>
       </main>
 
-      <StitchFooter settings={settings} hours={hours} />
+      <StitchFooter settings={settings} />
       <StitchFloatingActions settings={settings} />
     </div>
   );

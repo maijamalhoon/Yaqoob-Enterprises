@@ -1,7 +1,6 @@
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import { landingMetadata } from "@/lib/service-seo";
-import { ArrowUpRight, Clock3, List, MapPin, MessageSquareText, Navigation, Phone, ReceiptText } from "lucide-react";
-import Link from "next/link";
+import { Navigation, Phone } from "lucide-react";
 import styles from "../shop-info.module.css";
 import { PageHead } from "@/components/press/page-head";
 import { StitchHeader } from "@/components/stitch-header";
@@ -76,37 +75,20 @@ export default async function ContactPage() {
 
       <main id="main-content">
         <PageHead
-          title="Contact & directions"
+          title="Contact and directions"
           ink="desk"
-          aside={
-            <section className={styles.schedule}>
-              <h2><Clock3 size={22} aria-hidden="true" /> Opening hours</h2>
-              {groupedHours.length ? (
-                <dl>
-                  {groupedHours.map((group) => (
-                    <div key={group.label}>
-                      <dt>{group.label}</dt>
-                      <dd>{group.time}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : (
-                <p>Message us to confirm today’s hours.</p>
-              )}
-            </section>
-          }
         >
           <address className={styles.address}>
             {exactAddress}
             {!/masjid muhammadi/i.test(exactAddress) && <small>{SHOP_LANDMARK}.</small>}
           </address>
           <CopyableAddress address={exactAddress} />
-          <div className="page-head__actions">
+          <div className="page-head__actions contact-actions">
             <TrackedLink eventName="directions_click" href={directionsUrl} rel="noopener noreferrer" target="_blank" className="btn btn--key btn--big">
               <Navigation size={18} aria-hidden="true" /> Get directions
             </TrackedLink>
             <TrackedLink eventName="call_click" href={callUrl} className="btn btn--line btn--big">
-              <Phone size={18} aria-hidden="true" /> {settings.phone_display || phone}
+              <Phone size={18} aria-hidden="true" /> Call
             </TrackedLink>
             <TrackedLink eventName="whatsapp_click" href={whatsappLink} rel="noopener noreferrer" target="_blank" className="btn btn--line btn--big">
               <BrandIcon name="whatsapp" size={18} badge={false} /> WhatsApp
@@ -114,30 +96,29 @@ export default async function ContactPage() {
           </div>
         </PageHead>
 
-        <section className={`band ${styles.planning}`}>
+        <section className="band">
           <div className={`wrap ${styles.plans}`}>
-            <div id="delivery" className={styles.delivery}>
-              <h2>Delivery for {DELIVERY_FEE}</h2>
-              <ul>
-                {DELIVERY_AREAS.map((area) => (
-                  <li key={area}><MapPin size={17} aria-hidden="true" />{area}</li>
-                ))}
-              </ul>
-              <p>Live somewhere else? Ask us on WhatsApp.</p>
-            </div>
             <div>
-              <h2>Before you visit</h2>
-              <nav className={styles.resources} aria-label="Plan your visit">
-                <Link href="/rates"><ReceiptText aria-hidden="true" /><span>Printing prices</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
-                <Link href="/services"><List aria-hidden="true" /><span>All services</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
-                <Link href="/#quick-request"><MessageSquareText aria-hidden="true" /><span>Ask for a price</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
-              </nav>
+              <h2>Opening hours</h2>
+              {groupedHours.length ? (
+                <dl className="facts">
+                  {groupedHours.map((group) => <div key={group.label}><dt>{group.label}</dt><dd>{group.time}</dd></div>)}
+                  <div><dt>Phone</dt><dd>{settings.phone_display || phone}</dd></div>
+                </dl>
+              ) : <p>Message us to confirm today’s hours.</p>}
+            </div>
+            <div id="delivery">
+              <h2>Delivery for {DELIVERY_FEE}</h2>
+              <ul className={styles.areas}>
+                {DELIVERY_AREAS.map((area) => <li key={area}>{area}</li>)}
+              </ul>
+              <p className={styles.note}>Live somewhere else? Ask us on WhatsApp.</p>
             </div>
           </div>
         </section>
       </main>
 
-      <StitchFooter settings={settings} hours={hours} />
+      <StitchFooter settings={settings} />
       <StitchFloatingActions settings={settings} />
     </div>
   );

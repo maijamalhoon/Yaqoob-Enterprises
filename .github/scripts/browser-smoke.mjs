@@ -46,14 +46,14 @@ async function assertHomepage(page, label, { mobileNav }) {
   const count = await serviceCards.count();
   assert(count >= 8, `${label}: expected at least 8 main services, found ${count}.`);
 
-  assert((await page.locator("#quick-request form, #get-in-touch form").count()) >= 1, `${label}: homepage quick-request form is missing.`);
+  assert((await page.locator("#visit-shop address").count()) === 1, `${label}: homepage lost the shop address.`);
   assert((await page.locator("footer").count()) === 1, `${label}: homepage footer is missing.`);
   assert((await page.locator("#rates-preview dl > div").count()) === 6, `${label}: popular prices are missing.`);
   assert((await page.locator('#rates-preview a[href="/rates"]').count()) === 1, `${label}: full rate list link is missing.`);
 
   if (page.viewportSize().width === 390 || page.viewportSize().width === 1440) {
     const calculator = page.locator("#rates-preview");
-    await calculator.getByRole("radio", { name: "Passport Photos · 8" }).check();
+    await calculator.getByRole("radio", { name: "8 Passport Photos" }).check();
     await calculator.getByRole("button", { name: "Increase quantity" }).click();
     assert((await calculator.locator("output").innerText()) === "Rs. 400", `${label}: estimate for two photo sets is incorrect.`);
     const estimateUrl = new URL(await calculator.locator('a[href^="https://wa.me/"]').getAttribute("href"));
@@ -215,7 +215,7 @@ try {
   }
   // Prices that are a range must stay a range in the total.
   await openHealthy(page, "/color-printing");
-  await page.locator("#price").getByRole("radio", { name: "A4 Full Colour" }).check();
+  await page.locator("#price").getByRole("radio", { name: "A4 Colour, full page" }).check();
   await page.locator("#price").getByRole("button", { name: "Set quantity to 10", exact: true }).click();
   assert((await page.locator("#price output").innerText()) === "Rs. 400–500", "Colour printing estimate lost its price range.");
   assert((await page.locator("#visit-shop address").count()) === 1, "Service page is missing the shop address.");
@@ -223,43 +223,20 @@ try {
   const contactBusinessSchema = (await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) => nodes.flatMap((node) => { try { return [JSON.parse(node.textContent || "{}")]; } catch { return []; } }))).find((item) => item?.["@type"] === "LocalBusiness");
   assert(contactBusinessSchema?.hasMap === SHOP_DIRECTIONS_URL, "Contact schema points to wrong map.");
 
+  // An order from the calculator opens WhatsApp with the details, and is counted.
   await openHealthy(page, "/");
-  await page.locator("#quick-request").scrollIntoViewIfNeeded();
-  assert((await page.locator("#userName").getAttribute("maxlength")) === "100", "Name input boundary is missing.");
-  assert((await page.locator("#userRequirement").getAttribute("maxlength")) === "1600", "Request details boundary is missing.");
-  const serviceOptions = await page.locator("#userService option").allTextContents();
-  assert(serviceOptions.some((label) => label.toLowerCase().includes("printing")), "Quick request lost its printing option.");
-  assert(serviceOptions.some((label) => label.toLowerCase().includes("photocopy")), "Quick request lost its photocopying option.");
-  assert(!serviceOptions.some((label) => /nadra|biometric/i.test(label)), "Unavailable NADRA service appears in the quote form.");
-  const photocopyOption = serviceOptions.find((label) => label.toLowerCase().includes("photocopy"));
-  assert(photocopyOption, "Quick request photocopy option is missing.");
-  await page.locator("#userService").selectOption({ label: photocopyOption });
-  assert(normalizeText(await page.locator("#userService").inputValue()).includes("photocopy"), "Quick request service selection is not working.");
-
-  const whatsappRequests = [];
-  await page.route("https://wa.me/**", async (route) => {
-    whatsappRequests.push(route.request().url());
-    await route.fulfill({ status: 200, contentType: "text/html", body: "<title>Intercepted WhatsApp request</title>" });
-  });
-  const requestForm = page.locator("#whatsappForm");
-  assert(!(await requestForm.evaluate((form) => form.checkValidity())), "Empty request form should fail required-field validation.");
-  await page.locator("#whatsapp-form-submit-btn").click();
-  assert(whatsappRequests.length === 0, "Invalid request form must not open WhatsApp.");
-  await page.locator("#userRequirement").fill("   ");
-  assert(!(await requestForm.evaluate((form) => form.checkValidity())), "Whitespace must not count as a request.");
-  await page.locator("#request-error").waitFor({ state: "visible" });
-  await page.locator("#userName").fill("Codex QA Test");
-  await page.locator("#userRequirement").fill("Automated QA request test.");
-  await page.locator("#request-error").waitFor({ state: "hidden" });
-  assert(await requestForm.evaluate((form) => form.checkValidity()), "Complete request form should pass required-field validation.");
-  const whatsappRequestPromise = page.waitForRequest((request) => request.url().startsWith("https://wa.me/"), { timeout: 5_000 });
+  await page.context().route("https://wa.me/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>Intercepted WhatsApp request</title>" }));
+  const orderLink = page.locator('#rates-preview a[href^="https://wa.me/"]');
+  await orderLink.scrollIntoViewIfNeeded();
   const analyticsRequestPromise = page.waitForRequest((request) => request.url().endsWith("/api/analytics") && (request.postData() || "").includes("whatsapp_click"), { timeout: 5_000 });
-  await page.locator("#whatsapp-form-submit-btn").click();
-  const [whatsappRequest, analyticsRequest] = await Promise.all([whatsappRequestPromise, analyticsRequestPromise]);
-  assert((analyticsRequest.postData() || "").includes("whatsapp_click"), "Request submission analytics event was not sent.");
-  const whatsappMessage = new URL(whatsappRequest.url()).searchParams.get("text") || "";
-  assert(whatsappMessage.includes("Name: Codex QA Test"), "WhatsApp request omitted the submitted name.");
-  assert(whatsappMessage.includes("Requirement: Automated QA request test."), "WhatsApp request omitted the submitted requirement.");
+  const [whatsappPage] = await Promise.all([page.context().waitForEvent("page", { timeout: 5_000 }), analyticsRequestPromise, orderLink.click()]);
+  await whatsappPage.waitForURL(/^https:\/\/wa\.me\//, { timeout: 5_000 });
+  assert((new URL(whatsappPage.url()).searchParams.get("text") || "").includes("A4 Photocopy. Copies: 1"), "WhatsApp order omitted the service or quantity.");
+  await whatsappPage.close();
+
+  await openHealthy(page, "/services");
+  await page.locator("#services-search-input").fill("lamination");
+  assert((await page.locator('.service-directory-item a[href="/lamination-binding"]').count()) === 1, "Service search cannot find lamination.");
 
   await openHealthy(page, "/services/printing-photos");
   await assertNoHorizontalOverflow(page, "Desktop printing category page");
@@ -271,7 +248,7 @@ try {
   assert((await page.locator("h1").first().innerText()).toLowerCase().includes("printing"), "Printing detail page lost its search heading.");
   const printingSearchIntentText = normalizeText(await page.locator("main").innerText()).toLowerCase();
   assert(
-    printingSearchIntentText.includes("black-and-white") &&
+    printingSearchIntentText.includes("black and white") &&
       printingSearchIntentText.includes("colour printing") &&
       printingSearchIntentText.includes("document scanning"),
     "Printing detail page is missing search-intent content.",
@@ -390,18 +367,9 @@ try {
       await openHealthy(viewportPage, "/");
       const snap = await viewportPage.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType);
       assert(snap === "none", `${viewport.label}: phone scrolling must not snap to sections.`);
-      await viewportPage.locator("#quick-request").scrollIntoViewIfNeeded();
-      await assertNoHorizontalOverflow(viewportPage, `${viewport.label} quick request`);
-      const mobileFormFontSizes = await viewportPage
-        .locator("#userName, #userService, #userRequirement")
-        .evaluateAll((nodes) => nodes.map((node) => ({
-          id: node.id,
-          size: parseFloat(getComputedStyle(node).fontSize),
-        })));
-      assert(
-        mobileFormFontSizes.length === 3 && mobileFormFontSizes.every((control) => control.size >= 16),
-        `${viewport.label}: mobile form controls must stay at 16px to avoid browser zoom (actual: ${mobileFormFontSizes.map((control) => `${control.id}=${control.size}px`).join(", ")}).`,
-      );
+      await viewportPage.locator("#price-count").scrollIntoViewIfNeeded();
+      const quantitySize = await viewportPage.locator("#price-count").evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+      assert(quantitySize >= 16, `${viewport.label}: the quantity box must stay at 16px to avoid browser zoom (actual: ${quantitySize}px).`);
 
       if (viewport.width === 360) {
         await viewportPage.setViewportSize({ width: 740, height: 360 });

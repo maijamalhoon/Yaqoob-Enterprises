@@ -6,7 +6,7 @@ import { ServicesCatalogView } from "@/components/services-catalog-view";
 import { PublicDataNotice } from "@/components/public-data-notice";
 import { getSiteData, whatsappUrl } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { servicePath } from "@/lib/service-paths";
+import { PRINT_PAGES, servicePath } from "@/lib/service-paths";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 const title = "Services in Akhtar Colony, Karachi";
@@ -17,11 +17,12 @@ export const metadata = landingMetadata({ slug: "services", title, description }
 
 export default async function ServicesPage() {
   const { settings, hours, categories, isFallback } = await getSiteData();
-  const directory = categories.map(({ slug, title, icon_key, services }) => ({
+  const directory = categories.map(({ slug, title, services }) => ({
     slug,
     title,
-    iconKey: icon_key,
-    items: (services ?? []).filter((item) => item.status !== "hidden").map((item) => ({
+    items: slug === "printing-photos" ? PRINT_PAGES.map(({ href, title: name, words }) => ({
+      slug: href.slice(1), title: name, summary: "", status: "active" as const, href, searchText: words,
+    })) : (services ?? []).filter((item) => item.status !== "hidden").map((item) => ({
       slug: item.slug,
       title: item.title,
       summary: item.short_description,
@@ -58,7 +59,7 @@ export default async function ServicesPage() {
       "@type": "ListItem",
       position: index + 1,
       name: item.title,
-      description: item.summary,
+      description: item.summary || undefined,
       url: `${SITE_URL}${item.href}`,
       item: { "@id": `${SITE_URL}${item.href}#service` },
     })),
@@ -81,7 +82,7 @@ export default async function ServicesPage() {
           `Hello ${settings.business_name}, can you help me with a service enquiry?`,
         )}
       />
-      <StitchFooter settings={settings} hours={hours} />
+      <StitchFooter settings={settings} />
       <StitchFloatingActions settings={settings} />
     </div>
   );

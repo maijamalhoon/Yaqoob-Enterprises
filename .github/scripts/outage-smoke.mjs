@@ -47,7 +47,7 @@ try {
     assert(await link.isVisible(), "Home service link hidden during outage");
     assert((await link.getAttribute("href"))?.startsWith("/"), "Home service link missing its destination during outage");
   }
-  assert((await page.locator("#quick-request form").count()) === 1, "WhatsApp form unavailable during outage");
+  assert((await page.locator('#rates-preview a[href^="https://wa.me/"]').count()) === 1, "WhatsApp order unavailable during outage");
   assert((await page.locator('#rates-preview a[href="/rates"]').count()) === 1, "Price navigation unavailable during outage");
   const homeText = await page.locator("main:not([aria-busy='true'])").last().innerText();
   assert(!homeText.includes("Open now"), "Homepage falsely claims the shop is open");
@@ -59,7 +59,7 @@ try {
 
   await open("/services");
   assert((await page.locator("#services-search-input").count()) === 1, "Service search unavailable during outage");
-  assert((await page.locator(".service-directory-item").count()) === 9, "Conservative catalogue is incomplete");
+  assert((await page.locator(".service-directory-item").count()) === 16, "Conservative catalogue is incomplete");
   assert((await page.locator('[role="status"]').count()) === 1, "Service catalogue outage notice missing");
   assert(!(await readJsonLd(page)).some((item) => item["@type"] === "ItemList"),
     "Unverified service ItemList emitted during outage");

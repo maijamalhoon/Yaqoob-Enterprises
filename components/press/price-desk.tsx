@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Minus, Plus, ReceiptText } from "lucide-react";
+import { ArrowRight, Minus, Plus } from "lucide-react";
 import { DELIVERY_FEE, DELIVERY_RUPEES, DELIVERY_SUMMARY } from "@/lib/delivery";
 import { featuredRates, priceBounds, type RateItem } from "@/lib/rate-list";
 import { whatsappUrl } from "@/lib/business-links";
@@ -33,7 +33,7 @@ interface PriceDeskProps {
 }
 
 export function PriceDesk({
-  whatsappNumber, businessName, id = "rates-preview", title = "Estimate your print cost", rates = featuredRates,
+  whatsappNumber, businessName, id = "rates-preview", title = "Work out your price", rates = featuredRates,
 }: PriceDeskProps) {
   const [item, setItem] = useState(rates[0]);
   const [delivery, setDelivery] = useState(false);
@@ -53,7 +53,6 @@ export function PriceDesk({
       <div className="wrap estimates__grid">
         <div>
           <h2 id={`${id}-title`}>{title}</h2>
-          <p>Choose a service, then set your quantity.</p>
           <dl className="estimates__list">
             {rates.map((rate) => (
               <div key={rate.label} data-selected={item.label === rate.label}>
@@ -65,13 +64,10 @@ export function PriceDesk({
               </div>
             ))}
           </dl>
-          <Link className="link" href="/rates">View full rate list <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link className="link" href="/rates">All prices <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
         <div className="estimate">
-          <div className="estimate__head">
-            <h3>Your estimate</h3><ReceiptText size={24} strokeWidth={1.5} aria-hidden="true" />
-          </div>
-          <div className="estimate__item"><strong>{name}</strong><span>Rs. {item.price.replaceAll("*", "")} each</span></div>
+          <h3 className="estimate__item"><span>{name}</span> <small>Rs. {item.price.replaceAll("*", "")} each</small></h3>
           <div className="estimate__row">
             <label htmlFor="price-count">{unit}</label>
             <div className="estimate__stepper">
@@ -81,7 +77,6 @@ export function PriceDesk({
             </div>
           </div>
           <div className="estimate__presets" role="group" aria-label="Quick quantities">
-            <span>Quick select</span>
             {presets.map((preset) => (
               <button key={preset} type="button" aria-label={`Set quantity to ${preset}`} aria-pressed={valid && count === preset} onClick={() => setQuantity(String(preset))}>
                 {preset}
@@ -90,16 +85,16 @@ export function PriceDesk({
           </div>
           {!valid && <p id="price-error" role="alert">Enter a whole number from 1 to 500. Contact us for larger orders.</p>}
           <fieldset className="estimate__handover">
-            <legend>Pickup or delivery</legend>
+            <legend className="sr-only">Pickup or delivery</legend>
             <label><input type="radio" name="handover" checked={!delivery} onChange={() => setDelivery(false)} /> Pickup</label>
             <label><input type="radio" name="handover" checked={delivery} onChange={() => setDelivery(true)} /> Delivery, {DELIVERY_FEE}</label>
           </fieldset>
           {delivery && <p>We deliver in {DELIVERY_SUMMARY}.</p>}
-          <div className="estimate__row estimate__total">Estimated total <output htmlFor="price-count"><span key={total}>{valid ? `Rs. ${total}` : "—"}</span></output></div>
-          <p>We’ll confirm the final price and any bulk discount on WhatsApp.</p>
+          <div className="estimate__row estimate__total">Total <output htmlFor="price-count"><span key={total}>{valid ? `Rs. ${total}` : "—"}</span></output></div>
+          <p>We confirm the final price on WhatsApp. Ask about bulk discounts.</p>
           <TrackedLink className="btn btn--key" eventName="whatsapp_click" href={whatsappUrl(whatsappNumber, valid ? message : "Hello, I’d like a quote for " + name + ".")} target="_blank" rel="noopener noreferrer">
             <BrandIcon name="whatsapp" size={18} badge={false} />
-            {valid ? "Confirm on WhatsApp" : "Ask for a quote"}
+            {valid ? "Order on WhatsApp" : "Ask for a quote"}
           </TrackedLink>
         </div>
       </div>

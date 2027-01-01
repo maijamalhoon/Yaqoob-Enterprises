@@ -60,6 +60,8 @@ export type ServiceFaq = {
 };
 
 type ServiceOverride = {
+  /** One plain line under the title. Used instead of the catalogue text. */
+  lead?: string;
   heading: (location: string) => string;
   title: (businessName: string) => string;
   description: (location: string, businessName: string) => string;
@@ -203,6 +205,7 @@ const serviceOverrides: Record<string, ServiceOverride> = {
     ],
   },
   "urdu-english-typing": {
+    lead: "We type in Urdu and English, and make CVs. Print or PDF.",
     heading: () => "Urdu & English Composing, Typing & CVs",
     title: (businessName) => `Urdu & English Composing & Typing | ${businessName}`,
     description: (location, businessName) =>
@@ -226,6 +229,7 @@ const serviceOverrides: Record<string, ServiceOverride> = {
     ],
   },
   "online-forms-applications": {
+    lead: "We help you fill online forms for jobs and admissions.",
     heading: () => "Online Forms & Job Applications",
     title: (businessName) => `Online Forms & Applications Karachi | ${businessName}`,
     description: (location, businessName) =>
@@ -270,6 +274,7 @@ const serviceOverrides: Record<string, ServiceOverride> = {
     ],
   },
   "agreements-document-preparation": {
+    lead: "We type and print rent and sale agreements, affidavits and applications.",
     heading: () => "Agreements & Document Preparation",
     title: (businessName) => `Rent Agreement Typing Karachi | ${businessName}`,
     description: (location, businessName) =>
@@ -391,6 +396,7 @@ const serviceOverrides: Record<string, ServiceOverride> = {
     ],
   },
   "cash-deposit-withdrawal-transfer": {
+    lead: "Deposit, withdraw or send money within Pakistan, and pay bills.",
     heading: () => "Cash Deposits, Withdrawals & Transfers",
     title: (businessName) => `Cash Deposits & Transfers Karachi | ${businessName}`,
     description: (location, businessName) =>
@@ -409,6 +415,7 @@ const serviceOverrides: Record<string, ServiceOverride> = {
     ],
   },
   "railway-airline-bus-tickets": {
+    lead: "Tell us your route and date. We check seats and fares, and help you book.",
     heading: () => "Train, Bus & Airline Tickets",
     title: (businessName) => `Train, Bus & Airline Tickets Karachi | ${businessName}`,
     description: (location, businessName) =>
@@ -431,6 +438,7 @@ const serviceOverrides: Record<string, ServiceOverride> = {
     ],
   },
   "stationery-mobile-accessories": {
+    lead: "Ask on WhatsApp if we have it before you come.",
     heading: () => "Stationery & Mobile Accessories",
     title: (businessName) => `Stationery & Mobile Accessories Karachi | ${businessName}`,
     description: (location, businessName) =>
@@ -455,6 +463,7 @@ const serviceOverrides: Record<string, ServiceOverride> = {
     ],
   },
   "website-development-full-stack-seo": {
+    lead: "We build new websites for businesses, and fix old ones.",
     heading: () => "Website Development & SEO",
     title: (businessName) => `Web Development & SEO Karachi | ${businessName}`,
     description: (location, businessName) =>
@@ -528,6 +537,7 @@ export function getServiceSeo(
     heading,
     title,
     description,
+    lead: override?.lead,
     commonRequests: override?.commonRequests || [],
     location,
     officialContext: override?.officialContext || null,
