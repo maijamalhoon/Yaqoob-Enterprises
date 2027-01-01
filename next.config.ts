@@ -101,8 +101,9 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: [
           { key: "Content-Security-Policy", value: contentSecurityPolicy },
-          // After one visit, browsers never try this address without https again.
-          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          // Browsers never try this address, or one under it, without https. "preload" lets Chrome ship
+          // that rule with the browser (hstspreload.org). Keep this line: leaving the list takes months.
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains; preload" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
