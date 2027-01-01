@@ -3,6 +3,9 @@ import { MAIN_SERVICE_PAGES } from "./lib/service-paths";
 import { OLD_SITE_HOST, SITE_ADDRESS } from "./lib/site-address";
 
 const isDevelopment = process.env.NODE_ENV === "development";
+const onNetlify = process.env.NETLIFY === "true";
+/** Set in netlify.toml. Until then every page there is a test copy. */
+const liveOnNetlify = onNetlify && process.env.CONTEXT === "production" && process.env.SHOP_IS_LIVE === "true";
 const supabaseUrl = new URL(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ienwbrrzsutbispaiymi.supabase.co",
 );
@@ -30,10 +33,13 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   env: {
-    NEXT_PUBLIC_DEPLOYMENT_ENV: process.env.VERCEL_ENV || "",
+    NEXT_PUBLIC_DEPLOYMENT_ENV: process.env.VERCEL_ENV || (onNetlify ? (liveOnNetlify ? "production" : "preview") : ""),
   },
   ...(process.env.VERCEL ? {} : { output: "standalone" }),
   poweredByHeader: false,
+  // The styles travel inside the page. As files of their own, one that came late on a weak
+  // connection showed customers a page without its design.
+  experimental: { inlineCss: true },
   images: {
     remotePatterns: [
       {
@@ -91,12 +97,13 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      // Search engines should only ever list the shop's own address, never a test copy.
-      {
+      // Search engines should only ever list the shop's own address, never a test copy. Netlify keeps finished
+      // pages for every address it answers on, so there the whole copy is either open or closed to them.
+      ...(liveOnNetlify ? [] : [{
         source: "/:path*",
-        missing: [{ type: "host", value: new URL(SITE_ADDRESS).host.replaceAll(".", "\\.") }],
+        ...(onNetlify ? {} : { missing: [{ type: "host" as const, value: new URL(SITE_ADDRESS).host.replaceAll(".", "\\.") }] }),
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
-      },
+      }]),
       {
         source: "/(.*)",
         headers: [
