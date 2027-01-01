@@ -92,18 +92,22 @@ export default async function RatesPage() {
                 <a key={id} href={"#" + id}>{label}</a>
               ))}
             </nav>
-            {rateGroups.map((group) => (
-              <section key={group.id} id={group.id} aria-labelledby={group.id + "-title"}>
-                <h2 id={group.id + "-title"}>{group.title}</h2>
-                <dl>
-                  {group.items.map((item) => (
-                    <div key={item.label}>
-                      <dt>{item.label.replaceAll(" · ", ", ")}</dt>
-                      <dd>Rs. {item.price}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
+            {[rateGroups.slice(0, 2), rateGroups.slice(2)].map((groups) => (
+              <div key={groups[0].id} className="rate-sheet__column">
+                {groups.map((group) => (
+                  <section key={group.id} id={group.id} aria-labelledby={group.id + "-title"}>
+                    <h2 id={group.id + "-title"}>{group.title}</h2>
+                    <dl>
+                      {group.items.map((item) => (
+                        <div key={item.label}>
+                          <dt>{item.label.replaceAll(" · ", ", ")}</dt>
+                          <dd>Rs. {item.price}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                ))}
+              </div>
             ))}
             <p className="fine-print">* The price depends on how much of the page is in colour. Glossy or matte. Delivery is {DELIVERY_FEE} in {DELIVERY_SUMMARY}.</p>
           </div>

@@ -192,7 +192,7 @@ export default async function PublicServicePage({
             <section>
               <h2>What to bring</h2>
               {service.requirements?.length > 0
-                ? <ul className="guide-requests">{service.requirements.map((item) => <li key={item}>{item}</li>)}</ul>
+                ? <ul className="guide-requests guide-requests--bring">{service.requirements.map((item) => <li key={item}>{item}</li>)}</ul>
                 : <p>Message us before you come and we’ll tell you.</p>}
             </section>
             {seo.faqs.length > 0 && (

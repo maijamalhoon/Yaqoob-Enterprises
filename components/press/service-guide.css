@@ -10,15 +10,16 @@
 .guide-trail a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: .22em; }
 .service-guide .page-head__actions { margin-top: 1.25rem; }
 .guide-details__grid { display: grid; gap: clamp(2rem, 4.5vw, 4rem); }
-.guide-requests { margin-top: .9rem; border-top: 1px solid var(--line); }
+.press .guide-requests { margin-top: 1.1rem; border-top: 1px solid var(--line); }
 .guide-requests li { padding-block: .7rem; border-bottom: 1px solid var(--line); line-height: 1.45; }
 .press .guide-note { margin-top: 1rem; color: var(--soft); font-size: .93rem; }
-.guide-questions { grid-column: 1 / -1; }
-.press .guide-questions h2 { margin-bottom: .9rem; }
 .press .guide-directory .tag { font-size: .8rem; }
 @media (min-width: 800px) {
   .service-guide .page-head[data-has-figure] > .wrap { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: clamp(2.2rem, 6vw, 6rem); }
-  .guide-details__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-requests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1.5rem, 4vw, 3.5rem); }
+  .guide-requests li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .guide-requests--bring { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .guide-requests--bring li:last-child:nth-child(odd) { grid-column: auto; }
 }
 @media (max-width: 520px) { .service-guide .page-head__actions .btn { flex: 1 0 auto; } }
 @media (max-width: 440px) {

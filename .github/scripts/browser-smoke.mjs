@@ -274,7 +274,7 @@ try {
   );
   assert(parents.join(",") === "/,/services,/services/typing-online", "Service breadcrumb should expose each parent separately.");
   assert(await page.getByRole("heading", { name: "What to bring" }).isVisible(), "Application requirements are missing.");
-  assert(await page.locator("main .guide-questions summary").first().isVisible(), "Application FAQs are missing.");
+  assert(await page.locator("main .guide-questions dt").first().isVisible(), "Application FAQs are missing.");
 
   await openHealthy(page, "/services/biometric/general-biometric-esahulat");
   assert(new URL(page.url()).pathname === "/nadra-esahulat", "Legacy NADRA service did not redirect to the notice.");

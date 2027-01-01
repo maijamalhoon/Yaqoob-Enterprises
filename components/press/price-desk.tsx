@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus } from "lucide-react";
-import { DELIVERY_FEE, DELIVERY_RUPEES, DELIVERY_SUMMARY } from "@/lib/delivery";
+import { DELIVERY_FEE, DELIVERY_RUPEES, DELIVERY_SUMMARY, SMALL_JOB_TIME } from "@/lib/delivery";
 import { featuredRates, priceBounds, type RateItem } from "@/lib/rate-list";
 import { whatsappUrl } from "@/lib/business-links";
 import { TrackedLink } from "@/components/tracked-link";
@@ -83,14 +83,18 @@ export function PriceDesk({
               </button>
             ))}
           </div>
-          {!valid && <p id="price-error" role="alert">Enter a whole number from 1 to 500. Contact us for larger orders.</p>}
           <fieldset className="estimate__handover">
             <legend className="sr-only">Pickup or delivery</legend>
             <label><input type="radio" name="handover" checked={!delivery} onChange={() => setDelivery(false)} /> Pickup</label>
             <label><input type="radio" name="handover" checked={delivery} onChange={() => setDelivery(true)} /> Delivery, {DELIVERY_FEE}</label>
           </fieldset>
-          {delivery && <p>We deliver in {DELIVERY_SUMMARY}.</p>}
-          <div className="estimate__row estimate__total">Total <output htmlFor="price-count"><span key={total}>{valid ? `Rs. ${total}` : "—"}</span></output></div>
+          {/* Every message keeps its space, so nothing on the page moves when the choice changes. */}
+          <div className="estimate__note">
+            <p data-shown={valid && !delivery}>Pick up from our shop in Akhtar Colony, next to Jumma Khan. Small jobs usually take {SMALL_JOB_TIME}.</p>
+            <p data-shown={valid && delivery}>We deliver in {DELIVERY_SUMMARY}.</p>
+            {!valid && <p id="price-error" role="alert" data-shown>Enter a whole number from 1 to 500. Contact us for larger orders.</p>}
+          </div>
+          <div className="estimate__row estimate__total">Total <output htmlFor="price-count" data-long={total.length > 8}>{valid ? `Rs. ${total}` : "—"}</output></div>
           <p>We confirm the final price on WhatsApp. Ask about bulk discounts.</p>
           <TrackedLink className="btn btn--key" eventName="whatsapp_click" href={whatsappUrl(whatsappNumber, valid ? message : "Hello, I’d like a quote for " + name + ".")} target="_blank" rel="noopener noreferrer">
             <BrandIcon name="whatsapp" size={18} badge={false} />

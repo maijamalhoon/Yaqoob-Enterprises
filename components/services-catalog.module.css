@@ -8,5 +8,11 @@
 .catalog .item h3 { font-size: 1.0625rem; font-weight: 560; line-height: 1.35; }
 .catalog .item span { margin: .3rem 0 0; font-size: .8rem; }
 .catalog .item:hover h3 { color: var(--teal); }
-@media (min-width: 760px) { .catalog ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .catalog ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 760px) {
+  .catalog ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalog ul > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* A search makes the list shorter, but the page keeps its height. */
+  .catalog section { min-height: calc(var(--rows) * 3.4rem + 3.5rem); }
+}
+/* Long names take two lines on a tablet. */
+@media (min-width: 760px) and (max-width: 1099px) { .catalog section { min-height: calc(var(--rows) * 3.4rem + 6.5rem); } }
