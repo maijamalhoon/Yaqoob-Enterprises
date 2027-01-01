@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [host-check, deployed-check, first-visit, same-look]
+        check: [probe, speed]
     env:
       BASE_URL: https://deploy-preview-119--yaqoob-enterprises.netlify.app
       BEFORE: https://yaqoobent.com
