@@ -116,7 +116,7 @@ export async function AreaLanding({ area, heading, distance, delivers, ordersTit
         <section className="band" aria-labelledby="orders-title">
           <div className="wrap">
             <h2 id="orders-title">{ordersTitle}</h2>
-            <p className="orders__hint">Tap one to order it on WhatsApp.</p>
+            <p className="orders__hint">Choose one to order it on WhatsApp.</p>
             <ul className="orders">
               {orders.map((order) => {
                 const { breakdown, total } = priceOrder(order, delivers);
@@ -133,7 +133,7 @@ export async function AreaLanding({ area, heading, distance, delivers, ordersTit
             </ul>
           </div>
         </section>
-        <PriceDesk id="price" title="Something else?" rates={pickRates(rates)} startDelivered={delivers} whatsappNumber={whatsappNumber} businessName={settings.business_name} />
+        <PriceDesk id="price" title="Something else?" rates={pickRates(rates)} handover={delivers ? "first" : "ask"} whatsappNumber={whatsappNumber} businessName={settings.business_name} />
         <FaqList title="Good to know" items={faqs} />
         <section className="band band--desk get-in-touch" aria-label="Visit the shop">
           <div className="wrap">

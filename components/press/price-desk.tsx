@@ -30,14 +30,15 @@ interface PriceDeskProps {
   id?: string;
   title?: string;
   rates?: RateItem[];
-  startDelivered?: boolean;
+  /** "first" opens with delivery chosen. "ask" leaves it out where the shop has not set a fee. */
+  handover?: "pickup" | "first" | "ask";
 }
 
 export function PriceDesk({
-  whatsappNumber, businessName, id = "rates-preview", title = "Work out your price", rates = featuredRates, startDelivered = false,
+  whatsappNumber, businessName, id = "rates-preview", title = "Work out your price", rates = featuredRates, handover = "pickup",
 }: PriceDeskProps) {
   const [item, setItem] = useState(rates[0]);
-  const [delivery, setDelivery] = useState(startDelivered);
+  const [delivery, setDelivery] = useState(handover === "first");
   const [quantity, setQuantity] = useState("1");
   const count = Number(quantity);
   const valid = Number.isInteger(count) && count > 0 && count <= 500;
@@ -84,11 +85,11 @@ export function PriceDesk({
               </button>
             ))}
           </div>
-          <fieldset className="estimate__handover">
+          {handover !== "ask" && <fieldset className="estimate__handover">
             <legend className="sr-only">Pickup or delivery</legend>
             <label><input type="radio" name="handover" checked={!delivery} onChange={() => setDelivery(false)} /> Pickup</label>
             <label><input type="radio" name="handover" checked={delivery} onChange={() => setDelivery(true)} /> Delivery, {DELIVERY_FEE}</label>
-          </fieldset>
+          </fieldset>}
           {/* The total and the error share one row of a fixed height, so nothing below it moves. */}
           <div className="estimate__row estimate__total">
             {valid

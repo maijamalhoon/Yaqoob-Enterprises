@@ -365,6 +365,7 @@ html:has(.press) {
 .press-footer__end a { font-size: inherit; }
 .press .press-footer__areas { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.4rem; padding-bottom: .9rem; }
 .press .press-footer__areas h2 { margin: 0; }
+@media (max-width: 639px) { .press .press-footer__areas h2 { flex-basis: 100%; } }
 @media (min-width: 640px) { .press-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .press-footer__brand { grid-column: 1 / -1; } }
 @media (min-width: 960px) {
   .press-footer__grid { grid-template-columns: 1.1fr 1.2fr 1fr; column-gap: clamp(2rem, 5vw, 5rem); }

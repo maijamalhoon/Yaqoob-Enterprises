@@ -21,7 +21,7 @@ export default function DhaPhase1Page() {
       delivers
       ordersTitle="Delivered to your door"
       orders={[
-        { title: "8 passport photos", lines: [{ rate: "Passport Size Photos (Set of 8)", count: 1, words: "photos" }] },
+        { title: "8 passport photos", lines: [{ rate: "Passport Size Photos (Set of 8)", count: 1, words: "8 photos" }] },
         { title: "20-page document", lines: [{ rate: "A4 Print", count: 20, words: "20 pages" }] },
         { title: "10 pages with colour text", lines: [{ rate: "A4 · 70 GSM · Text", count: 10, words: "10 pages" }] },
         { title: "50-page report, spiral bound", lines: [{ rate: "A4 Print", count: 50, words: "50 pages" }, { rate: "Spiral Binding", count: 1, words: "binding" }] },
