@@ -34,7 +34,8 @@ function ask(request, options) {
       if (done || tries === 3) return;
       tries += 1;
       open += 1;
-      fetch(request, options).then((response) => {
+      // Later tries go around the browser's store, where they would queue behind the one that hangs.
+      fetch(request, tries > 1 ? { cache: "no-store" } : options).then((response) => {
         done = true;
         resolve(response);
       }, async (error) => {

@@ -115,10 +115,7 @@ export default async function RatesPage() {
 
         <div className="band band--desk ask">
           <div className="wrap">
-            <div>
-              <h2>Large order?</h2>
-              <p>Ask for a bulk discount.</p>
-            </div>
+            <h2>Large order?</h2>
             <TrackedLink eventName="whatsapp_click" href={quoteLink} target="_blank" rel="noopener noreferrer" className="btn btn--key btn--big">
               Ask on WhatsApp
             </TrackedLink>

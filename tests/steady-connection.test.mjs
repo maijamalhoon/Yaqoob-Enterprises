@@ -61,6 +61,15 @@ test("a dropped connection is tried again", async () => {
   assert.equal(site.asked(), 3);
 });
 
+test("later tries do not queue behind a connection that hangs", async () => {
+  const site = start((time, request, options) => {
+    if (time === 1) return new Promise(() => {});
+    assert.equal(options?.cache, "no-store");
+    return page("rates");
+  });
+  assert.equal(await (await site.visit("/rates")).text(), "rates");
+});
+
 test("with no network, the last copy is shown, and other pages say so plainly", async () => {
   let up = true;
   const site = start(() => (up ? page("Rs. 15") : dropped()));
