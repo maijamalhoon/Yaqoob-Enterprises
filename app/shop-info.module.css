@@ -2,9 +2,11 @@
 .actions { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: .4rem; }
 .address { max-width: 40ch; margin-top: .9rem; font-size: 1.125rem; line-height: 1.5; font-style: normal; }
 .address small { display: block; margin-top: .2rem; font-size: .97rem; color: var(--soft); }
-.plans { display: grid; gap: 2.25rem clamp(2.5rem, 6vw, 6rem); }
-.areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; margin-top: .6rem; }
+.areas.areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; margin-top: 1.1rem; border-top: 1px solid var(--line); }
+.areas li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .areas li { padding-block: .7rem; border-bottom: 1px solid var(--line); font-weight: 560; }
-.note { margin-top: .9rem; color: var(--soft); }
-.plans > div > :is(.note, p) { margin-top: .9rem; }
-@media (min-width: 800px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.areas + .note { margin-top: 1.1rem; color: var(--soft); }
+@media (min-width: 700px) {
+  .areas.areas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 4vw, 3.5rem); }
+  .areas li:last-child:nth-child(3n) { grid-column: auto; }
+}

@@ -1,22 +1,25 @@
 type Questions = { q: string; a: string }[];
 
+/** The answers are one or two sentences, so they are always shown. */
 export function FaqItems({ items }: { items: Questions }) {
-  return items.map(({ q, a }) => (
-    <details key={q}>
-      <summary>{q}</summary>
-      <p>{a}</p>
-    </details>
-  ));
+  return (
+    <dl className="answers">
+      {items.map(({ q, a }) => (
+        <div key={q}>
+          <dt>{q}</dt>
+          <dd>{a}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export function FaqList({ title, items }: { title: string; items: Questions }) {
   return (
     <section className="band faq">
-      <div className="wrap faq__grid">
+      <div className="wrap">
         <h2>{title}</h2>
-        <div>
-          <FaqItems items={items} />
-        </div>
+        <FaqItems items={items} />
       </div>
     </section>
   );

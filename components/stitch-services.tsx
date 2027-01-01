@@ -59,16 +59,18 @@ export function CounterServices({ categories }: { categories: ServiceCategory[] 
   const others = categories.filter(({ slug }) => slug !== "printing-photos");
   return (
     <section className="band band--desk counter">
-      <div className="wrap counter__grid">
+      <div className="wrap">
         <div className="counter__feature">
-          <h2>Schools and offices</h2>
-          <p>Notes, exam papers and large orders. We type, print and bind.</p>
-          <Link href="/bulk-printing" className="btn btn--key">Get a bulk price</Link>
+          <div>
+            <h2>Schools and offices</h2>
+            <p>Notes, exam papers and large orders. We type, print and bind.</p>
+          </div>
+          <Link href="/bulk-printing" className="btn btn--key btn--big">Get a bulk price</Link>
         </div>
-        {others.length > 0 && <div>
+        {others.length > 0 && <div className="counter__others">
           <h2>We also do</h2>
           <nav aria-label="Other services">
-            <ul className="link-rows link-rows--single">
+            <ul className="link-rows">
               {others.map(({ id, slug, title, services = [] }) => (
                 // A category with one service goes straight to it.
                 <li key={id}><Link prefetch={false} href={services.length === 1 ? servicePath(slug, services[0].slug) : `/services/${slug}`}>{title}<ChevronRight size={18} aria-hidden="true" /></Link></li>

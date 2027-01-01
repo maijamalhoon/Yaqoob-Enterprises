@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, Search, X } from "lucide-react";
 import type { ServiceStatus } from "@/lib/types";
@@ -48,6 +48,7 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
     })),
   })), [categories]);
 
+  const total = categories.reduce((sum, { items }) => sum + items.length, 0);
   const results = index.flatMap(({ name, items }) => {
     if (!terms.length) return items;
     const matches = items.filter((item) => terms.every((term) => item.searchText.includes(term)));
@@ -68,7 +69,7 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
             <h1>Services</h1>
           </div>
           <div className={styles.search}>
-                        <div className="finder" role="search">
+            <div className="finder" role="search">
               <Search size={20} aria-hidden="true" />
               <input
                 ref={input}
@@ -102,7 +103,7 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
 
       <div className={`band ${styles.catalog}`}>
         <div className={`wrap ${styles.layout}`}>
-          <section id="service-results" tabIndex={-1} aria-labelledby="results-title">
+          <section id="service-results" tabIndex={-1} aria-labelledby="results-title" style={{ "--rows": Math.ceil(total / 2) } as CSSProperties}>
             <div className={styles.heading}>
               <h2 id="results-title" aria-live="polite">
                 {terms.length ? `${results.length} ${results.length === 1 ? "result" : "results"}` : "What we do"}

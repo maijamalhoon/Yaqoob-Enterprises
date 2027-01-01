@@ -15,8 +15,8 @@ export function GoogleRatingLink() {
 export function GoogleReviews() {
   return (
     <section id="reviews" className="band reviews" aria-labelledby="reviews-title">
-      <div className="wrap reviews__grid">
-        <div>
+      <div className="wrap">
+        <div className="reviews__head">
           <h2 id="reviews-title">Rated {GOOGLE_RATING.score} on Google</h2>
           <p className="reviews__rating">
             <span aria-hidden="true">{[1, 2, 3, 4, 5].map((star) => <Star key={star} />)}</span>

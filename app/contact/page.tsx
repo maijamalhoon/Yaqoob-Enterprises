@@ -13,6 +13,7 @@ import { formatGroupedHours, getContactSiteData, whatsappUrl } from "@/lib/data"
 import { SITE_URL } from "@/lib/env";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { shopPostalAddress } from "@/lib/business-schema";
+import { GOOGLE_RATING } from "@/lib/google-reviews";
 import { DELIVERY_AREAS, DELIVERY_FEE } from "@/lib/delivery";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LANDMARK, SHOP_LOCATION } from "@/lib/business-links";
 
@@ -77,6 +78,16 @@ export default async function ContactPage() {
         <PageHead
           title="Contact and directions"
           ink="desk"
+          aside={
+            <dl className="facts shop-card">
+              {groupedHours.length
+                ? groupedHours.map((group) => <div key={group.label}><dt>{group.label}</dt><dd>{group.time}</dd></div>)
+                : <div><dt>Hours</dt><dd>Message us to confirm today’s hours.</dd></div>}
+              <div><dt>Phone</dt><dd>{settings.phone_display || phone}</dd></div>
+              <div><dt>Languages</dt><dd>Urdu and English</dd></div>
+              <div><dt>Google</dt><dd>{GOOGLE_RATING.score} from {GOOGLE_RATING.count} reviews</dd></div>
+            </dl>
+          }
         >
           <address className={styles.address}>
             {exactAddress}
@@ -96,24 +107,13 @@ export default async function ContactPage() {
           </div>
         </PageHead>
 
-        <section className="band">
-          <div className={`wrap ${styles.plans}`}>
-            <div>
-              <h2>Opening hours</h2>
-              {groupedHours.length ? (
-                <dl className="facts">
-                  {groupedHours.map((group) => <div key={group.label}><dt>{group.label}</dt><dd>{group.time}</dd></div>)}
-                  <div><dt>Phone</dt><dd>{settings.phone_display || phone}</dd></div>
-                </dl>
-              ) : <p>Message us to confirm today’s hours.</p>}
-            </div>
-            <div id="delivery">
-              <h2>Delivery for {DELIVERY_FEE}</h2>
-              <ul className={styles.areas}>
-                {DELIVERY_AREAS.map((area) => <li key={area}>{area}</li>)}
-              </ul>
-              <p className={styles.note}>Live somewhere else? Ask us on WhatsApp.</p>
-            </div>
+        <section id="delivery" className="band">
+          <div className="wrap">
+            <h2>Delivery for {DELIVERY_FEE}</h2>
+            <ul className={styles.areas}>
+              {DELIVERY_AREAS.map((area) => <li key={area}>{area}</li>)}
+            </ul>
+            <p className={styles.note}>Live somewhere else? Ask us on WhatsApp.</p>
           </div>
         </section>
       </main>
