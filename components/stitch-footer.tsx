@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { TrackedLink } from "@/components/tracked-link";
+import { AREA_PAGES } from "@/lib/area-pages";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL } from "@/lib/business-links";
 import { TYPING_PAGE } from "@/lib/service-seo";
 import type { BusinessSettings } from "@/lib/types";
@@ -49,6 +50,10 @@ export function StitchFooter({ settings }: StitchFooterProps) {
           <a href={GOOGLE_BUSINESS_PROFILE_URL} target="_blank" rel="noopener noreferrer">Google profile</a>
         </nav>
       </div>
+      <nav className="wrap press-footer__areas" aria-label="Nearby areas">
+        <h2>Nearby areas</h2>
+        {AREA_PAGES.map(({ slug, name }) => <Link key={slug} href={`/${slug}`} prefetch={false}>{name}</Link>)}
+      </nav>
       <div className="wrap press-footer__end">
         <span>© {new Date().getFullYear()} {settings.business_name}</span>
         <a href="#page-top">Back to top <ArrowUp size={15} aria-hidden="true" /></a>

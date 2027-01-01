@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { AREA_PAGES } from "@/lib/area-pages";
 import { getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { MAIN_SERVICE_PAGES, servicePath } from "@/lib/service-paths";
@@ -27,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/photo-printing`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/lamination-binding`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/document-scanning`, changeFrequency: "monthly", priority: 0.9 },
+    ...AREA_PAGES.map(({ slug }) => ({ url: `${SITE_URL}/${slug}`, changeFrequency: "monthly" as const, priority: 0.85 })),
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${SITE_URL}/services`, changeFrequency: "weekly", priority: 0.85 },

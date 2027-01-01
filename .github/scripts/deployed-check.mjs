@@ -26,7 +26,7 @@ for (const url of pages) {
 console.log(`${pages.length} pages answered, ${live ? "open to Google" : "kept out of Google"}, and name ${site}.`);
 
 // What the shop confirmed on 30 and 31 December 2026.
-for (const [path, words] of [["/", ["SMCHS", "KAMCHS", "Karsaz", "Stadium Road", "Dhoraji", "Mehmoodabad", "KDA Scheme 1"]], ["/contact", ["SMCHS", "KAMCHS", "Karsaz", "Stadium Road", "Dhoraji", "DHA, all phases", "PECHS, all blocks", "Mehmoodabad", "KDA Scheme 1"]], ["/photo-printing", ["5 to 15 minutes", "Do you take the photo at the shop?", "Dhoraji"]], ["/printing", ["5 to 15 minutes", "Karsaz"]], ["/rates", ["Stadium Road"]]]) {
+for (const [path, words] of [["/", ["SMCHS", "KAMCHS", "Karsaz", "Stadium Road", "Dhoraji", "Mehmoodabad", "KDA Scheme 1"]], ["/contact", ["SMCHS", "KAMCHS", "Karsaz", "Stadium Road", "Dhoraji", "DHA, all phases", "PECHS, all blocks", "Defence View", "Mehmoodabad", "KDA Scheme 1"]], ["/photo-printing", ["5 to 15 minutes", "Do you take the photo at the shop?", "Dhoraji"]], ["/printing", ["5 to 15 minutes", "Karsaz"]], ["/rates", ["Stadium Road"]]]) {
   const page = await get(path);
   for (const word of words) check(page.body.includes(word), `${path} does not say ${word}`);
 }

@@ -93,6 +93,11 @@ const serviceRates: Record<string, RateItem[]> = {
   "notes-printing": ["A4 Print", "A4 Photocopy", "Tape Binding", "Spiral Binding"].map(findRate),
 };
 
+/** Named rates for a page that picks its own. */
+export function pickRates(labels: string[]) {
+  return labels.map(findRate);
+}
+
 export function ratesForService(slug: string) {
   return serviceRates[slug];
 }
