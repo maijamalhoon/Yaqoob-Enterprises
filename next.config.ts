@@ -64,6 +64,7 @@ const nextConfig: NextConfig = {
         destination: `${SITE_ADDRESS}/:path*`,
         permanent: true,
       },
+      { source: "/privacy-policy", destination: "/privacy", permanent: true },
       { source: "/opengraph-image", destination: "/opengraph-image.jpg", permanent: true },
       {
         source: "/services/printing-photos/photocopy-scanning",
@@ -100,6 +101,8 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: [
           { key: "Content-Security-Policy", value: contentSecurityPolicy },
+          // After one visit, browsers never try this address without https again.
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
