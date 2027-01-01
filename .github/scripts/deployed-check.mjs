@@ -55,7 +55,7 @@ const forged = await get("/admin/settings", { cookie: "sb-ienwbrrzsutbispaiymi-a
 check([302, 303, 307].includes(forged.status) && /\/admin\/login/.test(forged.headers.get("location") || ""), `a made-up sign-in cookie got ${forged.status}`);
 check((await get("/admin/history/export")).status !== 200, "backup without sign-in");
 check((await get("/no-such-page")).status === 404, "missing page");
-for (const path of ["/opengraph-image.jpg", "/icon.svg", "/robots.txt"]) check((await get(path)).status === 200, path);
+for (const path of ["/opengraph-image.jpg", "/favicon-192.png", "/favicon.ico", "/robots.txt"]) check((await get(path)).status === 200, path);
 
 // Steady work above 10 ms of computing, which a plain Worker on the free plan is stopped for.
 const slow = {};

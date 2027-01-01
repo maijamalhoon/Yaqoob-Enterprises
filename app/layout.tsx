@@ -62,7 +62,14 @@ export const metadata: Metadata = {
       description,
     },
     manifest: "/manifest.webmanifest",
-    icons: { icon: { url: "/icon.svg?v=2", type: "image/svg+xml", sizes: "any" }, apple: "/icons/icon-192.png?v=2" },
+    // Google Search shows a PNG or ICO, not an SVG, and wants an address that stays the same.
+    icons: {
+      icon: [
+        { url: "/favicon-192.png", type: "image/png", sizes: "192x192" },
+        { url: "/favicon.ico", sizes: "48x48" },
+      ],
+      apple: "/icons/icon-192.png",
+    },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
