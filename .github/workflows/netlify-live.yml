@@ -1,0 +1,28 @@
+name: Netlify live copy
+on:
+  push:
+    branches: ["netlify-live-check"]
+permissions:
+  contents: read
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [host-check, deployed-check, first-visit, same-look]
+    env:
+      BASE_URL: https://deploy-preview-119--yaqoob-enterprises.netlify.app
+      BEFORE: https://yaqoobent.com
+      AFTER: https://deploy-preview-119--yaqoob-enterprises.netlify.app
+      PICTURES: pictures
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: mkdir -p pictures ../pw && cd ../pw && npm init -y >/dev/null && npm install --no-audit --no-fund --ignore-scripts playwright@1.62.0 && npx playwright install --with-deps chromium && mv node_modules ../Yaqoob-Enterprises/
+      - run: node .github/scripts/${{ matrix.check }}.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.check }}", path: "pictures\nsame-look", retention-days: 3, if-no-files-found: ignore }
