@@ -1,6 +1,8 @@
+import Link from "next/link";
+import { AREA_PAGES } from "@/lib/area-pages";
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import { landingMetadata } from "@/lib/service-seo";
-import { Navigation, Phone } from "lucide-react";
+import { ChevronRight, Navigation, Phone } from "lucide-react";
 import styles from "../shop-info.module.css";
 import { PageHead } from "@/components/press/page-head";
 import { StitchHeader } from "@/components/stitch-header";
@@ -114,6 +116,12 @@ export default async function ContactPage() {
               {DELIVERY_AREAS.map((area) => <li key={area}>{area}</li>)}
             </ul>
             <p className={styles.note}>Live somewhere else? Ask us on WhatsApp.</p>
+            <h2 className={styles.nearby}>Ready prices near you</h2>
+            <ul className="link-rows">
+              {AREA_PAGES.map(({ slug, name }) => (
+                <li key={slug}><Link href={`/${slug}`}>{name}<ChevronRight size={18} aria-hidden="true" /></Link></li>
+              ))}
+            </ul>
           </div>
         </section>
       </main>

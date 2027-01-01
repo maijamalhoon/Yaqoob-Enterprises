@@ -207,6 +207,7 @@ try {
   for (const path of [
     "/printing", "/photocopying", "/color-printing", "/notes-printing",
     "/bulk-printing", "/office-printing", "/photo-printing", "/lamination-binding", "/document-scanning", "/nadra-esahulat",
+    "/printing-dha-phase-1", "/printing-defence-view", "/printing-mehmoodabad",
   ]) {
     const response = await page.request.get(`${baseUrl}${path}`);
     assert(response.ok(), `Service landing page ${path} returned ${response.status()}.`);
@@ -219,6 +220,20 @@ try {
   await page.locator("#price").getByRole("button", { name: "Set quantity to 10", exact: true }).click();
   assert((await page.locator("#price output").innerText()) === "Rs. 400–500", "Colour printing estimate lost its price range.");
   assert((await page.locator("#visit-shop address").count()) === 1, "Service page is missing the shop address.");
+  // Ready orders on the area pages: the total matches the rate list, and delivery is in it only where the shop delivers.
+  for (const [path, title, total] of [
+    ["/printing-dha-phase-1", "8 passport photos", "Rs. 500"],
+    ["/printing-defence-view", "80-page thesis, spiral bound", "Rs. 1,400"],
+    ["/printing-mehmoodabad", "2-page test for 40 students", "Rs. 1,100"],
+  ]) {
+    assert(sitemapText.includes(`${path}</loc>`), `${path} is missing from the sitemap.`);
+    await openHealthy(page, path);
+    await assertNoHorizontalOverflow(page, `${path} on a laptop`);
+    const order = page.locator(".orders a", { hasText: title });
+    assert((await order.locator("b").innerText()) === total, `${path}: "${title}" should cost ${total}.`);
+    assert((new URL(await order.getAttribute("href")).searchParams.get("text") || "").includes(total), `${path}: the WhatsApp order has no total.`);
+    assert((await page.locator(`.press-footer a[href="${path}"]`).count()) === 1, `${path} is missing from the footer.`);
+  }
   await openHealthy(page, "/contact");
   const contactBusinessSchema = (await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) => nodes.flatMap((node) => { try { return [JSON.parse(node.textContent || "{}")]; } catch { return []; } }))).find((item) => item?.["@type"] === "LocalBusiness");
   assert(contactBusinessSchema?.hasMap === SHOP_DIRECTIONS_URL, "Contact schema points to wrong map.");
@@ -297,6 +312,7 @@ try {
     "/printing", "/photocopying", "/office-printing", "/color-printing", "/notes-printing", "/bulk-printing",
     "/lamination-binding", "/document-scanning", "/services/typing-online/urdu-english-typing", "/rates",
     "/contact", "/about", "/services", "/nadra-esahulat",
+    "/printing-dha-phase-1", "/printing-defence-view", "/printing-mehmoodabad",
   ];
   const seoTitles = new Map();
   for (const path of seoPaths) {
@@ -386,6 +402,8 @@ try {
 
       await openHealthy(viewportPage, "/rates");
       await assertNoHorizontalOverflow(viewportPage, `${viewport.label} rate list`);
+      await openHealthy(viewportPage, "/printing-mehmoodabad");
+      await assertNoHorizontalOverflow(viewportPage, `${viewport.label} area page`);
       await openHealthy(viewportPage, "/services/biometric/general-biometric-esahulat");
       await assertNoHorizontalOverflow(viewportPage, `${viewport.label} NADRA availability notice`);
       assert((await viewportPage.locator("main").innerText()).includes("currently unavailable"), `${viewport.label}: availability notice is missing.`);

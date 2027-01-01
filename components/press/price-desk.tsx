@@ -30,13 +30,14 @@ interface PriceDeskProps {
   id?: string;
   title?: string;
   rates?: RateItem[];
+  startDelivered?: boolean;
 }
 
 export function PriceDesk({
-  whatsappNumber, businessName, id = "rates-preview", title = "Work out your price", rates = featuredRates,
+  whatsappNumber, businessName, id = "rates-preview", title = "Work out your price", rates = featuredRates, startDelivered = false,
 }: PriceDeskProps) {
   const [item, setItem] = useState(rates[0]);
-  const [delivery, setDelivery] = useState(false);
+  const [delivery, setDelivery] = useState(startDelivered);
   const [quantity, setQuantity] = useState("1");
   const count = Number(quantity);
   const valid = Number.isInteger(count) && count > 0 && count <= 500;

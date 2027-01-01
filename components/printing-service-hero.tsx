@@ -1,9 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { businessLocationLabel } from "@/lib/business-display";
-import { getOpeningHoursSpecification } from "@/lib/business-hours";
-import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
-import { shopPostalAddress } from "@/lib/business-schema";
+import { shopProvider } from "@/lib/business-schema";
 import { getContactSiteData, whatsappUrl } from "@/lib/data";
 import { DELIVERY_AREAS } from "@/lib/delivery";
 import { SITE_URL } from "@/lib/env";
@@ -67,15 +65,7 @@ export async function ServiceLanding({
       priceCurrency: "PKR",
       url: pageUrl,
     },
-    provider: {
-      "@type": "LocalBusiness",
-      "@id": `${SITE_URL}/#business`,
-      name: settings.business_name,
-      telephone: phone,
-      hasMap: SHOP_DIRECTIONS_URL,
-      openingHoursSpecification: hours.length ? getOpeningHoursSpecification(hours) : undefined,
-      address: shopPostalAddress(settings.address),
-    },
+    provider: shopProvider(settings, hours),
   };
   const faqSchema = {
     "@context": "https://schema.org",
