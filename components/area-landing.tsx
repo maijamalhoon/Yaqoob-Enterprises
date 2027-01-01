@@ -124,7 +124,7 @@ export async function AreaLanding({ area, heading, distance, delivers, ordersTit
                 return (
                   <li key={order.title}>
                     <TrackedLink eventName="whatsapp_click" href={whatsappUrl(whatsappNumber, message)} target="_blank" rel="noopener noreferrer">
-                      <span><strong>{order.title}</strong><small>{breakdown}</small></span>
+                      <span><strong>{order.title}</strong><small>{breakdown.replaceAll("Rs. ", "Rs.\u00a0")}</small></span>
                       <b>{total}</b>
                     </TrackedLink>
                   </li>
