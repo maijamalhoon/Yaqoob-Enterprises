@@ -76,6 +76,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-PK" data-scroll-behavior="smooth">
       <body id="page-top" className={`${pressFont.variable} ${bodyFont.variable} ${headingFont.variable}`}>
+        {/* Netlify adds its own toolbar to a test copy. Our security rules block it, which would leave a grey box. */}
+        {process.env.NEXT_PUBLIC_DEPLOYMENT_ENV === "preview" && <style>{"[data-netlify-deploy-id]{display:none!important}"}</style>}
         <PageTracker />
         <SteadyConnection />
         {children}
