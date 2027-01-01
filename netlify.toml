@@ -10,6 +10,10 @@
   # Notes and checks are not part of the site, so a change to them alone builds nothing.
   ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)docs' ':(exclude).github' ':(exclude)*.md'"
 
+# Netlify's own adapter: without it only files go up, and every page answers "not found".
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 [build.environment]
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
