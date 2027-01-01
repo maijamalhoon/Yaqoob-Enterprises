@@ -235,7 +235,7 @@ try {
   assert.deepEqual(timedMonday.periods, dailyPeriods);
   await page.goto(appUrl + "/contact", { waitUntil: "domcontentloaded" });
   const contact = page.locator("main");
-  await contact.getByRole("heading", { name: "Contact & directions", exact: true }).waitFor({ timeout: 15_000 });
+  await contact.getByRole("heading", { name: "Contact and directions", exact: true }).waitFor({ timeout: 15_000 });
   await contact.getByText("Every day", { exact: true }).first().waitFor({ timeout: 15_000 });
   await contact.getByText("10:00 AM–11:00 PM", { exact: true }).first().waitFor({ timeout: 15_000 });
   const contactData = await page.locator('script[type="application/ld+json"]').evaluateAll(nodes => nodes.map(node => JSON.parse(node.textContent || "{}")));
