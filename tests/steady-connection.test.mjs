@@ -25,7 +25,7 @@ function start(network) {
   const context = vm.createContext({
     self: { addEventListener: (name, run) => { listeners[name] = run; }, location: { origin: site } },
     caches: { open: async (name) => open(name), match: async (key, { cacheName }) => open(cacheName).match(key) },
-    fetch: async (request) => network(asked += 1, request),
+    fetch: async (request, options) => network(asked += 1, request, options),
     // Waiting takes no time here.
     setTimeout: (run, ms) => setTimeout(run, ms / 100),
     Response, URL, Promise, Error,
@@ -73,7 +73,10 @@ test("with no network, the last copy is shown, and other pages say so plainly", 
 });
 
 test("the network always comes before the stored copy", async () => {
-  const site = start((time) => page(`price ${time}`));
+  const site = start((time, request, options) => {
+    assert.equal(options?.cache, "no-cache", "the browser's own older copy may not be used");
+    return page(`price ${time}`);
+  });
   await site.visit("/rates");
   assert.equal(await (await site.visit("/rates")).text(), "price 2");
 });

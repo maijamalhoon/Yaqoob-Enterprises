@@ -24,7 +24,7 @@ self.addEventListener("activate", (event) => {
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Asks up to three times. A connection that hangs gets a second one beside it. */
-function ask(request) {
+function ask(request, options) {
   return new Promise((resolve, reject) => {
     let tries = 0;
     let open = 0;
@@ -34,7 +34,7 @@ function ask(request) {
       if (done || tries === 3) return;
       tries += 1;
       open += 1;
-      fetch(request).then((response) => {
+      fetch(request, options).then((response) => {
         done = true;
         resolve(response);
       }, async (error) => {
@@ -70,7 +70,8 @@ function noConnection() {
 async function page(event) {
   const key = new URL(event.request.url).pathname;
   try {
-    const response = await ask(event.request);
+    // "no-cache" asks the shop's server every time, never the browser's own older copy.
+    const response = await ask(event.request, { cache: "no-cache" });
     if (response.status >= 500) return (await caches.match(key, { cacheName: PAGES })) || response;
     const control = response.headers.get("cache-control") || "";
     if (response.status === 200 && response.type === "basic" && !response.redirected && !/no-store|private/.test(control)) {
