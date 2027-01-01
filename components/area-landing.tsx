@@ -29,8 +29,8 @@ interface AreaLandingProps {
   heading: string;
   /** Measured on the map from the shop, in a straight line. */
   distance: string;
-  /** Only where the shop has confirmed its delivery fee. */
-  delivers: boolean;
+  /** Ready orders and the calculator start with delivery in the total. Leave out where most people collect. */
+  withDelivery?: boolean;
   ordersTitle: string;
   orders: AreaOrder[];
   rates: string[];
@@ -40,20 +40,20 @@ interface AreaLandingProps {
 const rupees = new Intl.NumberFormat("en-PK");
 
 /** Totals come from the published rate list, so a new price changes them too. */
-function priceOrder({ lines }: AreaOrder, delivers: boolean) {
+function priceOrder({ lines }: AreaOrder, withDelivery: boolean) {
   const parts = lines.map(({ rate, count, words }) => {
     const { low, high } = priceBounds(pickRates([rate])[0].price);
     if (low !== high) throw new Error(`"${rate}" has a price range, so it can't be part of a ready total.`);
     return { amount: low * count, words: count > 1 ? `${words} at Rs. ${low}` : `${words} Rs. ${low}` };
   });
-  if (delivers) parts.push({ amount: DELIVERY_RUPEES, words: `delivery ${DELIVERY_FEE}` });
+  if (withDelivery) parts.push({ amount: DELIVERY_RUPEES, words: `delivery ${DELIVERY_FEE}` });
   return {
     breakdown: parts.map(({ words }) => words).join(", "),
     total: `Rs. ${rupees.format(parts.reduce((sum, { amount }) => sum + amount, 0))}`,
   };
 }
 
-export async function AreaLanding({ area, heading, distance, delivers, ordersTitle, orders, rates, faqs }: AreaLandingProps) {
+export async function AreaLanding({ area, heading, distance, withDelivery = false, ordersTitle, orders, rates, faqs }: AreaLandingProps) {
   const { settings, hours } = await getContactSiteData();
   const name = AREA_PAGES.find(({ slug }) => slug === area.slug)!.name;
   const pageUrl = `${SITE_URL}/${area.slug}`;
@@ -99,7 +99,7 @@ export async function AreaLanding({ area, heading, distance, delivers, ordersTit
           aside={
             <dl className="facts shop-card">
               <div><dt>Distance</dt><dd>{distance}</dd></div>
-              <div><dt>Delivery</dt><dd>{delivers ? DELIVERY_FEE : "Ask us on WhatsApp"}</dd></div>
+              <div><dt>Delivery</dt><dd>{DELIVERY_FEE}</dd></div>
               <div><dt>Small jobs</dt><dd>{SMALL_JOB_TIME}</dd></div>
               {formatGroupedHours(hours).map(({ label, time }) => <div key={label}><dt>{label}</dt><dd>{time.replaceAll(":00 ", " ")}</dd></div>)}
             </dl>
@@ -116,11 +116,11 @@ export async function AreaLanding({ area, heading, distance, delivers, ordersTit
         <section className="band" aria-labelledby="orders-title">
           <div className="wrap">
             <h2 id="orders-title">{ordersTitle}</h2>
-            <p className="orders__hint">Choose one to order it on WhatsApp.</p>
+            <p className="orders__hint">Choose one to order it on WhatsApp.{!withDelivery && ` Delivery is ${DELIVERY_FEE} more.`}</p>
             <ul className="orders">
               {orders.map((order) => {
-                const { breakdown, total } = priceOrder(order, delivers);
-                const message = `Hello ${settings.business_name}, I’m in ${name}. I’d like this order: ${order.title} (${breakdown}). Total on your website: ${total}.`;
+                const { breakdown, total } = priceOrder(order, withDelivery);
+                const message = `Hello ${settings.business_name}, I’m in ${name}. I’d like this order: ${order.title} (${breakdown}). Total on your website: ${total}${withDelivery ? "" : ", without delivery"}.`;
                 return (
                   <li key={order.title}>
                     <TrackedLink eventName="whatsapp_click" href={whatsappUrl(whatsappNumber, message)} target="_blank" rel="noopener noreferrer">
@@ -133,7 +133,7 @@ export async function AreaLanding({ area, heading, distance, delivers, ordersTit
             </ul>
           </div>
         </section>
-        <PriceDesk id="price" title="Something else?" rates={pickRates(rates)} handover={delivers ? "first" : "ask"} whatsappNumber={whatsappNumber} businessName={settings.business_name} />
+        <PriceDesk id="price" title="Something else?" rates={pickRates(rates)} startDelivered={withDelivery} whatsappNumber={whatsappNumber} businessName={settings.business_name} />
         <FaqList title="Good to know" items={faqs} />
         <section className="band band--desk get-in-touch" aria-label="Visit the shop">
           <div className="wrap">

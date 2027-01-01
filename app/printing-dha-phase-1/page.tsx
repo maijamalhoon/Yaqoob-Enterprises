@@ -18,7 +18,7 @@ export default function DhaPhase1Page() {
       area={area}
       heading="Printing and photocopy for DHA Phase 1"
       distance="About 1 km on the map"
-      delivers
+      withDelivery
       ordersTitle="Delivered to your door"
       orders={[
         { title: "8 passport photos", lines: [{ rate: "Passport Size Photos (Set of 8)", count: 1, words: "8 photos" }] },

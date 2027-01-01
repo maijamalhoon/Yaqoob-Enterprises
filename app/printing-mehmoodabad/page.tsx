@@ -18,7 +18,7 @@ export default function MehmoodabadPage() {
       area={area}
       heading="Photocopy and printing for Mehmoodabad"
       distance="About 1.6 km on the map"
-      delivers
+      withDelivery
       ordersTitle="For a class or a family"
       orders={[
         { title: "2-page test for 40 students", lines: [{ rate: "A4 Photocopy", count: 80, words: "80 pages" }] },

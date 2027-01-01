@@ -220,7 +220,7 @@ try {
   await page.locator("#price").getByRole("button", { name: "Set quantity to 10", exact: true }).click();
   assert((await page.locator("#price output").innerText()) === "Rs. 400–500", "Colour printing estimate lost its price range.");
   assert((await page.locator("#visit-shop address").count()) === 1, "Service page is missing the shop address.");
-  // Ready orders on the area pages: the total matches the rate list, and delivery is in it only where the shop delivers.
+  // Ready orders on the area pages: the total matches the rate list. Defence View's are for collecting, the others include delivery.
   for (const [path, title, total] of [
     ["/printing-dha-phase-1", "8 passport photos", "Rs. 500"],
     ["/printing-defence-view", "80-page thesis, spiral bound", "Rs. 1,400"],
