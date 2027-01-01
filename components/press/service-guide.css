@@ -5,7 +5,7 @@
 .guide-trail ol, .guide-trail li { display: flex; align-items: center; }
 .guide-trail ol { flex-wrap: wrap; gap: 0 .4rem; }
 .guide-trail li { gap: .4rem; min-width: 0; }
-.guide-trail svg { color: #7689a3; }
+.guide-trail svg { color: #879288; }
 .guide-trail a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--soft); font-size: .87rem; line-height: 1.35; text-decoration: none; }
 .guide-trail a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: .22em; }
 .service-guide .page-head__actions { margin-top: 1.25rem; }
