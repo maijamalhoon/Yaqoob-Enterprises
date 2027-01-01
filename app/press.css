@@ -23,7 +23,6 @@ html:has(.press) {
   --on: var(--key);
   --on-soft: var(--soft);
   --rule: var(--line);
-  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --page-gutter: clamp(1.2rem, 5.5vw, 5.5rem);
   --section-padding: clamp(3.3rem, 5.5vw, 5.25rem);
   --grid-gap: clamp(.8rem, 1.55vw, 1.4rem);

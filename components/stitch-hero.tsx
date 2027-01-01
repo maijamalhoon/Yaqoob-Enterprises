@@ -2,11 +2,11 @@ import Image from "next/image";
 import localFont from "next/font/local";
 import printStudy from "@/public/images/karachi-print-study.webp";
 import Link from "next/link";
-import { ArrowDown, MapPin, Store, Truck } from "lucide-react";
+import { ArrowDown, Clock, MapPin, Store, Truck } from "lucide-react";
 import { SHOP_DIRECTIONS_URL } from "@/lib/business-links";
 import { whatsappUrl } from "@/lib/data";
 import type { BusinessSettings } from "@/lib/types";
-import { DELIVERY_FEE } from "@/lib/delivery";
+import { DELIVERY_FEE, SMALL_JOB_TIME } from "@/lib/delivery";
 import { BrandIcon } from "./brand-icon";
 import { GoogleRatingLink } from "./google-reviews";
 import { TrackedLink } from "./tracked-link";
@@ -52,6 +52,7 @@ export function StitchHero({ settings, locationLabel }: StitchHeroProps) {
             </TrackedLink>
             <a className="btn btn--line btn--big" href="#rates-preview">View print rates <ArrowDown size={16} aria-hidden="true" /></a>
           </div>
+          <p className="print-intro__ready"><Clock size={17} aria-hidden="true" /> Small prints usually ready in {SMALL_JOB_TIME}</p>
           <div className="print-intro__pickup">
             <Link href="/contact"><Store size={16} aria-hidden="true" /> Shop pickup</Link>
             <Link href="/contact#delivery"><Truck size={17} aria-hidden="true" /> Delivery {DELIVERY_FEE}</Link>

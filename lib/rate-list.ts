@@ -1,4 +1,7 @@
-/** Published 2026 rate list supplied by Yaqoob Enterprises. Prices in Pakistani rupees. */
+/** Published rate list supplied by Yaqoob Enterprises. Prices in Pakistani rupees. */
+/** The year shown with the rates. The shop confirmed on 1 January 2027 that these prices still apply. */
+export const RATES_YEAR = 2027;
+
 export type RateItem = {
   label: string;
   price: string;

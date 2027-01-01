@@ -150,11 +150,13 @@ try {
   const categoryEntries = sitemapText.match(/<loc>[^<]*\/services\/[^/<]+<\/loc>/g) || [];
   const detailEntries = sitemapText.match(/<loc>[^<]*\/services\/[^/<]+\/[^/<]+<\/loc>/g) || [];
   assert(categoryEntries.length >= 7, `Expected at least 7 active service categories in sitemap; found ${categoryEntries.length}.`);
-  assert(detailEntries.length >= 9, `Expected at least 9 public service detail URLs in sitemap; found ${detailEntries.length}.`);
+  assert(detailEntries.length >= 7, `Expected at least 7 public service detail URLs in sitemap; found ${detailEntries.length}.`);
 
   assert(!/nadra-esahulat|services\/biometric/.test(sitemapText), "Unavailable NADRA pages appear in the sitemap.");
   for (const [source, destination] of [
-    ["/services/printing-photos/photocopy-scanning", "/services/printing-photos/colour-black-white-printing"],
+    ["/services/printing-photos/photocopy-scanning", "/photocopying"],
+    ["/services/printing-photos/colour-black-white-printing", "/printing"],
+    ["/services/printing-photos/passport-size-photos", "/photo-printing"],
     ["/services/typing-online/cv-preparation", "/services/typing-online/urdu-english-typing"],
     ["/services/biometric/fbr-sales-tax-biometric", "/nadra-esahulat"],
     ["/services/biometric/fbr-psw-biometric", "/nadra-esahulat"],
@@ -182,14 +184,14 @@ try {
   assert(offers.find((offer) => offer.itemOffered.name === "A4 Photocopy")?.priceSpecification.price === 10, "A4 photocopy schema price is incorrect.");
   const range = offers.find((offer) => offer.itemOffered.name === "A3 Colour Print")?.priceSpecification;
   assert(range?.minPrice === 150 && range.maxPrice === 300, "A3 colour schema range is incorrect.");
-  assert((await page.locator("main dl > div").count()) === 20, "2026 rate list must include all 20 published prices.");
+  assert((await page.locator("main dl > div").count()) === 20, "Rate list must include all 20 published prices.");
   assert((await page.locator("#black-and-white dt").first().innerText()) === "A4 Photocopy", "Rate list photocopy label is incorrect.");
-  assert((await page.locator("#black-and-white dd").first().innerText()) === "Rs. 10", "2026 A4 photocopy rate is incorrect.");
-  assert((await page.locator("#colour-printing dd").last().innerText()) === "Rs. 150–300*", "2026 A3 colour range is incorrect.");
+  assert((await page.locator("#black-and-white dd").first().innerText()) === "Rs. 10", "A4 photocopy rate is incorrect.");
+  assert((await page.locator("#colour-printing dd").last().innerText()) === "Rs. 150–300*", "A3 colour range is incorrect.");
   assert((await page.locator('main a[href^="https://wa.me/"]').count()) > 0, "Rate list quote CTA is missing.");
   const ratesCanonical = await page.locator('link[rel="canonical"]').getAttribute("href");
   assert(Boolean(ratesCanonical?.endsWith("/rates")), "Rate list canonical URL is incorrect.");
-  assert((await page.title()).includes("Printing & Photocopy Rates 2026"), "Rate list search title should describe published rates.");
+  assert((await page.title()).includes("Printing & Photocopy Rates 2027"), "Rate list search title should describe published rates.");
 
   await openHealthy(page, "/contact");
   await page.waitForLoadState("networkidle", { timeout: 10_000 });
@@ -264,14 +266,14 @@ try {
   assert((await page.locator("h1").first().innerText()).includes("Printing"), "Printing category page did not render its heading.");
   assert((await page.locator(".service-detail-link").count()) >= 2, "Printing category should expose its public service detail pages.");
 
-  await openHealthy(page, "/services/printing-photos/colour-black-white-printing");
+  await openHealthy(page, "/printing");
   await assertNoHorizontalOverflow(page, "Desktop printing SEO page");
-  assert((await page.locator("h1").first().innerText()).includes("Printing"), "Printing detail page lost its search heading.");
+  assert((await page.locator("h1").first().innerText()).toLowerCase().includes("printing"), "Printing detail page lost its search heading.");
   const printingSearchIntentText = normalizeText(await page.locator("main").innerText()).toLowerCase();
   assert(
     printingSearchIntentText.includes("black-and-white") &&
-      printingSearchIntentText.includes("photocopies") &&
-      printingSearchIntentText.includes("document scans"),
+      printingSearchIntentText.includes("colour printing") &&
+      printingSearchIntentText.includes("document scanning"),
     "Printing detail page is missing search-intent content.",
   );
 
@@ -313,12 +315,11 @@ try {
 
   // Search snippets must be concise and the category/detail intent distinct.
   const seoPaths = [
-    "/photo-printing", "/services/printing-photos/passport-size-photos",
+    "/photo-printing",
     "/services/retail", "/services/retail/stationery-mobile-accessories",
     "/printing", "/photocopying", "/office-printing", "/color-printing", "/notes-printing", "/bulk-printing",
     "/lamination-binding", "/document-scanning", "/services/typing-online/urdu-english-typing", "/rates",
     "/contact", "/about", "/services", "/nadra-esahulat",
-    "/services/printing-photos/colour-black-white-printing",
   ];
   const seoTitles = new Map();
   for (const path of seoPaths) {
@@ -335,7 +336,7 @@ try {
     }
     seoTitles.set(path, title);
   }
-  assert(seoTitles.get("/photo-printing") !== seoTitles.get("/services/printing-photos/passport-size-photos"), "Passport photo landing and service detail titles must differ.");
+  assert(!/printing-photos\/(passport-size-photos|colour-black-white-printing)/.test(sitemapText), "Sitemap lists two pages for one service.");
   assert(seoTitles.get("/services/retail") !== seoTitles.get("/services/retail/stationery-mobile-accessories"), "Retail category and service detail titles must differ.");
 
   const adminLoginResponse = await openHealthy(page, "/admin/login");

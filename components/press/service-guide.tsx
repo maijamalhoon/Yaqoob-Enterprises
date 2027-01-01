@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { serviceStatusLabel } from "@/app/services/status-label";
 import { ServiceIcon } from "@/components/service-icon";
 import { SITE_URL } from "@/lib/env";
+import { servicePath } from "@/lib/service-paths";
 import { serializeJsonLd } from "@/lib/structured-data";
 import type { Service, ServiceCategory } from "@/lib/types";
 import "./service-guide.css";
@@ -61,7 +62,7 @@ export function GuideServices({ title, category, services, isFallback }: {
         </div>
         <ul>{services.map((item) => (
           <li key={item.id}>
-            <Link className="service-detail-link" href={`/services/${category.slug}/${item.slug}`}>
+            <Link className="service-detail-link" href={servicePath(category.slug, item.slug)}>
               <ServiceIcon iconKey={category.icon_key} serviceSlug={item.slug} size={22} />
               <div>
                 <h3>{item.title}</h3>

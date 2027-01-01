@@ -15,6 +15,7 @@ import { getCategoryBySlug, getSiteData, whatsappUrl } from "@/lib/data";
 import { getActiveServiceCategorySlugs } from "@/lib/public-category-slugs";
 import { getCategorySeo } from "@/lib/service-seo";
 import { SITE_URL } from "@/lib/env";
+import { servicePath } from "@/lib/service-paths";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 export async function generateStaticParams() {
@@ -77,10 +78,10 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
     itemListElement: (category.services || []).map((service, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
-      item: { "@id": `${SITE_URL}/services/${category.slug}/${service.slug}#service` },
+      item: { "@id": `${SITE_URL}${servicePath(category.slug, service.slug)}#service` },
       name: service.title,
       description: service.short_description,
-      url: `${SITE_URL}/services/${category.slug}/${service.slug}`,
+      url: `${SITE_URL}${servicePath(category.slug, service.slug)}`,
     })),
   };
 

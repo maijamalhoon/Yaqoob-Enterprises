@@ -9,7 +9,7 @@ import { TrackedLink } from "@/components/tracked-link";
 import { getContactSiteData, whatsappUrl } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { DELIVERY_FEE, DELIVERY_SUMMARY } from "@/lib/delivery";
-import { priceBounds, rateGroups } from "@/lib/rate-list";
+import { priceBounds, rateGroups, RATES_YEAR } from "@/lib/rate-list";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 const rateNavigation = [
@@ -25,7 +25,7 @@ const breadcrumbSchema = {
   "@type": "BreadcrumbList",
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-    { "@type": "ListItem", position: 2, name: "2026 rate list", item: SITE_URL + "/rates" },
+    { "@type": "ListItem", position: 2, name: `${RATES_YEAR} rate list`, item: SITE_URL + "/rates" },
   ],
 };
 
@@ -57,7 +57,7 @@ const priceCatalog = {
 
 export const metadata = landingMetadata({
   slug: "rates",
-  title: "Printing & Photocopy Rates 2026 Karachi",
+  title: `Printing & Photocopy Rates ${RATES_YEAR} Karachi`,
   description: "Check A4 print and photocopy prices, passport photo sets, scanning, lamination and binding rates at Yaqoob Enterprises in Akhtar Colony, Karachi.",
 });
 
@@ -79,7 +79,7 @@ export default async function RatesPage() {
             <div className="page-head__copy">
               <BackLink />
               <h1>Printing &amp; photocopy rates</h1>
-              <p>Our published 2026 prices, in Pakistani rupees.</p>
+              <p>Our published {RATES_YEAR} prices, in Pakistani rupees.</p>
             </div>
             <Link className="btn btn--key" href="/#rates-preview">Estimate an order <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>

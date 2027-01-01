@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
+import { MAIN_SERVICE_PAGES, servicePath } from "@/lib/service-paths";
 
 function validDate(value: string | null | undefined) {
   if (!value) return undefined;
@@ -37,8 +38,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const serviceEntries: MetadataRoute.Sitemap = site.categories.flatMap((category) =>
-    (category.services || []).map((service) => ({
-      url: `${SITE_URL}/services/${category.slug}/${service.slug}`,
+    (category.services || []).filter((service) => !MAIN_SERVICE_PAGES[service.slug]).map((service) => ({
+      url: `${SITE_URL}${servicePath(category.slug, service.slug)}`,
       lastModified: validDate(service.updated_at),
       changeFrequency: "monthly" as const,
       priority: 0.8,

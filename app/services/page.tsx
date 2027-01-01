@@ -6,6 +6,7 @@ import { ServicesCatalogView } from "@/components/services-catalog-view";
 import { PublicDataNotice } from "@/components/public-data-notice";
 import { getSiteData, whatsappUrl } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
+import { servicePath } from "@/lib/service-paths";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 const title = "Services in Akhtar Colony, Karachi";
@@ -25,7 +26,7 @@ export default async function ServicesPage() {
       title: item.title,
       summary: item.short_description,
       status: item.status,
-      href: `/services/${slug}/${item.slug}`,
+      href: servicePath(slug, item.slug),
       searchText: [item.detailed_description, ...(item.requirements ?? [])].join(" "),
     })),
   })).filter((category) => category.items.length > 0);

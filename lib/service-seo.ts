@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/env";
 import { businessLocationLabel } from "@/lib/business-display";
+import { servicePath } from "@/lib/service-paths";
 import type { BusinessSettings, Service, ServiceCategory } from "@/lib/types";
 
 export function shopPageTitle(settings: BusinessSettings) {
@@ -531,7 +532,7 @@ export function getServiceSeo(
     location,
     officialContext: override?.officialContext || null,
     isBiometric: category.slug === "biometric",
-    canonicalPath: `/services/${category.slug}/${service.slug}`,
+    canonicalPath: servicePath(category.slug, service.slug),
     keywords: [heading, location, settings.business_name],
     faqs: override?.faqs || [],
   };

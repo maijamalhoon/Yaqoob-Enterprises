@@ -71,7 +71,7 @@ try {
   assert(/confirm availability/i.test(categoryText),
     "Category lacks availability confirmation: " + categoryText.slice(0, 600));
 
-  await open("/services/printing-photos/colour-black-white-printing");
+  await open("/services/typing-online/online-forms-applications");
   await page.getByText("Live availability could not be checked", { exact: false }).first().waitFor({ state: "visible", timeout: 15_000 });
   await page.getByText("Confirm availability", { exact: true }).first().waitFor({ state: "visible", timeout: 15_000 });
   const serviceText = await page.locator("main:not([aria-busy='true'])").last().innerText();
@@ -98,7 +98,7 @@ try {
   const sitemap = await page.request.get(baseUrl + "/sitemap.xml");
   assert(sitemap.status() === 200, "Sitemap failed with Supabase offline");
   const xml = await sitemap.text();
-  assert(xml.includes("/services/printing-photos/colour-black-white-printing"), "Sitemap lost conservative service detail URL");
+  assert(xml.includes("/services/typing-online/online-forms-applications"), "Sitemap lost conservative service detail URL");
   assert(!/nadra-esahulat|services\/biometric/.test(xml), "Sitemap exposed unavailable NADRA services");
   assert(!xml.includes("/services/typing-online/cv-preparation"), "Sitemap exposed intentionally hidden service");
 

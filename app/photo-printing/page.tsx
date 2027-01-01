@@ -8,7 +8,7 @@ import { landingMetadata } from "@/lib/service-seo";
 const service = {
   slug: "photo-printing",
   title: "Passport Size Photos in Akhtar Colony",
-  description: `Get eight passport-size photos in Akhtar Colony, Karachi. We take your photo at the shop, or you can bring your own. Usually ready in ${SMALL_JOB_TIME}.`,
+  description: `Get eight passport-size photos in Akhtar Colony, Karachi. We take your photo at the shop, or you can send us a clear one on WhatsApp. Usually ready in ${SMALL_JOB_TIME}.`,
   searchDescription: `Eight passport size photos for ${ratePrice("Passport Size Photos (Set of 8)")} in Akhtar Colony, Karachi. Taken at the shop or from your own photo, usually ready in ${SMALL_JOB_TIME}.`,
 } as const;
 
