@@ -3,6 +3,9 @@ import { getSiteData } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { MAIN_SERVICE_PAGES, servicePath } from "@/lib/service-paths";
 
+/** When the words or prices on the shop's own pages last changed. Tells search engines to read them again. */
+const PAGES_CHANGED = new Date("2027-01-01T00:00:00+05:00");
+
 function validDate(value: string | null | undefined) {
   if (!value) return undefined;
   const date = new Date(value);
@@ -46,5 +49,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
-  return [...corePages, ...categoryEntries, ...serviceEntries];
+  return [...corePages.map((page) => ({ ...page, lastModified: PAGES_CHANGED })), ...categoryEntries, ...serviceEntries];
 }

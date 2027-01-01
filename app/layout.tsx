@@ -2,17 +2,11 @@ import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
-import "./brand.css";
-import "./design-system.css";
-import "./admin-shell.css";
-import "./global-polish.css";
-import "./responsive.css";
-import "./skeleton.css";
 import "./stitch.css";
-import "./typography.css";
 import "./press.css";
 import "./storefront.css";
 import { PageTracker } from "@/components/page-tracker";
+import { SteadyConnection } from "@/components/steady-connection";
 import { SITE_URL } from "@/lib/env";
 
 // Public pages: Inter, served from our own domain.
@@ -76,6 +70,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en-PK" data-scroll-behavior="smooth">
       <body id="page-top" className={`${pressFont.variable} ${bodyFont.variable} ${headingFont.variable}`}>
         <PageTracker />
+        <SteadyConnection />
         {children}
       </body>
     </html>

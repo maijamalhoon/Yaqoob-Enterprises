@@ -59,10 +59,19 @@ export function PageTracker() {
       script.async = true;
       script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
       // Events wait in dataLayer, so the page itself can finish loading first.
-      const load = () => document.head.appendChild(script);
-      const whenIdle = () => "requestIdleCallback" in window ? window.requestIdleCallback(load) : setTimeout(load, 200);
-      if (document.readyState === "complete") whenIdle();
-      else window.addEventListener("load", whenIdle, { once: true });
+      // Google's file is fetched on the first touch, scroll or key, or five seconds after the page is ready.
+      const signs = ["pointerdown", "keydown", "scroll"];
+      let asked = false;
+      const load = () => {
+        if (asked) return;
+        asked = true;
+        signs.forEach((sign) => window.removeEventListener(sign, load));
+        document.head.appendChild(script);
+      };
+      const wait = () => setTimeout(load, 5000);
+      signs.forEach((sign) => window.addEventListener(sign, load, { passive: true }));
+      if (document.readyState === "complete") wait();
+      else window.addEventListener("load", wait, { once: true });
     }
 
     window.gtag("event", "page_view", {

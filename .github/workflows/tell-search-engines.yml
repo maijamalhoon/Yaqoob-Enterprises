@@ -1,0 +1,27 @@
+name: Tell search engines
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app/**", "components/**", "lib/**", "public/**", ".github/workflows/tell-search-engines.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tell-search-engines
+  cancel-in-progress: true
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Wait for Cloudflare to finish building
+        run: sleep 420
+      - run: node .github/scripts/tell-search-engines.mjs
