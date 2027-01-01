@@ -12,6 +12,7 @@ import type {
   Service,
   ServiceCategory,
 } from "@/lib/types";
+import { MAIN_SERVICE_PAGES } from "@/lib/service-paths";
 
 const fallbackSettings: BusinessSettings = {
   business_name: "Yaqoob Enterprises",
@@ -240,7 +241,7 @@ export async function getServiceBySlugs(categorySlug: string, serviceSlug: strin
 export async function getPublicServicePaths() {
   const { categories } = await getSiteData();
   return categories.flatMap((category) =>
-    (category.services || []).map((service) => ({
+    (category.services || []).filter((service) => !MAIN_SERVICE_PAGES[service.slug]).map((service) => ({
       categorySlug: category.slug,
       serviceSlug: service.slug,
     })),

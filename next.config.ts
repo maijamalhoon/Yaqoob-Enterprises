@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { MAIN_SERVICE_PAGES } from "./lib/service-paths";
 import { OLD_SITE_HOST, SITE_ADDRESS } from "./lib/site-address";
 
 const isDevelopment = process.env.NODE_ENV === "development";
@@ -66,9 +67,15 @@ const nextConfig: NextConfig = {
       { source: "/opengraph-image", destination: "/opengraph-image.jpg", permanent: true },
       {
         source: "/services/printing-photos/photocopy-scanning",
-        destination: "/services/printing-photos/colour-black-white-printing",
+        destination: "/photocopying",
         permanent: true,
       },
+      // One page for each service, so that two of ours never compete in Google.
+      ...Object.entries(MAIN_SERVICE_PAGES).map(([slug, destination]) => ({
+        source: `/services/printing-photos/${slug}`,
+        destination,
+        permanent: true,
+      })),
       {
         source: "/services/typing-online/cv-preparation",
         destination: "/services/typing-online/urdu-english-typing",

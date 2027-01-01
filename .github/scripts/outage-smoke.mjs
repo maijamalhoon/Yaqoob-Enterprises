@@ -47,7 +47,7 @@ try {
     assert(await link.isVisible(), "Home service link hidden during outage");
     assert((await link.getAttribute("href"))?.startsWith("/"), "Home service link missing its destination during outage");
   }
-  assert((await page.locator("#quick-request form").count()) === 1, "WhatsApp form unavailable during outage");
+  assert((await page.locator('#rates-preview a[href^="https://wa.me/"]').count()) === 1, "WhatsApp order unavailable during outage");
   assert((await page.locator('#rates-preview a[href="/rates"]').count()) === 1, "Price navigation unavailable during outage");
   const homeText = await page.locator("main:not([aria-busy='true'])").last().innerText();
   assert(!homeText.includes("Open now"), "Homepage falsely claims the shop is open");
@@ -59,7 +59,7 @@ try {
 
   await open("/services");
   assert((await page.locator("#services-search-input").count()) === 1, "Service search unavailable during outage");
-  assert((await page.locator(".service-directory-item").count()) === 9, "Conservative catalogue is incomplete");
+  assert((await page.locator(".service-directory-item").count()) === 16, "Conservative catalogue is incomplete");
   assert((await page.locator('[role="status"]').count()) === 1, "Service catalogue outage notice missing");
   assert(!(await readJsonLd(page)).some((item) => item["@type"] === "ItemList"),
     "Unverified service ItemList emitted during outage");
@@ -71,7 +71,7 @@ try {
   assert(/confirm availability/i.test(categoryText),
     "Category lacks availability confirmation: " + categoryText.slice(0, 600));
 
-  await open("/services/printing-photos/colour-black-white-printing");
+  await open("/services/typing-online/online-forms-applications");
   await page.getByText("Live availability could not be checked", { exact: false }).first().waitFor({ state: "visible", timeout: 15_000 });
   await page.getByText("Confirm availability", { exact: true }).first().waitFor({ state: "visible", timeout: 15_000 });
   const serviceText = await page.locator("main:not([aria-busy='true'])").last().innerText();
@@ -98,7 +98,7 @@ try {
   const sitemap = await page.request.get(baseUrl + "/sitemap.xml");
   assert(sitemap.status() === 200, "Sitemap failed with Supabase offline");
   const xml = await sitemap.text();
-  assert(xml.includes("/services/printing-photos/colour-black-white-printing"), "Sitemap lost conservative service detail URL");
+  assert(xml.includes("/services/typing-online/online-forms-applications"), "Sitemap lost conservative service detail URL");
   assert(!/nadra-esahulat|services\/biometric/.test(xml), "Sitemap exposed unavailable NADRA services");
   assert(!xml.includes("/services/typing-online/cv-preparation"), "Sitemap exposed intentionally hidden service");
 

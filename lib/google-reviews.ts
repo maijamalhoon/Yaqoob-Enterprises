@@ -6,7 +6,7 @@ import { SHOP_LOCATION } from "@/lib/business-links";
  * Never add a review that isn't on Google. Keep these out of the structured data,
  * because Google doesn't allow review markup for a business's reviews about itself.
  */
-export const GOOGLE_RATING = { score: "5.0", count: 21, checkedOn: "December 2026" } as const;
+export const GOOGLE_RATING = { score: "5.0", count: 25, checkedOn: "January 2027" } as const;
 
 export const GOOGLE_WRITE_REVIEW_URL =
   `https://search.google.com/local/writereview?placeid=${SHOP_LOCATION.placeId}`;

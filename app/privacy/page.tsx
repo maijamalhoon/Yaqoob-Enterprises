@@ -38,19 +38,17 @@ export default async function PrivacyPage() {
     <div className="press">
       <StitchHeader settings={settings} hours={hours} />
       <main id="main-content">
-        <PageHead title="Privacy and data use" ink="desk" />
+        <PageHead title="Privacy" ink="desk" />
         <section className="band"><article className="wrap prose-press">
-          <h2 id="your-files">Files you send for printing</h2><p>We delete customer files after printing. This includes ID card copies. Your own WhatsApp chat keeps the file until you delete it there.</p>
-          <h2>Service request form</h2><p>The form prepares a WhatsApp message on your device. It does not upload files or save form details to the website database.</p>
-          <h2>Website analytics</h2><p>Page views and contact clicks are recorded for aggregate reporting. Google Analytics 4 measures public visits. Hosting may provide an approximate city or country. The website analytics table does not store exact GPS locations, full IP addresses, passwords, PINs or one-time codes.</p>
-          <h2>Analytics cookies</h2><p>First-party analytics may use a random <code>ye_session</code> cookie for up to 12 months; its value is one-way hashed before storage. Campaign cookies may last up to 30 days. Google Analytics may set its own cookies. These cookies do not contain your name, phone number or email.</p>
-          <h2>Privacy signals and retention</h2><p>First-party analytics skips signed-in administrators, recognised bots and browsers with Do Not Track or Global Privacy Control enabled. Google Analytics runs on public production pages, not admin routes, and also skips those signals. We do not use advertising trackers. Analytics events may be deleted during maintenance; they do not include request-form content.</p>
-          <h2>WhatsApp, phone, maps and analytics</h2><p>Google Analytics, WhatsApp, phone providers and Google Maps have their own terms and privacy policies.</p>
-          <h2>Sensitive information</h2><p>Do not send passwords, PINs or one-time codes. Share ID documents only when required, after confirming the service process.</p>
-          <h2>Admin access</h2><p>Supabase authentication limits admin access to authorised email addresses.</p>
+          <h2 id="your-files">Files you send us</h2><p>We delete your files after printing, ID card copies too. Your own WhatsApp chat keeps the file until you delete it there.</p>
+          <h2>What to keep private</h2><p>Never send us passwords, PINs or one-time codes. Send ID documents only when the job needs them.</p>
+          <h2>Visits to this website</h2><p>We count page views and taps on our contact buttons, with our own counter and Google Analytics 4. We may see your city or country, but not your exact location or full IP address. We do not use advertising trackers.</p>
+          <h2>Cookies</h2><p>Our counter may keep a random <code>ye_session</code> cookie for up to 12 months, stored with us only in scrambled form. Cookies that remember which campaign or link brought you here last up to 30 days. Google Analytics may set its own. None of them hold your name, phone number or email.</p>
+          <p>Is Do Not Track or Global Privacy Control on in your browser? Then neither counter records your visit.</p>
+          <h2>Other services</h2><p>WhatsApp, Google Maps, Google Analytics and your phone company have their own privacy policies.</p>
         </article></section>
       </main>
-      <StitchFooter settings={settings} hours={hours} />
+      <StitchFooter settings={settings} />
       <StitchFloatingActions settings={settings} />
     </div>
   );

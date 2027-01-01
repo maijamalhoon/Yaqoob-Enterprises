@@ -4,6 +4,7 @@ import { businessLocationLabel } from "@/lib/business-display";
 import { getOpeningHoursSpecification } from "@/lib/business-hours";
 import { shopPostalAddress } from "@/lib/business-schema";
 import { priceBounds, rateGroups } from "@/lib/rate-list";
+import { servicePath } from "@/lib/service-paths";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { GOOGLE_BUSINESS_PROFILE_URL, SHOP_DIRECTIONS_URL, SHOP_LANDMARK, SHOP_LOCATION } from "@/lib/business-links";
 import type { BusinessHour, BusinessSettings, CoverageArea, ServiceCategory } from "@/lib/types";
@@ -54,10 +55,10 @@ export function LocalBusinessSchema({
             "@type": "Offer",
             itemOffered: {
               "@type": "Service",
-              "@id": `${SITE_URL}/services/${category.slug}/${service.slug}#service`,
+              "@id": `${SITE_URL}${servicePath(category.slug, service.slug)}#service`,
               name: service.title,
               description: service.short_description,
-              url: `${SITE_URL}/services/${category.slug}/${service.slug}`,
+              url: `${SITE_URL}${servicePath(category.slug, service.slug)}`,
             },
           })),
         })),

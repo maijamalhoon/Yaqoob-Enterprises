@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Navigation, Phone, Info } from "lucide-react";
+import { Navigation, Phone } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { notFound } from "next/navigation";
 import { FaqItems } from "@/components/press/faq-list";
 import { serviceStatusLabel } from "@/app/services/status-label";
-import { GuideChecklist, GuideServices, GuideSheet, GuideTrail } from "@/components/press/service-guide";
+import { GuideServices, GuideTrail } from "@/components/press/service-guide";
 import { PageHead } from "@/components/press/page-head";
 import { TrackedLink } from "@/components/tracked-link";
 import { PublicDataNotice } from "@/components/public-data-notice";
@@ -24,7 +24,7 @@ import {
   whatsappUrl,
 } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { canFulfillService, getCustomerServiceModes } from "@/lib/service-availability";
+import { canFulfillService } from "@/lib/service-availability";
 import { getServiceSeo } from "@/lib/service-seo";
 import { serializeJsonLd } from "@/lib/structured-data";
 
@@ -92,7 +92,6 @@ export default async function PublicServicePage({
 
   const { category, service } = match;
   const seo = getServiceSeo(category, service, site.settings);
-  const modes = getCustomerServiceModes(service);
   const phone = site.settings.phone_e164 || "+923492568864";
   const available = !site.isFallback && canFulfillService(service);
   const needsBooking = available && (service.appointment_required || service.status === "appointment_only");
@@ -153,15 +152,10 @@ export default async function PublicServicePage({
       <StitchHeader settings={site.settings} hours={site.hours} />
       {site.isFallback && <PublicDataNotice />}
       <main id="main-content" className="service-guide">
-        <PageHead title={seo.heading} ink="desk"
+        <PageHead title={seo.heading} place={seo.location} ink="desk"
           trail={<GuideTrail category={category} title={seo.heading} path={seo.canonicalPath} />}
-          aside={<GuideSheet title="What to bring" location={seo.location}>
-            {service.requirements?.length > 0
-              ? <GuideChecklist items={service.requirements} />
-              : <p>Message the shop before visiting to confirm what you’ll need.</p>}
-          </GuideSheet>}
         >
-          <p>{service.short_description || seo.description}</p>
+          <p>{seo.lead || service.short_description || seo.description}</p>
           {(site.isFallback || service.status !== "active") && (
             <p><span className="tag">{serviceStatusLabel(service.status, site.isFallback)}</span></p>
           )}
@@ -177,28 +171,29 @@ export default async function PublicServicePage({
                 <Phone size={18} aria-hidden="true" /> Call before visiting
               </TrackedLink>
             ) : (
-              <TrackedLink className="btn btn--line btn--big" href={SHOP_DIRECTIONS_URL} eventName="directions_click" target="_blank" rel="noopener noreferrer">
+              <TrackedLink className="btn btn--line btn--big in-contact-bar" href={SHOP_DIRECTIONS_URL} eventName="directions_click" target="_blank" rel="noopener noreferrer">
                 <Navigation size={18} aria-hidden="true" /> Get directions
               </TrackedLink>
             )}
           </div>
           {filesAreSent.has(category.slug) && <FileCare />}
-          {(modes.length > 0 || needsBooking) && (
-            <ul className="guide-modes" aria-label="Service options">
-              {modes.map((mode) => <li key={mode}>{mode}</li>)}
-              {needsBooking && <li>Appointment required</li>}
-            </ul>
-          )}
+          {needsBooking && <p><span className="tag">Appointment required</span></p>}
         </PageHead>
 
         <div className="band guide-details">
           <div className="wrap guide-details__grid">
             <section>
-              <h2>{seo.commonRequests.length ? "What we can help with" : "Service details"}</h2>
+              <h2>{seo.commonRequests.length ? "What we do" : "About this service"}</h2>
               {seo.commonRequests.length ? (
                 <ul className="guide-requests">{seo.commonRequests.map((item) => <li key={item}>{item}</li>)}</ul>
               ) : <p>{service.detailed_description || service.short_description || seo.description}</p>}
-              {service.important_note && <div className="guide-note"><Info size={18} aria-hidden="true" /><p>{service.important_note}</p></div>}
+              {service.important_note && <p className="guide-note">{service.important_note}</p>}
+            </section>
+            <section>
+              <h2>What to bring</h2>
+              {service.requirements?.length > 0
+                ? <ul className="guide-requests">{service.requirements.map((item) => <li key={item}>{item}</li>)}</ul>
+                : <p>Message us before you come and we’ll tell you.</p>}
             </section>
             {seo.faqs.length > 0 && (
               <section className="guide-questions">
@@ -220,7 +215,7 @@ export default async function PublicServicePage({
 
         <GuideServices title="Related services" category={category} services={relatedServices} isFallback={site.isFallback} />
       </main>
-      <StitchFooter settings={site.settings} hours={site.hours} />
+      <StitchFooter settings={site.settings} />
       <StitchFloatingActions settings={site.settings} whatsappMessage={message} />
     </div>
   );

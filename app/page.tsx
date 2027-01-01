@@ -8,7 +8,6 @@ import { StitchFloatingActions } from "@/components/stitch-floating-actions";
 import { StitchFooter } from "@/components/stitch-footer";
 import { StitchHeader } from "@/components/stitch-header";
 import { StitchHero } from "@/components/stitch-hero";
-import { StitchQuickRequest } from "@/components/stitch-quick-request";
 import { RatesPreview } from "@/components/rates-preview";
 import { CounterServices, StitchServices } from "@/components/stitch-services";
 import { StitchVisitShop } from "@/components/stitch-visit-shop";
@@ -47,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const { settings, hours, categories, coverage, gallery, services, isFallback } = await getSiteData();
+  const { settings, hours, categories, coverage, gallery, isFallback } = await getSiteData();
   const featuredImage = gallery.find((image) => image.is_featured && image.media_kind === "real");
   const imageUrl = featuredImage
     ? `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/shop-media/${featuredImage.storage_path}`
@@ -76,22 +75,16 @@ export default async function HomePage() {
         />
         <StitchServices />
         <RatesPreview settings={settings} />
-        <GoogleReviews />
         <CounterServices categories={categories} />
-        <section className="band band--desk get-in-touch" aria-label="Contact Yaqoob Enterprises">
+        <GoogleReviews />
+        <section className="band get-in-touch" aria-label="Contact Yaqoob Enterprises">
           <div className="wrap">
             <StitchVisitShop settings={settings} hours={hours} gallery={gallery} locationLabel={locationLabel} />
-            <StitchQuickRequest
-              settings={settings}
-              serviceOptions={services
-                .filter((s) => s.whatsapp_request && (s.status === "active" || s.status === "appointment_only" || isFallback))
-                .map((s) => s.title)}
-            />
           </div>
         </section>
       </main>
 
-      <StitchFooter settings={settings} hours={hours} />
+      <StitchFooter settings={settings} />
       <StitchFloatingActions settings={settings} />
     </div>
   );

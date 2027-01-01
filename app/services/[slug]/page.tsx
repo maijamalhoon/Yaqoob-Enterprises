@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { BrandIcon } from "@/components/brand-icon";
 import { TrackedLink } from "@/components/tracked-link";
 import { notFound } from "next/navigation";
-import { GuideServices, GuideSheet, GuideTrail } from "@/components/press/service-guide";
-import { formatGroupedHours } from "@/lib/business-hours";
+import { GuideServices, GuideTrail } from "@/components/press/service-guide";
 import { PageHead } from "@/components/press/page-head";
 import { PublicDataNotice } from "@/components/public-data-notice";
 import { StitchFooter } from "@/components/stitch-footer";
@@ -15,6 +12,7 @@ import { getCategoryBySlug, getSiteData, whatsappUrl } from "@/lib/data";
 import { getActiveServiceCategorySlugs } from "@/lib/public-category-slugs";
 import { getCategorySeo } from "@/lib/service-seo";
 import { SITE_URL } from "@/lib/env";
+import { servicePath } from "@/lib/service-paths";
 import { serializeJsonLd } from "@/lib/structured-data";
 
 export async function generateStaticParams() {
@@ -64,8 +62,6 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
   const seo = getCategorySeo(category, site.settings);
   const inquiry = `Hello ${site.settings.business_name}, could you confirm the requirements and fees for ${category.title}?`;
 
-  const schedule = formatGroupedHours(site.hours);
-
   const itemListData = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -77,10 +73,10 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
     itemListElement: (category.services || []).map((service, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
-      item: { "@id": `${SITE_URL}/services/${category.slug}/${service.slug}#service` },
+      item: { "@id": `${SITE_URL}${servicePath(category.slug, service.slug)}#service` },
       name: service.title,
       description: service.short_description,
-      url: `${SITE_URL}/services/${category.slug}/${service.slug}`,
+      url: `${SITE_URL}${servicePath(category.slug, service.slug)}`,
     })),
   };
 
@@ -96,14 +92,6 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
         <PageHead title={seo.heading} ink="desk"
           trail={<GuideTrail title={seo.heading} path={`/services/${category.slug}`} />}
           figure={category.slug === "printing-photos" ? "printing" : undefined}
-          aside={category.slug !== "printing-photos" && (
-            <GuideSheet title="Plan your visit" location={seo.location}>
-              <address>{site.settings.address}</address>
-              {schedule.length > 0 && <dl className="guide-hours">{schedule.map(({ label, time }) => (
-                <div key={label}><dt>{label}</dt><dd>{time}</dd></div>
-              ))}</dl>}
-            </GuideSheet>
-          )}
         >
           <p>{category.description || seo.description}</p>
           <div className="page-head__actions">
@@ -116,24 +104,11 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
             >
               <BrandIcon name="whatsapp" size={18} badge={false} /> Ask on WhatsApp
             </TrackedLink>
-            <a className="btn btn--line btn--big" href="#service-links">Explore services <ArrowRight size={16} aria-hidden="true" /></a>
           </div>
         </PageHead>
-        <GuideServices title="Services in this category" category={category} services={category.services || []} isFallback={site.isFallback} />
-        {category.slug === "printing-photos" && (
-          <div className="band guide-print-options">
-            <nav className="wrap" aria-label="Printing options">
-              <Link href="/rates">Printing rates</Link>
-              <Link href="/printing">Document printing</Link>
-              <Link href="/photocopying">Photocopying</Link>
-              <Link href="/photo-printing">Photo prints</Link>
-              <Link href="/document-scanning">Scanning</Link>
-              <Link href="/lamination-binding">Lamination &amp; binding</Link>
-            </nav>
-          </div>
-        )}
+        <GuideServices title="Choose a service" category={category} services={category.services || []} isFallback={site.isFallback} />
       </main>
-      <StitchFooter settings={site.settings} hours={site.hours} />
+      <StitchFooter settings={site.settings} />
       <StitchFloatingActions settings={site.settings} whatsappMessage={inquiry} />
     </div>
   );

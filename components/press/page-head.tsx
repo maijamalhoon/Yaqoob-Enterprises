@@ -11,6 +11,8 @@ export function BackLink({ href = "/", label = "Home" }: { href?: string; label?
 
 interface PageHeadProps {
   title: string;
+  /** Shown small under the title, and read by search engines as part of it. */
+  place?: string;
   ink: Ink;
   figure?: FigureId;
   aside?: ReactNode;
@@ -19,14 +21,14 @@ interface PageHeadProps {
   children?: ReactNode;
 }
 
-export function PageHead({ title, ink, figure, aside, back, trail, children }: PageHeadProps) {
+export function PageHead({ title, place, ink, figure, aside, back, trail, children }: PageHeadProps) {
   return (
     <section className={`band band--${ink} page-head`} data-has-figure={figure || aside ? "" : undefined}>
       <div className="wrap">
         {trail}
         <div className="page-head__copy">
           {!trail && <BackLink {...back} />}
-          <h1>{title.split("e-Sahulat").map((part, index) => <Fragment key={index}>{index > 0 && <span className="nowrap">e-Sahulat</span>}{part}</Fragment>)}</h1>
+          <h1>{title.split("e-Sahulat").map((part, index) => <Fragment key={index}>{index > 0 && <span className="nowrap">e-Sahulat</span>}{part}</Fragment>)}{place && <small> in {place}</small>}</h1>
           {children}
         </div>
         {figure && (

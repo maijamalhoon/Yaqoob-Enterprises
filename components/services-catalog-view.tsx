@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight, Search, X } from "lucide-react";
 import type { ServiceStatus } from "@/lib/types";
 import { serviceStatusLabel } from "@/app/services/status-label";
-import { ServiceIcon } from "@/components/service-icon";
 import { TrackedLink } from "@/components/tracked-link";
 import { BackLink } from "./press/page-head";
 import styles from "./services-catalog.module.css";
@@ -20,14 +19,12 @@ interface CatalogItem {
 }
 
 interface ServicesCatalogViewProps {
-  categories: { slug: string; title: string; iconKey: string; items: CatalogItem[] }[];
+  categories: { slug: string; title: string; items: CatalogItem[] }[];
   isFallback: boolean;
   whatsappLink: string;
 }
 
 const searchTerms: Record<string, string> = {
-  "colour-black-white-printing": "copies photocopies bulk notes assignments office black white b&w a4 pdf lamination binding",
-  "passport-size-photos": "passport pictures photo prints id photos",
   "urdu-english-typing": "resume curriculum vitae",
   "railway-airline-bus-tickets": "train flight",
   "agreements-document-preparation": "kirayanama affidavit",
@@ -47,7 +44,6 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
     name: normalize(category.title),
     items: category.items.map((item) => ({
       ...item,
-      iconKey: category.iconKey,
       searchText: normalize([item.title, item.summary, item.searchText, searchTerms[item.slug]].join(" ")),
     })),
   })), [categories]);
@@ -69,12 +65,10 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
         <div className="wrap">
           <div className="page-head__copy">
             <BackLink />
-            <h1>Service directory</h1>
-            <p>Find a service and check what to bring to the shop.</p>
+            <h1>Services</h1>
           </div>
           <div className={styles.search}>
-            <label htmlFor="services-search-input">Find a service</label>
-            <div className="finder" role="search">
+                        <div className="finder" role="search">
               <Search size={20} aria-hidden="true" />
               <input
                 ref={input}
@@ -111,19 +105,17 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
           <section id="service-results" tabIndex={-1} aria-labelledby="results-title">
             <div className={styles.heading}>
               <h2 id="results-title" aria-live="polite">
-                {terms.length ? `${results.length} ${results.length === 1 ? "result" : "results"}` : "All services"}
+                {terms.length ? `${results.length} ${results.length === 1 ? "result" : "results"}` : "What we do"}
               </h2>
-              <Link href="/rates" className="link">View rates <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link href="/rates" className="link">Prices <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
             {results.length ? (
               <ul>
                 {results.map((item) => (
                   <li key={item.href} id={`service-card-${item.slug}`} className="service-directory-item">
                     <Link prefetch={false} href={item.href} className={styles.item}>
-                      <ServiceIcon iconKey={item.iconKey} serviceSlug={item.slug} size={22} />
                       <div>
                         <h3>{item.title}</h3>
-                        {item.summary && <p>{item.summary}</p>}
                         {(isFallback || item.status !== "active") && (
                           <span className="tag">{serviceStatusLabel(item.status, isFallback)}</span>
                         )}
@@ -143,24 +135,13 @@ export function ServicesCatalogView({ categories, isFallback, whatsappLink }: Se
               </div>
             )}
           </section>
-          {categories.length > 0 && (
-            <nav className={styles.categories} aria-label="Service categories">
-              <h2>Categories</h2>
-              {categories.map((category) => (
-                <Link key={category.slug} prefetch={false} href={`/services/${category.slug}`}>
-                  {category.title}
-                  <ChevronRight size={16} aria-hidden="true" />
-                </Link>
-              ))}
-            </nav>
-          )}
         </div>
       </div>
 
       {results.length > 0 && (
         <section className="band band--desk ask">
           <div className="wrap">
-            <h2>Need help with a specific job?</h2>
+            <h2>Can’t find it?</h2>
             <TrackedLink eventName="whatsapp_click" className="btn btn--key btn--big" href={whatsappLink} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</TrackedLink>
           </div>
         </section>

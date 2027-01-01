@@ -4,9 +4,8 @@ export default function NotFound() {
   return (
     <main className="press jam">
       <div className="wrap">
-        <div className="jam__printer" aria-hidden="true"><i /><b /></div>
-        <h1>Paper jam. This page didn’t come out.</h1>
-        <p>It may have moved, or the link has a typo. Try one of these.</p>
+        <h1>We can’t find this page</h1>
+        <p>The link may be old or have a typo.</p>
         <nav aria-label="Helpful pages">
           <Link className="btn btn--key btn--big" href="/">Home</Link>
           <Link className="btn btn--line btn--big" href="/services">Services</Link>
