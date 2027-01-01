@@ -61,7 +61,7 @@ async function visit({ path, kind, how, size }) {
     worst = Math.max(worst, moved.sum);
     if (moved.sum > 0.02) faults.push(`${name}: things moved by ${moved.sum.toFixed(3)} (${moved.what.join(" | ")})`);
     if (kind === "styles" && held) faults.push(`${name}: ${held} style files were still asked for`);
-    if (process.env.PICTURES && how === "never") await page.screenshot({ path: `${process.env.PICTURES}/${path.slice(1) || "home"}-${size}-${kind}.png` });
+    if (process.env.PICTURES && how === "never" && kind !== "fonts") await page.screenshot({ path: `${process.env.PICTURES}/${path.slice(1) || "home"}-${size}-${kind}.png` });
   } catch (error) {
     faults.push(`${name}: ${String(error).split("\n")[0]}`);
   }
