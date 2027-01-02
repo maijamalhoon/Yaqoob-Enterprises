@@ -190,7 +190,7 @@ test("a stored page carries its styles inside, in order, and asks for no style f
   state.files = { "/_next/static/chunks/a.css": ".a{content:\"$&\";src:url(../media/x.woff2),url(data:font/woff2;base64,AA)}", "/_next/static/chunks/b.css": ".b{}" };
   for (let i = 0; i < 2; i += 1) {
     const page = await visit(HOME);
-    assert.equal(page.text.split("<script>")[0], '<head><style>.a{content:"$&";src:url(/_next/static/chunks/../media/x.woff2),url(data:font/woff2;base64,AA)}</style><link disabled rel="stylesheet" href="/_next/static/chunks/a.css" data-precedence="next"/><style>.b{}</style><link disabled rel="stylesheet" href="/_next/static/chunks/b.css" data-precedence="next"/></head>');
+    assert.equal(page.text.split("<script>")[0], '<head><style>.a{content:"$&";src:url(/_next/static/chunks/../media/x.woff2),url(data:font/woff2;base64,AA)}</style><link disabled type="text/plain" rel="stylesheet" href="/_next/static/chunks/a.css" data-precedence="next"/><style>.b{}</style><link disabled type="text/plain" rel="stylesheet" href="/_next/static/chunks/b.css" data-precedence="next"/></head>');
     assert.equal(page.text.split("<script>")[1], STYLED.split("<script>")[1]);
     assert.equal(page.headers.get("link"), '</_next/static/media/inter.woff2>; rel=preload; as="font"');
     assert.equal(page.headers.get("etag"), '"1-styled"');
