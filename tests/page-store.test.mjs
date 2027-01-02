@@ -17,7 +17,11 @@ function setup({ body = "v1", headers = {}, status = 200 } = {}) {
   } };
   const site = { mainHost: "yaqoobent.com", buildId: "b1" };
   const ctx = { waitUntil: (promise) => state.waiting.push(promise) };
-  const env = { NEXT_INC_CACHE_KV: kv, NEXT_TAG_CACHE_KV: kv };
+  const ASSETS = { async fetch(request) {
+    const file = state.files?.[new URL(request.url).pathname];
+    return new Response(file ?? "Not found", { status: file === undefined ? 404 : 200 });
+  } };
+  const env = { NEXT_INC_CACHE_KV: kv, NEXT_TAG_CACHE_KV: kv, ASSETS };
   state.makers = [];
   const draw = (request, _env, maker) => { state.makers.push(maker); return drawAndStore(app, request, env, ctx, site); };
   const worker = withPageStore(app, { ...site, redirectHosts: ["www.yaqoobent.com"], draw });
@@ -176,4 +180,29 @@ test("when KV takes no more writes the site goes on answering and stops trying f
   state.full = true;
   for (let i = 0; i < 10; i += 1) { const page = await visit(`https://yaqoobent.com/page-${i}`); assert.equal(page.status, 200); assert.equal(page.text, "v1"); }
   assert.equal(state.writes, 1);
+});
+
+const STYLED = '<head><link rel="preload" href="/_next/static/chunks/a.css" as="style"/><link rel="stylesheet" href="/_next/static/chunks/a.css" data-precedence="next"/><link rel="stylesheet" href="/_next/static/chunks/b.css" data-precedence="next"/></head><script>"rel=\\"stylesheet\\" href=\\"/_next/static/chunks/a.css\\""</script>';
+const link = '</_next/static/media/inter.woff2>; rel=preload; as="font", </_next/static/chunks/a.css>; rel=preload; as="style"';
+
+test("a stored page carries its styles inside, in order, and asks for no style file", async () => {
+  const { state, visit } = setup({ body: STYLED, headers: { etag: '"1"', link } });
+  state.files = { "/_next/static/chunks/a.css": ".a{content:\"$&\";src:url(../media/x.woff2),url(data:font/woff2;base64,AA)}", "/_next/static/chunks/b.css": ".b{}" };
+  for (let i = 0; i < 2; i += 1) {
+    const page = await visit(HOME);
+    assert.equal(page.text.split("<script>")[0], '<head><style>.a{content:"$&";src:url(/_next/static/chunks/../media/x.woff2),url(data:font/woff2;base64,AA)}</style><link disabled type="text/plain" rel="stylesheet" href="/_next/static/chunks/a.css" data-precedence="next"/><style>.b{}</style><link disabled type="text/plain" rel="stylesheet" href="/_next/static/chunks/b.css" data-precedence="next"/></head>');
+    assert.equal(page.text.split("<script>")[1], STYLED.split("<script>")[1]);
+    assert.equal(page.headers.get("link"), '</_next/static/media/inter.woff2>; rel=preload; as="font"');
+    assert.equal(page.headers.get("etag"), '"1-styled"');
+  }
+  assert.equal((await visit(HOME, { headers: { "if-none-match": 'W/"1-styled"' } })).status, 304);
+});
+
+test("when a style file cannot be read the page goes out as Next.js made it", async () => {
+  const { state, visit } = setup({ body: STYLED, headers: { etag: '"1"', link } });
+  state.files = { "/_next/static/chunks/a.css": ".a{}" };
+  const page = await visit(HOME);
+  assert.equal(page.text, STYLED);
+  assert.equal(page.headers.get("link"), link);
+  assert.equal(page.headers.get("etag"), '"1"');
 });
