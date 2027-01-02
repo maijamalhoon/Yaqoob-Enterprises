@@ -1,31 +1,24 @@
 name: Cloudflare copy
 on: { push: { branches: ["trial/**"] } }
 permissions: { contents: read }
-env: { CI: "1", WRANGLER_SEND_METRICS: "false" }
+env: { CI: "1", BASE_URL: "https://yaqoobent.com" }
 jobs:
-  look:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { check: [first-visit, style-asks, same-look] } }
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { check: [deployed-check, browser-smoke, style-asks, first-visit] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
-      - run: npm ci --no-audit --no-fund
-      - run: npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.62.0
-      - run: npx playwright install --with-deps chromium
-      - run: |
-          git fetch -q --depth=1 origin main && git worktree add -q ../before FETCH_HEAD && cp -r node_modules ../before/
-          (npm run build > /tmp/after-build.log 2>&1 || (tail -40 /tmp/after-build.log; exit 1)) &
-          A=$!
-          (cd ../before && npm run build > /tmp/before-build.log 2>&1) & B=$!
-          wait $A; wait $B
-      - run: |
-          start() { npx opennextjs-cloudflare populateCache local > /dev/null 2>&1; node .github/scripts/local-config.mjs; nohup npx wrangler dev --config wrangler.local.jsonc --port $1 --inspector-port $2 --local > /tmp/worker.$1.log 2>&1 & }
-          start 8788 9301; (cd ../before && start 8789 9302)
-          for p in 8788 8789; do for i in {1..45}; do curl -fso /dev/null http://127.0.0.1:$p/ && break; sleep 2; done; done
-          for u in / /rates /admin/login; do curl -s -D /tmp/h http://127.0.0.1:8788$u > /tmp/b; echo "$u $(wc -c < /tmp/b) bytes, gzip $(gzip -6c /tmp/b | wc -c), style tags $(grep -o '<style>' /tmp/b | wc -l), switched-off links $(grep -o '<link disabled' /tmp/b | wc -l), other style links $(grep -oE '<link rel="(stylesheet|preload)"[^>]*(\.css|as="style")[^>]*>' /tmp/b | wc -l), $(grep -i '^etag\|^link' /tmp/h | cut -c1-200 | tr '\r\n' '  ')"; curl -s http://127.0.0.1:8789$u | wc -c; done
-      - run: node .github/scripts/${{ matrix.check }}.mjs
-        env: { BASE_URL: "http://127.0.0.1:8788", AFTER: "http://127.0.0.1:8788", BEFORE: "http://127.0.0.1:8789" }
-      - if: always()
-        run: grep -iE 'error|page store' /tmp/worker.8788.log | sort | uniq -c | head -20 | cut -c1-300
+        with: { node-version: 22 }
+      - if: matrix.check != 'deployed-check'
+        run: npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.62.0 && npx playwright install --with-deps chromium
+      - if: matrix.check == 'deployed-check'
+        run: |
+          AREA=$(curl -s https://yaqoobent.com/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' | grep -iE 'dha|defence|mehmood' | head -1)
+          for round in 1 2; do for u in https://yaqoobent.com/ https://yaqoobent.com/rates $AREA https://yaqoobent.com/admin/login; do
+            curl -s --compressed -D h -o b -w "$u %{http_code} %{size_download} bytes sent, first byte %{time_starttransfer}s " "$u"
+            echo "| styles inside $(grep -o '<style>' b | wc -l), spare links $(grep -o '<link disabled type="text/plain"' b | wc -l), style files $(grep -o '<link rel="stylesheet"' b | wc -l), $(grep -i '^x-page-store\|^content-encoding' h | tr '\r\n' '  ')"; done; sleep 3; done
+          for u in https://www.yaqoobent.com/rates http://yaqoobent.com/rates https://yaqoobent.com/admin; do curl -s -o /dev/null -w "$u %{http_code} -> %{redirect_url}\n" $u; done
+      - run: node .github/scripts/${{ matrix.check }}.mjs 2>&1 | cut -c1-300; exit ${PIPESTATUS[0]}
+        shell: bash
