@@ -94,7 +94,8 @@ async function styleText(href, url, env) {
 /**
  * Puts the styles inside a finished page, so that on a weak connection none of them can come late or
  * not at all. Next.js can do this itself (inlineCss), but then pages made in the Workers runtime broke
- * and every page carried its styles three times. The switched-off link is not downloaded: it tells
+ * and every page carried its styles three times. The switched-off link is not downloaded (browsers look ahead for
+ * style files and pass over "disabled", but not over a type that is no style): it tells
  * React that the page has this file already.
  */
 export async function withStylesInside(html, headers, url, env) {
@@ -114,7 +115,7 @@ export async function withStylesInside(html, headers, url, env) {
   if (etag) headers.set("etag", etag.replace(/"$/, '-styled"'));
   return html
     .replace(STYLE_HINT, "")
-    .replace(STYLE_FILE, (link, href) => `<style>${texts.get(href)}</style>${link.replace("<link ", "<link disabled ")}`);
+    .replace(STYLE_FILE, (link, href) => `<style>${texts.get(href)}</style>${link.replace("<link ", "<link disabled type=\"text/plain\" ")}`);
 }
 
 function pack(headerList, body, storedAt) {
