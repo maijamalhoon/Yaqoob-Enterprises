@@ -29,18 +29,22 @@ const REFRESH_HEADER = "x-page-store-refresh";
 const SEGMENT = /^\/[\w$()[\].@!%/-]{0,200}$/;
 const SIGNED_IN = /(?:^|;\s*)sb-[\w-]+-auth-token/;
 const BYPASS_HEADERS = ["next-action", "x-prerender-revalidate", "range", "authorization"];
+const STYLE_FILE = /<link rel="stylesheet" href="(\/_next\/static\/[^"?]+\.css)(\?[^"]*)?"[^>]*>/g;
+const STYLE_HINT = /<link rel="preload"(?=[^>]* as="style")[^>]*>/g;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 let stamp = { value: 0, readAt: 0 };
 const refreshing = new Map();
 const written = new Map();
+const styleTexts = new Map();
 let writingPausedUntil = 0;
 
 export function resetMemory() {
   stamp = { value: 0, readAt: 0 };
   refreshing.clear();
   written.clear();
+  styleTexts.clear();
   writingPausedUntil = 0;
 }
 
@@ -76,12 +80,49 @@ export function isStorable(response) {
     && !response.headers.has("set-cookie");
 }
 
-function pack(response, body, storedAt) {
-  const headers = [...response.headers].filter(([name]) => !["cache-control", "x-robots-tag", "x-opennext-cache", "x-nextjs-cache", "date", "content-length"].includes(name));
+async function styleText(href, url, env) {
+  if (!styleTexts.has(href)) {
+    const response = await env.ASSETS.fetch(new Request(new URL(href, url)));
+    const text = await response.text();
+    if (!response.ok || /<\/style/i.test(text)) throw new Error(`${href} answered ${response.status}`);
+    // Inside the page an address is no longer read from where the style file lies.
+    styleTexts.set(href, text.replace(/url\((["']?)(?![a-z]+:|[/#"'])/gi, (_, quote) => `url(${quote}${href.slice(0, href.lastIndexOf("/") + 1)}`));
+  }
+  return styleTexts.get(href);
+}
+
+/**
+ * Puts the styles inside a finished page, so that on a weak connection none of them can come late or
+ * not at all. Next.js can do this itself (inlineCss), but then pages made in the Workers runtime broke
+ * and every page carried its styles three times. The switched-off link is not downloaded: it tells
+ * React that the page has this file already.
+ */
+export async function withStylesInside(html, headers, url, env) {
+  const files = [...html.matchAll(STYLE_FILE)].map(([, href]) => href);
+  if (files.length === 0) return html;
+  let texts;
+  try {
+    texts = new Map(await Promise.all(files.map(async (href) => [href, await styleText(href, url, env)])));
+  } catch (error) {
+    console.error("Page store: styles stay in their files", url.pathname, error?.message);
+    return html;
+  }
+  const hints = (headers.get("link") || "").split(/,\s*(?=<)/).filter((hint) => hint && !/as="?style/.test(hint));
+  if (hints.length > 0) headers.set("link", hints.join(", "));
+  else headers.delete("link");
+  const etag = headers.get("etag");
+  if (etag) headers.set("etag", etag.replace(/"$/, '-styled"'));
+  return html
+    .replace(STYLE_HINT, "")
+    .replace(STYLE_FILE, (link, href) => `<style>${texts.get(href)}</style>${link.replace("<link ", "<link disabled ")}`);
+}
+
+function pack(headerList, body, storedAt) {
+  const headers = [...headerList].filter(([name]) => !["cache-control", "x-robots-tag", "x-opennext-cache", "x-nextjs-cache", "date", "content-length"].includes(name));
   const head = encoder.encode(`${JSON.stringify({ storedAt, headers })}\n`);
   const packed = new Uint8Array(head.length + body.byteLength);
   packed.set(head);
-  packed.set(new Uint8Array(body), head.length);
+  packed.set(body, head.length);
   return packed;
 }
 
@@ -125,18 +166,21 @@ export async function drawAndStore(app, request, env, ctx, { mainHost, buildId }
     if (write) written.delete(key);
     return response;
   }
-  const body = await response.arrayBuffer();
+  const headers = new Headers(response.headers);
+  const body = /^text\/html/.test(headers.get("content-type"))
+    ? encoder.encode(await withStylesInside(await response.text(), headers, url, env))
+    : new Uint8Array(await response.arrayBuffer());
   const storedAt = response.headers.get("x-opennext-cache") === "STALE" ? Date.now() - KEEP_MS + OLD_COPY_MS : Date.now();
   if (write) {
     ctx.waitUntil(
-      env.NEXT_INC_CACHE_KV.put(key, pack(response, body, storedAt), { expirationTtl: 30 * 24 * 60 * 60 })
+      env.NEXT_INC_CACHE_KV.put(key, pack(headers, body, storedAt), { expirationTtl: 30 * 24 * 60 * 60 })
         .catch((error) => {
           writingPausedUntil = Date.now() + WRITE_PAUSE_MS;
           console.error("Page store: could not save", key, error?.message);
         }),
     );
   }
-  return new Response(body, { status: 200, headers: finish(new Headers(response.headers), url, mainHost) });
+  return new Response(body, { status: 200, headers: finish(headers, url, mainHost) });
 }
 
 export function withPageStore(app, { mainHost, redirectHosts, buildId, draw }) {
